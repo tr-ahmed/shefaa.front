@@ -143,6 +143,16 @@ h2{font-size:clamp(1.8rem,3.4vw,3rem);margin-bottom:.5rem}
 .swipe-hint .ms{font-size:18px;animation:nudge 1.2s ease-in-out infinite}
 .swipe-hint.gone{opacity:0;pointer-events:none}
 
+/* team slide */
+.sup-card{display:flex;align-items:center;justify-content:center;gap:1rem;padding:1.15rem 1.8rem;margin:0 auto 1.3rem;max-width:520px;border-color:rgba(251,191,36,.45);background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(13,148,136,.12))}
+.sup-card .ic{margin:0;flex-shrink:0}
+.sup-card small{display:block;color:var(--amber);font-weight:700;font-size:.88rem}
+.sup-card h3{font-size:clamp(1.2rem,1.8vw,1.6rem);margin:0}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;max-width:880px;margin:0 auto;width:100%}
+.member{display:flex;align-items:center;gap:.95rem;padding:1.1rem 1.3rem}
+.member .m-num{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;font-family:'Inter';font-weight:800;font-size:1rem;background:color-mix(in srgb,var(--c,var(--mint)) 18%,transparent);color:var(--c,var(--mint));border:1px solid color-mix(in srgb,var(--c,var(--mint)) 35%,transparent)}
+.member h3{margin:0;font-size:clamp(1rem,1.3vw,1.2rem)}
+
 /* chrome */
 .progress{position:fixed;top:0;right:0;height:4px;background:linear-gradient(270deg,var(--teal),var(--mint),var(--sky));z-index:5;transition:width .5s ease;box-shadow:0 0 12px var(--mint)}
 .nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;border-radius:999px;background:rgba(6,36,51,.7);border:1px solid var(--stroke);backdrop-filter:blur(14px)}
@@ -207,6 +217,9 @@ h2{font-size:clamp(1.8rem,3.4vw,3rem);margin-bottom:.5rem}
   .dots{display:none}
   .nav .count{min-width:52px;font-size:.85rem}
   .swipe-hint{display:flex}
+  .team-grid{grid-template-columns:1fr;gap:.7rem}
+  .sup-card{padding:.95rem 1.1rem;margin-bottom:1rem;justify-content:flex-start}
+  .member{padding:.9rem 1rem}
   .slide.active .tl::before{animation-name:drawY}
   .slide.active .flow .arrow .ms{animation-name:nudgeY}
 }
@@ -242,7 +255,27 @@ h2{font-size:clamp(1.8rem,3.4vw,3rem);margin-bottom:.5rem}
     <span class="chip"><span class="ms">stethoscope</span>الأطباء</span>
     <span class="chip"><span class="ms">personal_injury</span>المرضى</span>
   </div>
-  <p class="sub rv" style="margin:2rem auto 0;font-size:1rem">طرح فكرة المشروع — مقدَّم إلى مشرف المجموعة</p>
+  <p class="sub rv" style="margin:2rem auto 0;font-size:1.05rem">طرح فكرة المشروع — تحت إشراف <b style="color:var(--mint)">دكتورة سارة سعد</b></p>
+</section>
+
+<!-- 2. Team & Supervisor -->
+<section class="slide" id="s-team">
+  <span class="kicker rv"><span class="ms">groups</span>فريق العمل والإشراف</span>
+  <h2 class="rv">فريق مشروع <span class="grad">شفاء</span></h2>
+  <p class="sub rv" style="margin-bottom:1.5rem">تحت إشراف أكاديمي ومجموعة عمل متكاملة لتنفيذ الفكرة.</p>
+  <div class="card sup-card rv" style="--c:var(--amber)">
+    <div class="ic"><span class="ms">school</span></div>
+    <div>
+      <small>مشرف المشروع</small>
+      <h3>دكتورة سارة سعد</h3>
+    </div>
+  </div>
+  <div class="team-grid rv">
+    <div class="card member" style="--c:var(--mint)"><span class="m-num">01</span><h3>محمد محمد عبد المنعم محمد</h3></div>
+    <div class="card member" style="--c:var(--sky)"><span class="m-num">02</span><h3>أحمد حمدي كمال محمد</h3></div>
+    <div class="card member" style="--c:var(--violet)"><span class="m-num">03</span><h3>محمد سعد زكريا توفيق</h3></div>
+    <div class="card member" style="--c:var(--rose)"><span class="m-num">04</span><h3>أحمد عصام أمين السيد</h3></div>
+  </div>
 </section>
 
 <!-- 2. Problem -->
@@ -418,7 +451,7 @@ h2{font-size:clamp(1.8rem,3.4vw,3rem);margin-bottom:.5rem}
 <nav class="nav" aria-label="التنقل بين الشرائح">
   <button id="btn-prev" aria-label="السابق"><span class="ms">chevron_right</span></button>
   <div class="dots" id="dots"></div>
-  <span class="count" id="count">1 / 12</span>
+  <span class="count" id="count">1 / 13</span>
   <button id="btn-next" aria-label="التالي"><span class="ms">chevron_left</span></button>
   <button id="btn-fs" aria-label="ملء الشاشة"><span class="ms">fullscreen</span></button>
 </nav>
@@ -480,7 +513,7 @@ h2{font-size:clamp(1.8rem,3.4vw,3rem);margin-bottom:.5rem}
   setTimeout(() => document.getElementById('swipe-hint').classList.add('gone'), 6000);
 
   // stagger index for child animations
-  document.querySelectorAll('.cards, .can, .tl, .flow, .chips, .rhythm').forEach(g => {
+  document.querySelectorAll('.cards, .can, .tl, .flow, .chips, .rhythm, .team-grid').forEach(g => {
     g.classList.add('stg');
     [...g.children].forEach((c, k) => {
       c.style.setProperty('--i', k);
