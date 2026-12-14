@@ -206,7 +206,26 @@
     "WATCH_VIDEO": "Watch Video",
     "SOCIAL_PATIENTS": "Patients Treated",
     "SOCIAL_SATISFACTION": "Patient Satisfaction",
-    "SOCIAL_EXPERIENCE": "Years of Medical Excellence"
+    "SOCIAL_EXPERIENCE": "Years of Medical Excellence",
+    "HERO_BADGE": "Trusted healthcare at your fingertips",
+    "SEARCH_PLACEHOLDER": "Search by doctor name...",
+    "SEARCH_BTN": "Search",
+    "POPULAR_SEARCHES": "Popular:",
+    "FEATURED_CLINICS": "Featured Partner Clinics",
+    "CLINICS_SUBTITLE": "Explore verified clinics and medical centers on Shefaa",
+    "VIEW_ALL_CLINICS": "View all clinics",
+    "WHY_SHEFAA": "Why Choose Shefaa?",
+    "WHY_SHEFAA_SUBTITLE": "A unified healthcare experience combining effortless booking with secure medical records",
+    "FEATURE_1_TITLE": "Instant Confirmed Booking",
+    "FEATURE_1_DESC": "Pick directly from live doctor schedules with instant confirmation and zero phone waiting.",
+    "FEATURE_2_TITLE": "Digital Medical Records",
+    "FEATURE_2_DESC": "Keep diagnoses, prescriptions, and lab attachments organized and accessible anytime.",
+    "FEATURE_3_TITLE": "Verified Doctors & Clinics",
+    "FEATURE_3_DESC": "Every doctor and partner clinic is reviewed and verified for trusted medical care.",
+    "JOIN_AS_PROVIDER": "Join as a Doctor or Clinic",
+    "BOOK_NOW": "Book Now",
+    "INSTANT_CONFIRMATION": "Instant booking confirmation",
+    "DIGITAL_RECORDS": "Secure digital medical records"
   },
 
   "DOCTORS": {

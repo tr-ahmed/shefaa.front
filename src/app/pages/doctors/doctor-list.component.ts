@@ -144,6 +144,7 @@ export class DoctorListComponent implements OnInit {
   ngOnInit() {
     this.route.queryParamMap.subscribe(p => {
       this.specialtyId = p.get('specialtyId') ? +p.get('specialtyId')! : null;
+      this.search = p.get('search') ?? '';
       this.reload();
     });
     this.data.listSpecialties(1, 100).subscribe(r => { this.specialties.set(r.items ?? []); });

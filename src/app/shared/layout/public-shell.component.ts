@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -47,7 +47,7 @@ import { LanguageService } from '../../core/services/language.service';
 
             <ng-container *ngIf="!auth.isAuthenticated()">
               <a routerLink="/auth/login" class="hidden sm:inline-flex btn-secondary !py-2 !px-4 !text-sm">{{ 'NAV.LOGIN' | translate }}</a>
-              <a routerLink="/auth/register" class="btn-primary !py-2 !px-4 !text-sm">{{ 'NAV.REGISTER' | translate }}</a>
+              <a routerLink="/auth/register" class="hidden sm:inline-flex btn-primary !py-2 !px-4 !text-sm">{{ 'NAV.REGISTER' | translate }}</a>
             </ng-container>
             <ng-container *ngIf="auth.isAuthenticated()">
               <button mat-button [matMenuTriggerFor]="userMenu" class="!flex items-center gap-2 !rounded-xl !normal-case">
@@ -66,8 +66,38 @@ import { LanguageService } from '../../core/services/language.service';
                 </button>
               </mat-menu>
             </ng-container>
+
+            <!-- Mobile Menu Toggle -->
+            <button type="button" (click)="mobileMenuOpen.set(!mobileMenuOpen())"
+                    class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                    [attr.aria-expanded]="mobileMenuOpen()">
+              <mat-icon>{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
+            </button>
           </div>
         </nav>
+
+        <!-- Mobile Dropdown Nav -->
+        <div *ngIf="mobileMenuOpen()" class="md:hidden border-t border-surface-100 dark:border-surface-800 bg-white dark:bg-surface-950 px-4 py-4 space-y-2 shadow-soft-lg">
+          <a routerLink="/" (click)="mobileMenuOpen.set(false)" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50" [routerLinkActiveOptions]="{exact:true}"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-800">
+            <mat-icon class="text-lg opacity-70">home</mat-icon>
+            {{ 'NAV.HOME' | translate }}
+          </a>
+          <a routerLink="/doctors" (click)="mobileMenuOpen.set(false)" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-800">
+            <mat-icon class="text-lg opacity-70">medical_services</mat-icon>
+            {{ 'NAV.DOCTORS' | translate }}
+          </a>
+          <a routerLink="/clinics" (click)="mobileMenuOpen.set(false)" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-800">
+            <mat-icon class="text-lg opacity-70">local_hospital</mat-icon>
+            {{ 'NAV.CLINICS' | translate }}
+          </a>
+          <div *ngIf="!auth.isAuthenticated()" class="pt-3 mt-2 border-t border-surface-100 dark:border-surface-800 grid grid-cols-2 gap-2.5">
+            <a routerLink="/auth/login" (click)="mobileMenuOpen.set(false)" class="btn-secondary !py-2.5 text-center">{{ 'NAV.LOGIN' | translate }}</a>
+            <a routerLink="/auth/register" (click)="mobileMenuOpen.set(false)" class="btn-primary !py-2.5 text-center">{{ 'NAV.REGISTER' | translate }}</a>
+          </div>
+        </div>
       </header>
 
       <!-- Content -->
@@ -91,8 +121,8 @@ import { LanguageService } from '../../core/services/language.service';
             <div>
               <h4 class="font-semibold text-surface-900 dark:text-white mb-3 text-sm">{{ 'NAV.DOCTORS' | translate }}</h4>
               <div class="space-y-2">
-                <a routerLink="/doctors" class="block text-sm text-surface-500 hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400 transition-colors">Browse Doctors</a>
-                <a routerLink="/clinics" class="block text-sm text-surface-500 hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400 transition-colors">Our Clinics</a>
+                <a routerLink="/doctors" class="block text-sm text-surface-500 hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400 transition-colors">{{ 'HOME.VIEW_ALL_DOCTORS' | translate }}</a>
+                <a routerLink="/clinics" class="block text-sm text-surface-500 hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400 transition-colors">{{ 'NAV.CLINICS' | translate }}</a>
               </div>
             </div>
             <div>
@@ -127,6 +157,7 @@ export class PublicShellComponent {
   auth = inject(AuthService);
   lang = inject(LanguageService);
   router = inject(Router);
+  mobileMenuOpen = signal(false);
 
   initials = computed(() => {
     const u = this.auth.user();
