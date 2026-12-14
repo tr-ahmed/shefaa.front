@@ -11,72 +11,139 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-primary-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 px-4 py-12">
-      <div class="w-full max-w-md">
+    <div class="w-full max-w-4xl mx-auto py-4">
 
-        <!-- Pending Approval -->
-        <div *ngIf="pendingApproval()" class="card p-8 text-center">
-          <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center mb-5">
-            <mat-icon class="text-4xl">hourglass_top</mat-icon>
+      <!-- Pending Approval State -->
+      <div *ngIf="pendingApproval()" class="max-w-md mx-auto bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl p-8 sm:p-10 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center mb-5">
+          <mat-icon class="!text-4xl !w-9 !h-9">hourglass_top</mat-icon>
+        </div>
+        <h2 class="text-xl font-extrabold text-surface-900 dark:text-white mb-2">{{ 'AUTH.REGISTRATION_PENDING_TITLE' | translate }}</h2>
+        <p class="text-sm text-surface-500 dark:text-surface-400 mb-6 leading-relaxed">{{ 'AUTH.REGISTRATION_PENDING_HINT' | translate }}</p>
+        <button type="button" class="btn-primary w-full !py-3" (click)="pendingApproval.set(false)">
+          <mat-icon class="!text-lg">login</mat-icon>
+          <span>{{ 'AUTH.SIGN_IN' | translate }}</span>
+        </button>
+      </div>
+
+      <!-- Modern Split Auth Card -->
+      <div *ngIf="!pendingApproval()" class="grid lg:grid-cols-12 bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl overflow-hidden">
+
+        <!-- Visual Brand Side (Desktop) -->
+        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#0A4D68] overflow-hidden">
+          <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105"
+               style="background-image: url('assets/images/hero-clinic.jpg');"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#0A4D68]/95 via-[#0B667A]/90 to-[#0D9488]/85"></div>
+
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-6">
+              <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">verified_user</mat-icon>
+              <span>{{ 'APP_TAGLINE' | translate }}</span>
+            </div>
+            <h2 class="text-2xl font-extrabold leading-snug mb-3">
+              {{ 'HOME.HERO_MAIN_LINE' | translate }}
+            </h2>
+            <p class="text-sm text-teal-50/85 leading-relaxed">
+              {{ 'HOME.HERO_SUBTITLE' | translate }}
+            </p>
           </div>
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">{{ 'AUTH.REGISTRATION_PENDING_TITLE' | translate }}</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">{{ 'AUTH.REGISTRATION_PENDING_HINT' | translate }}</p>
-          <a routerLink="/auth/login" class="btn-primary inline-flex items-center justify-center gap-2 w-full" (click)="pendingApproval.set(false)">
-            <mat-icon class="text-lg">login</mat-icon> {{ 'AUTH.SIGN_IN' | translate }}
-          </a>
+
+          <div class="relative z-10 space-y-3 pt-8 border-t border-white/15">
+            <div class="flex items-center gap-2.5 text-sm text-white/95">
+              <div class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">check</mat-icon>
+              </div>
+              <span>{{ 'HOME.FEATURE_1_TITLE' | translate }}</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-sm text-white/95">
+              <div class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">check</mat-icon>
+              </div>
+              <span>{{ 'HOME.FEATURE_2_TITLE' | translate }}</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-sm text-white/95">
+              <div class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">check</mat-icon>
+              </div>
+              <span>{{ 'HOME.FEATURE_3_TITLE' | translate }}</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Login Card -->
-        <div *ngIf="!pendingApproval()" class="card p-8 sm:p-10">
-
-          <!-- Logo & Heading -->
-          <div class="text-center mb-8">
-            <div class="w-14 h-14 rounded-2xl bg-primary-600 text-white mx-auto flex items-center justify-center mb-4 shadow-lg shadow-primary-600/25">
-              <mat-icon class="text-2xl">local_hospital</mat-icon>
+        <!-- Form Side -->
+        <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+          <div class="mb-7">
+            <div class="lg:hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center mb-4 shadow-md">
+              <mat-icon>medical_services</mat-icon>
             </div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ 'AUTH.LOGIN_TITLE' | translate }}</h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">{{ 'AUTH.LOGIN_SUBTITLE' | translate }}</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-surface-900 dark:text-white tracking-tight">
+              {{ 'AUTH.LOGIN_TITLE' | translate }}
+            </h1>
+            <p class="text-sm text-surface-500 dark:text-surface-400 mt-1.5">
+              {{ 'AUTH.LOGIN_SUBTITLE' | translate }}
+            </p>
           </div>
 
-          <!-- Form -->
           <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+            <!-- Email -->
             <div>
-              <label class="label">{{ 'AUTH.EMAIL' | translate }} *</label>
-              <input formControlName="email" type="email" class="input" placeholder="name&#64;example.com" autocomplete="email">
-              <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
+              <label class="label">{{ 'AUTH.EMAIL' | translate }} <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">mail_outline</mat-icon>
+                <input formControlName="email" type="email"
+                       class="input ps-11 py-3"
+                       [class.input-error]="fieldError('email')"
+                       placeholder="name&#64;example.com" autocomplete="email">
+              </div>
+              <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
             </div>
 
+            <!-- Password -->
             <div>
               <div class="flex justify-between items-center mb-1.5">
-                <label class="label !mb-0">{{ 'AUTH.PASSWORD' | translate }} *</label>
-                <a routerLink="/auth/forgot-password" class="text-xs text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium transition-colors">{{ 'AUTH.FORGOT_PASSWORD' | translate }}</a>
+                <label class="label !mb-0">{{ 'AUTH.PASSWORD' | translate }} <span class="text-red-500">*</span></label>
+                <a routerLink="/auth/forgot-password" class="text-xs font-semibold text-[#0D9488] hover:text-[#0A4D68] dark:text-teal-300 transition-colors">
+                  {{ 'AUTH.FORGOT_PASSWORD' | translate }}
+                </a>
               </div>
               <div class="relative">
-                <input formControlName="password" [type]="showPwd() ? 'text' : 'password'" class="input pe-10" autocomplete="current-password">
-                <button type="button" (click)="showPwd.set(!showPwd())" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
-                  <mat-icon class="text-xl">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">lock_outline</mat-icon>
+                <input formControlName="password" [type]="showPwd() ? 'text' : 'password'"
+                       class="input ps-11 pe-11 py-3"
+                       [class.input-error]="fieldError('password')"
+                       autocomplete="current-password">
+                <button type="button" (click)="showPwd.set(!showPwd())"
+                        class="absolute end-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-700 dark:hover:text-surface-200 transition-colors p-1">
+                  <mat-icon class="!text-xl !w-5 !h-5">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
               </div>
-              <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
+              <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
             </div>
 
-            <div *ngIf="error()" class="error-box">{{ error() }}</div>
+            <div *ngIf="error()" class="error-box flex items-center gap-2">
+              <mat-icon class="!text-lg !w-[18px] !h-[18px] shrink-0">error_outline</mat-icon>
+              <span>{{ error() }}</span>
+            </div>
 
-            <button type="submit" [disabled]="form.invalid || loading()" class="btn-primary w-full !py-3 flex items-center justify-center gap-2">
+            <button type="submit" [disabled]="form.invalid || loading()" class="btn-primary w-full !py-3.5 !text-base mt-2">
               <span *ngIf="loading()" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-              <span *ngIf="!loading()">{{ 'AUTH.SIGN_IN' | translate }}</span>
+              <ng-container *ngIf="!loading()">
+                <span>{{ 'AUTH.SIGN_IN' | translate }}</span>
+                <mat-icon class="!text-lg !w-[18px] !h-[18px] rtl:rotate-180">arrow_forward</mat-icon>
+              </ng-container>
             </button>
           </form>
 
-          <div class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+          <div class="mt-6 pt-5 border-t border-surface-100 dark:border-surface-800 text-center text-sm text-surface-600 dark:text-surface-400">
             {{ 'AUTH.NO_ACCOUNT' | translate }}
-            <a routerLink="/auth/register" class="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-semibold ms-1 transition-colors">{{ 'AUTH.SIGN_UP' | translate }}</a>
+            <a routerLink="/auth/register" class="text-[#0D9488] hover:text-[#0A4D68] dark:text-teal-300 font-bold ms-1 transition-colors">
+              {{ 'AUTH.SIGN_UP' | translate }}
+            </a>
           </div>
         </div>
-
-        <!-- Footer -->
-        <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-6">{{ 'AUTH.LOGIN_FOOTER' | translate }}</p>
       </div>
+
+      <p class="text-center text-xs text-surface-400 dark:text-surface-500 mt-5">{{ 'AUTH.LOGIN_FOOTER' | translate }}</p>
     </div>
   `
 })

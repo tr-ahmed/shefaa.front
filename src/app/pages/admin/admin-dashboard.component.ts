@@ -18,27 +18,30 @@ import {
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule, MatSelectModule, FormsModule, TranslateModule],
   template: `
-    <div class="page-header">
+    <!-- Mobile-First Admin Header -->
+    <div class="rounded-2xl bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D9488] text-white p-5 sm:p-6 mb-5 sm:mb-6 shadow-soft-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="page-title">{{ 'ADMIN.DASHBOARD_TITLE' | translate }}</h1>
-        <p class="page-subtitle">{{ today() }}</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">{{ 'ADMIN.DASHBOARD_TITLE' | translate }}</h1>
+        <p class="text-xs sm:text-sm text-teal-100/90 mt-1">{{ today() }}</p>
       </div>
-      <div class="flex items-center gap-3">
-        <select [(ngModel)]="selectedMonths" (change)="reload()" class="input !w-auto">
-          <option [value]="3">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
-          <option [value]="6">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
-          <option [value]="12">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
-          <option [value]="24">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
+      <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
+        <select [(ngModel)]="selectedMonths" (change)="reload()"
+                class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs sm:text-sm font-semibold focus:outline-none backdrop-blur-sm cursor-pointer">
+          <option [value]="3" class="text-surface-900">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
+          <option [value]="6" class="text-surface-900">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
+          <option [value]="12" class="text-surface-900">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
+          <option [value]="24" class="text-surface-900">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
         </select>
-        <button (click)="exportExcel()" class="btn-primary" [disabled]="!report()">
-          <mat-icon class="!text-[18px]">download</mat-icon>
-          {{ 'ADMIN.EXPORT_EXCEL' | translate }}
+        <button (click)="exportExcel()" [disabled]="!report()"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#0A4D68] font-bold text-xs sm:text-sm shadow-sm hover:bg-teal-50 disabled:opacity-50 transition-all">
+          <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
+          <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
         </button>
       </div>
     </div>
 
     <!-- ═══════════════ KPI Row 1: Core Counts ═══════════════ -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
       <div class="stat-card card-hover">
         <div class="stat-icon bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300">
           <mat-icon>people</mat-icon>
@@ -83,7 +86,7 @@ import {
     </div>
 
     <!-- ═══════════════ KPI Row 2: Time-Based + Revenue ═══════════════ -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
       <div class="stat-card card-hover">
         <div class="stat-icon bg-primary-100 text-primary-600 dark:bg-primary-900/40 dark:text-primary-400">
           <mat-icon>wb_sunny</mat-icon>

@@ -22,19 +22,19 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
     TranslateModule, NotificationBellComponent
   ],
   template: `
-    <div class="min-h-screen flex bg-surface-50 dark:bg-surface-950 transition-colors">
+    <div class="min-h-screen flex bg-[#F4F7FA] dark:bg-surface-950 transition-colors">
       <!-- Sidebar -->
-      <aside class="hidden lg:flex flex-col w-[260px] bg-white dark:bg-surface-900 border-r border-surface-100 dark:border-surface-800 sticky top-0 h-screen z-30">
-        <!-- Logo -->
-        <div class="px-5 h-16 flex items-center gap-3 border-b border-surface-100 dark:border-surface-800">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white shadow-md shadow-primary-500/20">
+      <aside class="hidden lg:flex flex-col w-[264px] bg-white dark:bg-surface-900 border-e border-surface-200/80 dark:border-surface-800 sticky top-0 h-screen z-30 shadow-soft">
+        <!-- Branded Logo Header -->
+        <a routerLink="/" class="px-5 h-16 flex items-center gap-3 bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] text-white shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white shadow-sm">
             <mat-icon class="text-lg">medical_services</mat-icon>
           </div>
           <div class="leading-tight">
-            <div class="font-bold text-surface-900 dark:text-white text-[15px]">{{ 'APP_NAME' | translate }}</div>
-            <div class="text-[10px] uppercase tracking-widest text-surface-400 dark:text-surface-500 font-medium">{{ 'APP_TAGLINE' | translate }}</div>
+            <div class="font-extrabold text-white text-base tracking-tight">{{ 'APP_NAME' | translate }}</div>
+            <div class="text-[10px] tracking-wider text-teal-100/85 font-medium">{{ 'APP_TAGLINE' | translate }}</div>
           </div>
-        </div>
+        </a>
 
         <!-- Navigation -->
         <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
@@ -55,10 +55,10 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
         <!-- User -->
         <div class="p-3 border-t border-surface-100 dark:border-surface-800">
           <button mat-button [matMenuTriggerFor]="userMenu" class="!w-full !justify-start !rounded-xl !px-3 !py-2.5 !normal-case group">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center text-xs font-bold shadow-sm">
               {{ initials() }}
             </div>
-            <div class="flex-1 text-left ml-2 min-w-0">
+            <div class="flex-1 text-start ms-2 min-w-0">
               <div class="text-sm font-semibold text-surface-900 dark:text-white truncate">{{ auth.user()?.fullName }}</div>
               <div class="text-[11px] text-surface-400 dark:text-surface-500">{{ roleLabel() | translate }}</div>
             </div>
@@ -85,36 +85,53 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
 
       <!-- Main -->
       <div class="flex-1 min-w-0 flex flex-col">
-        <!-- Topbar -->
-        <header class="sticky top-0 z-20 bg-white/70 dark:bg-surface-900/70 backdrop-blur-xl border-b border-surface-100 dark:border-surface-800 h-16 flex items-center px-4 lg:px-6 gap-3">
-          <button mat-icon-button class="lg:hidden !rounded-xl" (click)="mobileOpen.set(!mobileOpen())">
+        <!-- Topbar (Branded App Header on Mobile, Clean White on Desktop) -->
+        <header class="sticky top-0 z-20 h-14 lg:h-16 flex items-center px-3 sm:px-4 lg:px-6 gap-2 sm:gap-3 bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] text-white shadow-md shadow-[#0A4D68]/15 lg:bg-none lg:bg-white/90 lg:dark:bg-surface-900/90 lg:text-surface-900 lg:dark:text-white lg:backdrop-blur-xl lg:shadow-none lg:border-b lg:border-surface-200/70 lg:dark:border-surface-800">
+          <button mat-icon-button class="lg:hidden !rounded-xl !text-white" (click)="mobileOpen.set(!mobileOpen())" aria-label="Menu">
             <mat-icon>menu</mat-icon>
           </button>
+          <a routerLink="/" class="lg:hidden flex items-center gap-2 font-extrabold text-white text-base">
+            <div class="w-7 h-7 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center">
+              <mat-icon class="!text-base !w-4 !h-4">medical_services</mat-icon>
+            </div>
+            <span>{{ 'APP_NAME' | translate }}</span>
+          </a>
           <div class="flex-1"></div>
-          <button mat-icon-button class="!rounded-xl" (click)="theme.toggle()" [matTooltip]="(theme.isDark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate">
-            <mat-icon class="text-surface-500">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          <button mat-icon-button class="!rounded-xl !text-white lg:!text-surface-500" (click)="theme.toggle()" [matTooltip]="(theme.isDark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate">
+            <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
           </button>
-          <app-notification-bell></app-notification-bell>
-          <button mat-icon-button class="!rounded-xl" [matMenuTriggerFor]="langMenu">
-            <mat-icon class="text-surface-500">translate</mat-icon>
+          <app-notification-bell class="text-white lg:text-inherit"></app-notification-bell>
+          <button mat-icon-button class="!rounded-xl !text-white lg:!text-surface-500" [matMenuTriggerFor]="langMenu">
+            <mat-icon>translate</mat-icon>
           </button>
           <mat-menu #langMenu="matMenu">
             <button mat-menu-item (click)="lang.setLanguage('en')" class="!rounded-lg">English</button>
             <button mat-menu-item (click)="lang.setLanguage('ar')" class="!rounded-lg">العربية</button>
           </mat-menu>
+          <button mat-icon-button class="lg:hidden !rounded-xl" [matMenuTriggerFor]="userMenu">
+            <div class="w-8 h-8 rounded-lg bg-white/20 border border-white/30 text-white flex items-center justify-center text-xs font-bold">
+              {{ initials() }}
+            </div>
+          </button>
         </header>
 
         <!-- Mobile drawer -->
         <div *ngIf="mobileOpen()" class="lg:hidden fixed inset-0 z-50">
           <div class="absolute inset-0 bg-black/30 backdrop-blur-sm" (click)="mobileOpen.set(false)"></div>
-          <aside class="absolute inset-y-0 left-0 rtl:left-auto rtl:right-0 w-[280px] bg-white dark:bg-surface-900 shadow-2xl p-4 space-y-1 animate-slide-in"
+          <aside class="absolute inset-y-0 start-0 w-[280px] bg-white dark:bg-surface-900 shadow-2xl overflow-hidden flex flex-col animate-slide-in"
                  (click)="$event.stopPropagation()">
-            <div class="flex items-center gap-3 px-3 py-3 mb-4">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white shadow-md">
-                <mat-icon class="text-lg">medical_services</mat-icon>
+            <div class="flex items-center justify-between gap-3 px-4 h-16 bg-gradient-to-r from-[#0A4D68] to-[#0D8A82] text-white shrink-0">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white">
+                  <mat-icon class="text-lg">medical_services</mat-icon>
+                </div>
+                <div class="font-extrabold text-white">{{ 'APP_NAME' | translate }}</div>
               </div>
-              <div class="font-bold text-surface-900 dark:text-white">{{ 'APP_NAME' | translate }}</div>
+              <button type="button" (click)="mobileOpen.set(false)" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center">
+                <mat-icon class="!text-xl">close</mat-icon>
+              </button>
             </div>
+            <div class="p-3 space-y-1 flex-1 overflow-y-auto">
             <ng-container *ngFor="let item of visibleNav()">
               <a [routerLink]="item.route" routerLinkActive="!bg-primary-50 !text-primary-700 dark:!bg-primary-950/50 dark:!text-primary-300"
                  (click)="mobileOpen.set(false)"
@@ -131,13 +148,36 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
             <button mat-menu-item (click)="auth.logout()" class="!flex !w-full !items-center !gap-3 !rounded-xl !text-red-600">
               <mat-icon>logout</mat-icon><span>{{ 'NAV.LOGOUT' | translate }}</span>
             </button>
+            </div>
           </aside>
         </div>
 
-        <!-- Content -->
-        <main class="flex-1 px-4 lg:px-8 py-6 max-w-[1400px] w-full mx-auto animate-fade-in">
+        <!-- Content (Extra bottom padding on mobile for Fixed Bottom Nav) -->
+        <main class="flex-1 px-3 sm:px-5 lg:px-8 pt-4 pb-24 lg:py-6 max-w-[1400px] w-full mx-auto animate-fade-in">
           <router-outlet></router-outlet>
         </main>
+
+        <!-- Fixed Mobile Bottom Navigation Bar (App-like Thumb Navigation) -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border-t border-surface-200/80 dark:border-surface-800 shadow-[0_-4px_20px_rgba(10,77,104,0.08)] px-1.5 pt-1.5 pb-2">
+          <div class="grid gap-1" [style.grid-template-columns]="'repeat(' + (mobileBottomNav().length + (hasMoreMobileNav() ? 1 : 0)) + ', minmax(0, 1fr))'">
+            <a *ngFor="let item of mobileBottomNav(); trackBy: trackNav"
+               [routerLink]="item.route"
+               routerLinkActive="!text-[#0D9488] dark:!text-teal-300 !bg-teal-50/80 dark:!bg-teal-950/50 font-bold"
+               [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 transition-colors min-w-0">
+              <mat-icon class="!text-[20px] !w-5 !h-5">{{ item.icon }}</mat-icon>
+              <span class="text-[10px] leading-tight truncate max-w-full">{{ item.label | translate }}</span>
+            </a>
+
+            <button *ngIf="hasMoreMobileNav()"
+                    type="button"
+                    (click)="mobileOpen.set(true)"
+                    class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors min-w-0">
+              <mat-icon class="!text-[20px] !w-5 !h-5">apps</mat-icon>
+              <span class="text-[10px] leading-tight truncate max-w-full">{{ 'COMMON.ALL' | translate }}</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   `
@@ -183,6 +223,9 @@ export class AppShellComponent {
     const prefix = this.baseRoute().split('/')[1];
     return this.allNav.filter(n => n.route.startsWith('/' + prefix) && n.roles?.some(r => roles.includes(r)));
   });
+
+  mobileBottomNav = computed(() => this.visibleNav().slice(0, 4));
+  hasMoreMobileNav = computed(() => this.visibleNav().length > 4);
 
   baseRoute = computed(() => {
     const url = this.router.url;

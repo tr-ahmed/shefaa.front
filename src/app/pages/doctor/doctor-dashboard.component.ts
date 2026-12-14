@@ -13,10 +13,22 @@ import { AppointmentDto, DoctorDto, PatientDto } from '../../core/models';
   standalone: true,
   imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, TranslateModule],
   template: `
-    <div class="page-header animate-fade-in">
+    <!-- Mobile-First Doctor Header Banner -->
+    <div class="rounded-2xl bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D9488] text-white p-5 sm:p-6 mb-5 sm:mb-6 shadow-soft-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in">
       <div>
-        <h1 class="page-title">{{ 'DOCTOR_PORTAL.DASHBOARD_TITLE' | translate }}</h1>
-        <p class="page-subtitle">{{ auth.user()?.fullName }} <span *ngIf="doctor()?.specialtyName">· {{ doctor()?.specialtyName }}</span></p>
+        <div class="text-xs text-teal-100/90 font-semibold mb-1">{{ 'DOCTOR_PORTAL.DASHBOARD_TITLE' | translate }}</div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">{{ auth.user()?.fullName }}</h1>
+        <p *ngIf="doctor()?.specialtyName" class="text-xs sm:text-sm text-teal-50/85 mt-1">{{ doctor()?.specialtyName }}</p>
+      </div>
+      <div class="grid grid-cols-2 sm:flex gap-2">
+        <a routerLink="/doctor/appointments" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#0A4D68] font-bold text-xs sm:text-sm shadow-sm hover:bg-teal-50 transition-all">
+          <mat-icon class="!text-base !w-4 !h-4">calendar_today</mat-icon>
+          <span>{{ 'NAV.APPOINTMENTS' | translate }}</span>
+        </a>
+        <a routerLink="/doctor/schedule" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white font-bold text-xs sm:text-sm hover:bg-white/25 transition-all">
+          <mat-icon class="!text-base !w-4 !h-4">schedule</mat-icon>
+          <span>{{ 'NAV.SCHEDULE' | translate }}</span>
+        </a>
       </div>
     </div>
 
@@ -30,7 +42,7 @@ import { AppointmentDto, DoctorDto, PatientDto } from '../../core/models';
     </div>
 
     <!-- Stat Cards -->
-    <div *ngIf="!profileError()" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div *ngIf="!profileError()" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
       <div class="stat-card card-hover animate-slide-up" style="animation-delay: 0ms">
         <div class="stat-icon bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400">
           <mat-icon>today</mat-icon>
@@ -70,17 +82,18 @@ import { AppointmentDto, DoctorDto, PatientDto } from '../../core/models';
     </div>
 
     <!-- Today's Schedule -->
-    <div *ngIf="!profileError()" class="card p-6 animate-fade-in">
-      <div class="flex items-center justify-between mb-5">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
-            <mat-icon class="text-primary-600 dark:text-primary-400">timeline</mat-icon>
+    <div *ngIf="!profileError()" class="card p-4 sm:p-6 animate-fade-in">
+      <div class="flex items-center justify-between mb-4 sm:mb-5">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center">
+            <mat-icon class="text-primary-600 dark:text-primary-400 !text-xl">timeline</mat-icon>
           </div>
-          <h2 class="font-semibold text-slate-900 dark:text-white">{{ 'DOCTOR_PORTAL.TODAY_APPOINTMENTS' | translate }}</h2>
+          <h2 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">{{ 'DOCTOR_PORTAL.TODAY_APPOINTMENTS' | translate }}</h2>
         </div>
         <a routerLink="/doctor/appointments"
-           class="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium transition-colors">
-          {{ 'COMMON.VIEW_ALL' | translate }} →
+           class="inline-flex items-center gap-0.5 text-xs sm:text-sm text-[#0D9488] dark:text-teal-300 font-bold transition-colors">
+          <span>{{ 'COMMON.VIEW_ALL' | translate }}</span>
+          <mat-icon class="!text-base !w-4 !h-4 rtl:rotate-180">arrow_forward</mat-icon>
         </a>
       </div>
 
@@ -107,7 +120,7 @@ import { AppointmentDto, DoctorDto, PatientDto } from '../../core/models';
 
       <!-- Timeline -->
       <div *ngIf="todayAppointments().length > 0" class="relative">
-        <div class="absolute left-[3.25rem] top-3 bottom-3 w-px bg-surface-200 dark:bg-surface-700"></div>
+        <div class="absolute start-[3.25rem] top-3 bottom-3 w-px bg-surface-200 dark:bg-surface-700"></div>
         <div class="space-y-1">
           <div *ngFor="let a of todayAppointments(); let last = last"
                class="relative flex items-center gap-4 p-3 rounded-xl transition-all duration-200 hover:bg-surface-50 dark:hover:bg-surface-800 group">

@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
+import { LanguageService } from '../../core/services/language.service';
 import { AppointmentDto, ClinicDto, DoctorDto, PaymentMethod, SpecialtyDto, TimeSlotDto } from '../../core/models';
 
 const REASON_MAX = 500;
@@ -89,7 +90,7 @@ interface PaymentOption {
           <div class="w-10 h-10 rounded-xl bg-primary-50 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400 flex items-center justify-center mb-2.5">
             <mat-icon>category</mat-icon>
           </div>
-          <div class="font-medium text-sm text-surface-800 dark:text-surface-200">{{ s.name }}</div>
+          <div class="font-medium text-sm text-surface-800 dark:text-surface-200">{{ localizedName(s) }}</div>
           <div class="text-xs text-surface-500 dark:text-surface-400 mt-0.5">{{ s.doctorsCount }} {{ 'NAV.DOCTORS' | translate }}</div>
         </button>
       </div>
@@ -161,7 +162,7 @@ interface PaymentOption {
               <mat-icon>local_hospital</mat-icon>
             </div>
             <div>
-              <div class="font-medium text-surface-800 dark:text-surface-200">{{ c.name }}</div>
+              <div class="font-medium text-surface-800 dark:text-surface-200">{{ localizedName(c) }}</div>
               <div class="text-xs text-surface-500 dark:text-surface-400">{{ c.city }}</div>
             </div>
           </div>
@@ -470,6 +471,11 @@ export class BookAppointmentComponent implements OnInit {
   private router = inject(Router);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private lang = inject(LanguageService);
+
+  localizedName(item: { name: string; nameAr?: string | null }): string {
+    return this.lang.currentLang() === 'ar' ? (item.nameAr || item.name) : item.name;
+  }
 
   readonly REASON_MAX = REASON_MAX;
   readonly NOTES_MAX = NOTES_MAX;

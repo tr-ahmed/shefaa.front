@@ -18,7 +18,7 @@ import { AuthService } from '../../core/services/auth.service';
 
       <!-- Hero Section -->
       <div class="card p-0 overflow-hidden mb-6">
-        <div class="relative bg-gradient-to-r from-primary-600 via-primary-500 to-accent-500 px-8 py-10 md:py-14">
+        <div class="relative bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D9488] px-8 py-10 md:py-14">
           <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djZoNnYtNmgtNnptMC0zMHY2aDZ2LTZoLTZ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-40"></div>
           <div class="relative flex flex-col md:flex-row items-center gap-6">
             <div class="w-28 h-28 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-4xl font-bold ring-4 ring-white/30 shadow-xl flex-shrink-0">
@@ -37,7 +37,7 @@ import { AuthService } from '../../core/services/auth.service';
         </div>
 
         <!-- Stats Bar -->
-        <div class="grid grid-cols-3 divide-x divide-slate-100 dark:divide-slate-700/50">
+        <div class="grid grid-cols-3 divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-700/50">
           <div class="p-5 text-center">
             <div class="text-2xl font-bold text-primary-600 dark:text-primary-400">{{ d.yearsOfExperience }}</div>
             <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ 'DOCTORS.YEARS_EXPERIENCE' | translate }}</div>

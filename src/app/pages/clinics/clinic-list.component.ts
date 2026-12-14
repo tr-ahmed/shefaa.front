@@ -1,12 +1,15 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
+import { LanguageService } from '../../core/services/language.service';
+import { LocationService } from '../../core/services/location.service';
 import { ClinicDto } from '../../core/models';
 
 @Component({
@@ -24,13 +27,52 @@ import { ClinicDto } from '../../core/models';
         </div>
       </div>
 
-      <!-- Search Bar -->
-      <div class="card p-4 mb-6">
-        <div class="relative">
-          <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none">search</mat-icon>
-          <input [(ngModel)]="search" (input)="reload()" type="search"
-                 class="input ps-10 w-full"
-                 placeholder="{{ 'COMMON.SEARCH' | translate }}...">
+      <!-- Search Bar + Governorate + Near Me GPS + Facility Type Pills -->
+      <div class="card p-4 mb-6 space-y-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div class="md:col-span-6 relative">
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none">search</mat-icon>
+            <input [(ngModel)]="search" (input)="reload()" type="search"
+                   class="input ps-10 w-full"
+                   placeholder="{{ 'HOME.FIELD_CLINIC_PH' | translate }}">
+          </div>
+          <div class="md:col-span-3 relative">
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">location_on</mat-icon>
+            <select [ngModel]="selectedGovernorate()" (ngModelChange)="selectedGovernorate.set($event)"
+                    class="input ps-10 w-full cursor-pointer">
+              <option [ngValue]="null">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
+              <option *ngFor="let g of loc.governorates" [ngValue]="g.key">{{ govName(g) }}</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <button type="button" (click)="toggleNearMe()"
+                    [disabled]="loc.locating()"
+                    class="w-full h-full min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold border flex items-center justify-center gap-1.5 transition-all"
+                    [ngClass]="sortNearest() && loc.coords()
+                      ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
+                      : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-[#0A4D68] dark:text-teal-300 hover:border-[#0D9488]'">
+              <mat-icon class="!text-lg !w-[18px] !h-[18px]">my_location</mat-icon>
+              <span>{{ (loc.locating() ? 'LOCATION.LOCATING' : (sortNearest() && loc.coords() ? 'LOCATION.LOCATION_ACTIVE' : 'LOCATION.NEAR_ME')) | translate }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="loc.locationError()" class="rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-3.5 py-2 text-xs flex items-center gap-2">
+          <mat-icon class="!text-base !w-4 !h-4">location_off</mat-icon>
+          <span>{{ loc.locationError()! | translate }}</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button *ngFor="let ft of facilityFilters"
+                  type="button"
+                  (click)="selectedFacilityType.set(ft.id)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all"
+                  [ngClass]="selectedFacilityType() === ft.id
+                    ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
+                    : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300 hover:border-[#0D9488]/50'">
+            <mat-icon class="!text-sm !w-3.5 !h-3.5">{{ ft.icon }}</mat-icon>
+            <span>{{ ft.labelKey | translate }}</span>
+          </button>
         </div>
       </div>
 
@@ -54,23 +96,24 @@ import { ClinicDto } from '../../core/models';
       </div>
 
       <!-- Empty State -->
-      <div *ngIf="!loading() && clinics().length === 0" class="empty-state card py-16">
+      <div *ngIf="!loading() && filteredClinics().length === 0" class="empty-state card py-16">
         <mat-icon class="text-5xl text-slate-300 dark:text-slate-600 mb-3">local_hospital</mat-icon>
         <p class="text-slate-500 dark:text-slate-400 text-lg font-medium">{{ 'COMMON.NO_DATA' | translate }}</p>
       </div>
 
       <!-- Clinic Cards Grid -->
-      <div *ngIf="!loading() && clinics().length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div *ngFor="let c of clinics()" class="card card-hover p-5 group flex flex-col">
+      <div *ngIf="!loading() && filteredClinics().length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div *ngFor="let c of filteredClinics()" class="card card-hover p-5 group flex flex-col">
 
           <!-- Top: Icon + Name -->
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-md flex-shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center shadow-md flex-shrink-0">
               <mat-icon>local_hospital</mat-icon>
             </div>
             <div class="flex-1 min-w-0">
-              <h3 class="font-semibold text-slate-900 dark:text-white truncate">{{ c.name }}</h3>
-              <div *ngIf="c.nameAr" class="text-xs text-slate-400 dark:text-slate-500 truncate" dir="rtl">{{ c.nameAr }}</div>
+              <h3 class="font-semibold text-slate-900 dark:text-white truncate">{{ localizedName(c) }}</h3>
+              <div *ngIf="c.nameAr && lang.currentLang() !== 'ar'" class="text-xs text-slate-400 dark:text-slate-500 truncate" dir="rtl">{{ c.nameAr }}</div>
+              <div *ngIf="c.nameAr && lang.currentLang() === 'ar' && c.name !== c.nameAr" class="text-xs text-slate-400 dark:text-slate-500 truncate" dir="ltr">{{ c.name }}</div>
             </div>
           </div>
 
@@ -94,16 +137,21 @@ import { ClinicDto } from '../../core/models';
           <!-- Divider -->
           <div class="divider my-4"></div>
 
-          <!-- Bottom: Doctors Count + Status -->
-          <div class="flex items-center justify-between">
+          <!-- Bottom: Doctors Count + Distance + Maps Link -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
               <mat-icon class="text-primary-500 text-base">medical_information</mat-icon>
               <span class="font-semibold">{{ c.doctorsCount }}</span>
               <span class="text-xs text-slate-500 dark:text-slate-400">{{ 'NAV.DOCTORS' | translate }}</span>
+              <span *ngIf="distanceTo(c) !== null" class="badge badge-info !text-[10px] ms-1">
+                {{ distanceTo(c) | number:'1.1-1' }} {{ 'LOCATION.KM_AWAY' | translate }}
+              </span>
             </div>
-            <span class="badge" [class.badge-success]="c.isActive" [class.badge-muted]="!c.isActive">
-              {{ c.isActive ? ('COMMON.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}
-            </span>
+            <a [href]="loc.mapsUrl(c)" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] hover:text-[#0A4D68] transition-colors">
+              <mat-icon class="!text-sm !w-3.5 !h-3.5">map</mat-icon>
+              <span>{{ 'LOCATION.OPEN_MAPS' | translate }}</span>
+            </a>
           </div>
         </div>
       </div>
@@ -112,11 +160,83 @@ import { ClinicDto } from '../../core/models';
 })
 export class ClinicListComponent implements OnInit {
   private data = inject(DataService);
+  private route = inject(ActivatedRoute);
+  lang = inject(LanguageService);
+  loc = inject(LocationService);
   loading = signal(true);
   clinics = signal<ClinicDto[]>([]);
+  selectedFacilityType = signal<'all' | 'clinic' | 'center' | 'hospital' | 'lab'>('all');
+  selectedGovernorate = signal<string | null>(null);
+  sortNearest = signal(false);
   search = '';
 
-  ngOnInit() { this.reload(); }
+  readonly facilityFilters: { id: 'all' | 'clinic' | 'center' | 'hospital' | 'lab'; icon: string; labelKey: string }[] = [
+    { id: 'all',      icon: 'apps',             labelKey: 'COMMON.ALL' },
+    { id: 'clinic',   icon: 'local_hospital',   labelKey: 'DOCTORS.FACILITY_CLINIC' },
+    { id: 'center',   icon: 'medical_services', labelKey: 'DOCTORS.FACILITY_CENTER' },
+    { id: 'hospital', icon: 'domain',           labelKey: 'DOCTORS.FACILITY_HOSPITAL' },
+    { id: 'lab',      icon: 'biotech',          labelKey: 'DOCTORS.FACILITY_LAB' },
+  ];
+
+  filteredClinics = computed(() => {
+    let list = [...this.clinics()];
+    const f = this.selectedFacilityType();
+    if (f !== 'all') {
+      list = list.filter(c => this.detectFacilityType(c) === f);
+    }
+    const gov = this.selectedGovernorate();
+    if (gov) {
+      list = list.filter(c => this.loc.matchesGovernorate(c, gov));
+    }
+    if (this.sortNearest() && this.loc.coords()) {
+      list.sort((a, b) => (this.distanceTo(a) ?? 99999) - (this.distanceTo(b) ?? 99999));
+    }
+    return list;
+  });
+
+  async toggleNearMe() {
+    if (this.sortNearest() && this.loc.coords()) {
+      this.sortNearest.set(false);
+      return;
+    }
+    const c = await this.loc.detectMyLocation();
+    if (c) this.sortNearest.set(true);
+  }
+
+  distanceTo(c: ClinicDto): number | null {
+    const user = this.loc.coords();
+    if (!user) return null;
+    const coords = this.loc.resolveFacilityCoords(c);
+    if (!coords) return null;
+    return this.loc.distanceKm(user.lat, user.lng, coords.lat, coords.lng);
+  }
+
+  govName(g: { ar: string; en: string }): string {
+    return this.lang.currentLang() === 'ar' ? g.ar : g.en;
+  }
+
+  private detectFacilityType(c: ClinicDto): 'clinic' | 'center' | 'hospital' | 'lab' {
+    const text = `${c.name || ''} ${c.nameAr || ''} ${c.description || ''}`.toLowerCase();
+    if (text.includes('lab') || text.includes('radiology') || text.includes('معمل') || text.includes('أشعة') || text.includes('اشعة') || text.includes('تحاليل')) return 'lab';
+    if (text.includes('hospital') || text.includes('مستشفى') || text.includes('مستشفي')) return 'hospital';
+    if (text.includes('center') || text.includes('centre') || text.includes('مركز')) return 'center';
+    return 'clinic';
+  }
+
+  localizedName(item: { name: string; nameAr?: string | null }): string {
+    return this.lang.currentLang() === 'ar' ? (item.nameAr || item.name) : item.name;
+  }
+
+  ngOnInit() {
+    this.route.queryParamMap.subscribe(p => {
+      this.search = p.get('search') ?? '';
+      this.selectedGovernorate.set(p.get('governorate') || null);
+      if (p.get('nearMe') === '1') {
+        this.toggleNearMe();
+      }
+      this.reload();
+    });
+  }
 
   reload() {
     this.loading.set(true);

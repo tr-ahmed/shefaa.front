@@ -9,7 +9,8 @@ export const routes: Routes = [
       { path: '', loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent) },
       { path: 'doctors', loadComponent: () => import('./pages/doctors/doctor-list.component').then(m => m.DoctorListComponent) },
       { path: 'doctors/:id', loadComponent: () => import('./pages/doctors/doctor-detail.component').then(m => m.DoctorDetailComponent) },
-      { path: 'clinics', loadComponent: () => import('./pages/clinics/clinic-list.component').then(m => m.ClinicListComponent) }
+      { path: 'clinics', loadComponent: () => import('./pages/clinics/clinic-list.component').then(m => m.ClinicListComponent) },
+      { path: 'pricing', loadComponent: () => import('./pages/pricing/pricing.component').then(m => m.PricingComponent) }
     ]
   },
   {

@@ -13,32 +13,34 @@ import { LanguageService } from '../../core/services/language.service';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatButtonModule, MatMenuModule, TranslateModule],
   template: `
-    <div class="min-h-screen flex flex-col bg-white dark:bg-surface-950">
-      <!-- Header -->
-      <header class="sticky top-0 z-40 bg-white/80 dark:bg-surface-950/80 backdrop-blur-xl border-b border-surface-100 dark:border-surface-800">
+    <div class="min-h-screen flex flex-col bg-[#F4F7FA] dark:bg-surface-950">
+      <!-- Branded Top Header (Shefaa Signature Deep Teal-Ocean) -->
+      <header class="sticky top-0 z-40 bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] text-white shadow-md shadow-[#0A4D68]/15">
         <nav class="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a routerLink="/" class="flex items-center gap-2.5 group">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white shadow-md shadow-primary-500/20 group-hover:shadow-lg group-hover:shadow-primary-500/30 transition-all duration-300">
+            <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white shadow-sm group-hover:bg-white/25 transition-all duration-200">
               <mat-icon class="text-lg">medical_services</mat-icon>
             </div>
             <div class="leading-tight">
-              <div class="font-bold text-surface-900 dark:text-white text-[15px]">{{ 'APP_NAME' | translate }}</div>
-              <div class="text-[10px] uppercase tracking-widest text-surface-400 dark:text-surface-500 font-medium">{{ 'APP_TAGLINE' | translate }}</div>
+              <div class="font-extrabold text-white text-lg tracking-tight">{{ 'APP_NAME' | translate }}</div>
+              <div class="text-[10px] tracking-wider text-teal-100/85 font-medium hidden sm:block">{{ 'APP_TAGLINE' | translate }}</div>
             </div>
           </a>
 
           <div class="hidden md:flex items-center gap-1">
-            <a routerLink="/" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50" [routerLinkActiveOptions]="{exact:true}"
-               class="px-3.5 py-2 rounded-xl text-sm font-medium text-surface-600 hover:text-surface-900 hover:bg-surface-50 dark:text-surface-400 dark:hover:text-surface-200 dark:hover:bg-surface-800 transition-all duration-150">{{ 'NAV.HOME' | translate }}</a>
-            <a routerLink="/doctors" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50"
-               class="px-3.5 py-2 rounded-xl text-sm font-medium text-surface-600 hover:text-surface-900 hover:bg-surface-50 dark:text-surface-400 dark:hover:text-surface-200 dark:hover:bg-surface-800 transition-all duration-150">{{ 'NAV.DOCTORS' | translate }}</a>
-            <a routerLink="/clinics" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50"
-               class="px-3.5 py-2 rounded-xl text-sm font-medium text-surface-600 hover:text-surface-900 hover:bg-surface-50 dark:text-surface-400 dark:hover:text-surface-200 dark:hover:bg-surface-800 transition-all duration-150">{{ 'NAV.CLINICS' | translate }}</a>
+            <a routerLink="/" routerLinkActive="!bg-white/18 !text-white font-bold" [routerLinkActiveOptions]="{exact:true}"
+               class="px-3.5 py-2 rounded-xl text-sm font-medium text-white/85 hover:text-white hover:bg-white/10 transition-all duration-150">{{ 'NAV.HOME' | translate }}</a>
+            <a routerLink="/doctors" routerLinkActive="!bg-white/18 !text-white font-bold"
+               class="px-3.5 py-2 rounded-xl text-sm font-medium text-white/85 hover:text-white hover:bg-white/10 transition-all duration-150">{{ 'NAV.DOCTORS' | translate }}</a>
+            <a routerLink="/clinics" routerLinkActive="!bg-white/18 !text-white font-bold"
+               class="px-3.5 py-2 rounded-xl text-sm font-medium text-white/85 hover:text-white hover:bg-white/10 transition-all duration-150">{{ 'NAV.CLINICS' | translate }}</a>
+            <a routerLink="/pricing" routerLinkActive="!bg-white/18 !text-white font-bold"
+               class="px-3.5 py-2 rounded-xl text-sm font-medium text-white/85 hover:text-white hover:bg-white/10 transition-all duration-150">{{ 'NAV.PRICING' | translate }}</a>
           </div>
 
           <div class="flex items-center gap-2">
-            <button mat-icon-button class="!rounded-xl" [matMenuTriggerFor]="langMenu">
-              <mat-icon class="text-surface-500">translate</mat-icon>
+            <button mat-icon-button class="!rounded-xl !text-white/90 hover:!bg-white/10" [matMenuTriggerFor]="langMenu">
+              <mat-icon>translate</mat-icon>
             </button>
             <mat-menu #langMenu="matMenu">
               <button mat-menu-item (click)="lang.setLanguage('en')" class="!rounded-lg">{{ 'LANG.ENGLISH' | translate }}</button>
@@ -46,15 +48,15 @@ import { LanguageService } from '../../core/services/language.service';
             </mat-menu>
 
             <ng-container *ngIf="!auth.isAuthenticated()">
-              <a routerLink="/auth/login" class="hidden sm:inline-flex btn-secondary !py-2 !px-4 !text-sm">{{ 'NAV.LOGIN' | translate }}</a>
-              <a routerLink="/auth/register" class="hidden sm:inline-flex btn-primary !py-2 !px-4 !text-sm">{{ 'NAV.REGISTER' | translate }}</a>
+              <a routerLink="/auth/login" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition-colors">{{ 'NAV.LOGIN' | translate }}</a>
+              <a routerLink="/auth/register" class="hidden sm:inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold bg-white text-[#0A4D68] hover:bg-teal-50 shadow-sm transition-all">{{ 'NAV.REGISTER' | translate }}</a>
             </ng-container>
             <ng-container *ngIf="auth.isAuthenticated()">
-              <button mat-button [matMenuTriggerFor]="userMenu" class="!flex items-center gap-2 !rounded-xl !normal-case">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">
+              <button mat-button [matMenuTriggerFor]="userMenu" class="!flex items-center gap-2 !rounded-xl !normal-case !text-white hover:!bg-white/10">
+                <div class="w-8 h-8 rounded-xl bg-white/20 border border-white/30 text-white flex items-center justify-center text-xs font-bold">
                   {{ initials() }}
                 </div>
-                <span class="hidden sm:inline text-sm font-medium text-surface-700 dark:text-surface-200">{{ auth.user()?.fullName }}</span>
+                <span class="hidden sm:inline text-sm font-medium text-white">{{ auth.user()?.fullName }}</span>
               </button>
               <mat-menu #userMenu="matMenu">
                 <button mat-menu-item (click)="goDashboard()" class="!rounded-lg">
@@ -69,7 +71,7 @@ import { LanguageService } from '../../core/services/language.service';
 
             <!-- Mobile Menu Toggle -->
             <button type="button" (click)="mobileMenuOpen.set(!mobileMenuOpen())"
-                    class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                    class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-white hover:bg-white/15 transition-colors"
                     [attr.aria-expanded]="mobileMenuOpen()">
               <mat-icon>{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
             </button>
@@ -77,25 +79,30 @@ import { LanguageService } from '../../core/services/language.service';
         </nav>
 
         <!-- Mobile Dropdown Nav -->
-        <div *ngIf="mobileMenuOpen()" class="md:hidden border-t border-surface-100 dark:border-surface-800 bg-white dark:bg-surface-950 px-4 py-4 space-y-2 shadow-soft-lg">
-          <a routerLink="/" (click)="mobileMenuOpen.set(false)" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50" [routerLinkActiveOptions]="{exact:true}"
-             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-800">
-            <mat-icon class="text-lg opacity-70">home</mat-icon>
+        <div *ngIf="mobileMenuOpen()" class="md:hidden border-t border-white/15 bg-[#0A4D68] px-4 py-4 space-y-2 shadow-lg">
+          <a routerLink="/" (click)="mobileMenuOpen.set(false)" routerLinkActive="!bg-white/15 !text-white" [routerLinkActiveOptions]="{exact:true}"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10">
+            <mat-icon class="text-lg opacity-80">home</mat-icon>
             {{ 'NAV.HOME' | translate }}
           </a>
-          <a routerLink="/doctors" (click)="mobileMenuOpen.set(false)" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50"
-             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-800">
-            <mat-icon class="text-lg opacity-70">medical_services</mat-icon>
+          <a routerLink="/doctors" (click)="mobileMenuOpen.set(false)" routerLinkActive="!bg-white/15 !text-white"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10">
+            <mat-icon class="text-lg opacity-80">medical_services</mat-icon>
             {{ 'NAV.DOCTORS' | translate }}
           </a>
-          <a routerLink="/clinics" (click)="mobileMenuOpen.set(false)" routerLinkActive="!text-primary-700 !bg-primary-50 dark:!text-primary-300 dark:!bg-primary-950/50"
-             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-surface-50 dark:hover:bg-surface-800">
-            <mat-icon class="text-lg opacity-70">local_hospital</mat-icon>
+          <a routerLink="/clinics" (click)="mobileMenuOpen.set(false)" routerLinkActive="!bg-white/15 !text-white"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10">
+            <mat-icon class="text-lg opacity-80">local_hospital</mat-icon>
             {{ 'NAV.CLINICS' | translate }}
           </a>
-          <div *ngIf="!auth.isAuthenticated()" class="pt-3 mt-2 border-t border-surface-100 dark:border-surface-800 grid grid-cols-2 gap-2.5">
-            <a routerLink="/auth/login" (click)="mobileMenuOpen.set(false)" class="btn-secondary !py-2.5 text-center">{{ 'NAV.LOGIN' | translate }}</a>
-            <a routerLink="/auth/register" (click)="mobileMenuOpen.set(false)" class="btn-primary !py-2.5 text-center">{{ 'NAV.REGISTER' | translate }}</a>
+          <a routerLink="/pricing" (click)="mobileMenuOpen.set(false)" routerLinkActive="!bg-white/15 !text-white"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10">
+            <mat-icon class="text-lg opacity-80">workspace_premium</mat-icon>
+            {{ 'NAV.PRICING' | translate }}
+          </a>
+          <div *ngIf="!auth.isAuthenticated()" class="pt-3 mt-2 border-t border-white/15 grid grid-cols-2 gap-2.5">
+            <a routerLink="/auth/login" (click)="mobileMenuOpen.set(false)" class="inline-flex justify-center py-2.5 rounded-xl border border-white/30 text-white text-sm font-semibold">{{ 'NAV.LOGIN' | translate }}</a>
+            <a routerLink="/auth/register" (click)="mobileMenuOpen.set(false)" class="inline-flex justify-center py-2.5 rounded-xl bg-white text-[#0A4D68] text-sm font-bold">{{ 'NAV.REGISTER' | translate }}</a>
           </div>
         </div>
       </header>

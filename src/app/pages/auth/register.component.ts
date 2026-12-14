@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
+import { BillingCycle, ClinicPlanId, FacilityType, SubscriptionService } from '../../core/services/subscription.service';
 
 const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: string }[] = [
   { key: 'Patient',     icon: 'person',          labelKey: 'AUTH.PATIENT',         descKey: 'AUTH.PATIENT_DESC' },
@@ -16,152 +17,319 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-primary-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 px-4 py-12">
-      <div class="w-full max-w-lg">
+    <div class="w-full max-w-5xl mx-auto py-4">
 
-        <!-- Pending Approval -->
-        <div *ngIf="pendingApproval" class="card p-8 text-center">
-          <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center mb-5">
-            <mat-icon class="text-4xl">hourglass_top</mat-icon>
+      <!-- Pending Approval -->
+      <div *ngIf="pendingApproval" class="max-w-md mx-auto bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl p-8 sm:p-10 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center mb-5">
+          <mat-icon class="!text-4xl !w-9 !h-9">hourglass_top</mat-icon>
+        </div>
+        <h2 class="text-xl font-extrabold text-surface-900 dark:text-white mb-2">{{ 'AUTH.REGISTRATION_PENDING_TITLE' | translate }}</h2>
+        <p class="text-sm text-surface-500 dark:text-surface-400 mb-5 leading-relaxed">{{ 'AUTH.REGISTRATION_PENDING_MSG' | translate }}</p>
+
+        <!-- Selected Plan Summary Pill -->
+        <div class="rounded-2xl bg-[#eef9fa] dark:bg-teal-950/50 border border-[#0D9488]/30 p-3.5 mb-6 text-sm">
+          <div class="text-xs text-surface-500 dark:text-surface-400 mb-1">{{ 'PLANS.SELECTED_PLAN' | translate }}</div>
+          <div class="font-extrabold text-[#0A4D68] dark:text-teal-300">
+            {{ selectedPlanObj().nameKey | translate }} ·
+            {{ sub.priceFor(selectedPlanObj(), billingCycle()) | number }} {{ 'PLANS.PER_MONTH' | translate }}
+            ({{ (billingCycle() === 'yearly' ? 'PLANS.YEARLY' : 'PLANS.MONTHLY') | translate }})
           </div>
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">{{ 'AUTH.REGISTRATION_PENDING_TITLE' | translate }}</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">{{ 'AUTH.REGISTRATION_PENDING_MSG' | translate }}</p>
-          <a routerLink="/auth/login" class="btn-primary inline-flex items-center justify-center gap-2 w-full">
-            <mat-icon class="text-lg">login</mat-icon> {{ 'AUTH.SIGN_IN' | translate }}
-          </a>
+          <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
+            {{ 'PLANS.FREE_TRIAL_BADGE' | translate }}
+          </div>
         </div>
 
-        <!-- Register Card -->
-        <div *ngIf="!pendingApproval" class="card p-8 sm:p-10">
+        <a routerLink="/auth/login" class="btn-primary w-full !py-3">
+          <mat-icon class="!text-lg">login</mat-icon>
+          <span>{{ 'AUTH.SIGN_IN' | translate }}</span>
+        </a>
+      </div>
 
-          <!-- Logo & Heading -->
-          <div class="text-center mb-8">
-            <div class="w-14 h-14 rounded-2xl bg-primary-600 text-white mx-auto flex items-center justify-center mb-4 shadow-lg shadow-primary-600/25">
-              <mat-icon class="text-2xl">local_hospital</mat-icon>
+      <!-- Modern Split Register Card -->
+      <div *ngIf="!pendingApproval" class="grid lg:grid-cols-12 bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl overflow-hidden">
+
+        <!-- Visual Brand Side (Desktop) -->
+        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#0A4D68] overflow-hidden">
+          <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105"
+               style="background-image: url('assets/images/service-partners.jpg');"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#0A4D68]/95 via-[#0B667A]/90 to-[#0D9488]/85"></div>
+
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-6">
+              <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">verified_user</mat-icon>
+              <span>{{ 'APP_NAME' | translate }}</span>
             </div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ 'AUTH.REGISTER_TITLE' | translate }}</h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">{{ 'AUTH.REGISTER_SUBTITLE' | translate }}</p>
+            <h2 class="text-2xl font-extrabold leading-snug mb-3">
+              {{ 'AUTH.REGISTER_TITLE' | translate }}
+            </h2>
+            <p class="text-sm text-teal-50/85 leading-relaxed">
+              {{ 'AUTH.REGISTER_SUBTITLE' | translate }}
+            </p>
           </div>
 
-          <!-- Form -->
+          <div class="relative z-10 space-y-3.5 pt-8 border-t border-white/15">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+              <div class="flex items-center gap-2.5 font-bold text-sm mb-1">
+                <mat-icon class="!text-lg text-teal-200">event_available</mat-icon>
+                <span>{{ 'HOME.SERVICE_BOOKING_TITLE' | translate }}</span>
+              </div>
+              <p class="text-xs text-teal-50/80 leading-relaxed">{{ 'HOME.SERVICE_BOOKING_DESC' | translate }}</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+              <div class="flex items-center gap-2.5 font-bold text-sm mb-1">
+                <mat-icon class="!text-lg text-teal-200">workspace_premium</mat-icon>
+                <span>{{ 'PLANS.PAGE_TITLE' | translate }}</span>
+              </div>
+              <p class="text-xs text-teal-50/80 leading-relaxed">{{ 'PLANS.FREE_TRIAL_BADGE' | translate }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Side -->
+        <div class="lg:col-span-7 p-5 sm:p-8 lg:p-10">
+          <div class="mb-6">
+            <div class="lg:hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center mb-4 shadow-md">
+              <mat-icon>person_add</mat-icon>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-surface-900 dark:text-white tracking-tight">
+              {{ 'AUTH.REGISTER_TITLE' | translate }}
+            </h1>
+            <p class="text-sm text-surface-500 dark:text-surface-400 mt-1">
+              {{ 'AUTH.REGISTER_SUBTITLE' | translate }}
+            </p>
+          </div>
+
           <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
-
-            <!-- Name row -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="label">{{ 'AUTH.FIRST_NAME' | translate }} *</label>
-                <input formControlName="firstName" class="input" autocomplete="given-name">
-                <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('firstName')">{{ fieldError('firstName') }}</small>
-              </div>
-              <div>
-                <label class="label">{{ 'AUTH.LAST_NAME' | translate }} *</label>
-                <input formControlName="lastName" class="input" autocomplete="family-name">
-                <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('lastName')">{{ fieldError('lastName') }}</small>
-              </div>
-            </div>
-
-            <!-- Email -->
-            <div>
-              <label class="label">{{ 'AUTH.EMAIL' | translate }} *</label>
-              <input formControlName="email" type="email" class="input" placeholder="name&#64;example.com" autocomplete="email">
-              <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
-            </div>
-
-            <!-- Phone -->
-            <div>
-              <label class="label">{{ 'AUTH.PHONE' | translate }}</label>
-              <input formControlName="phoneNumber" type="tel" class="input" placeholder="+20 100 000 0000" autocomplete="tel">
-              <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
-            </div>
-
-            <!-- Password -->
-            <div>
-              <label class="label">{{ 'AUTH.PASSWORD' | translate }} *</label>
-              <input formControlName="password" type="password" class="input" autocomplete="new-password">
-              <p class="text-xs text-slate-400 dark:text-slate-500 mt-1.5">{{ 'AUTH.WEAK_PASSWORD' | translate }}</p>
-              <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
-            </div>
 
             <!-- Role Selection -->
             <div>
-              <label class="label">{{ 'AUTH.I_AM_A' | translate }}</label>
-              <p class="text-xs text-slate-400 dark:text-slate-500 mb-3">{{ 'AUTH.ROLE_HINT' | translate }}</p>
-
+              <label class="label !mb-2">{{ 'AUTH.I_AM_A' | translate }}</label>
               <div class="grid grid-cols-2 gap-3">
-                <label
-                  *ngFor="let role of publicRoles"
-                  class="cursor-pointer select-none"
-                >
-                  <input
-                    type="radio"
-                    name="selectedRole"
-                    class="sr-only peer"
-                    [checked]="selectedRole() === role.key"
-                    (change)="selectRole(role.key)"
-                  >
-                  <div class="rounded-xl border-2 p-4 text-center transition-all duration-150
-                              border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700
-                              peer-checked:border-primary-500 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/30
-                              hover:border-primary-300 dark:hover:border-primary-600
-                              shadow-sm hover:shadow-md peer-checked:shadow-md peer-checked:shadow-primary-500/10">
-                    <mat-icon class="text-slate-400 dark:text-slate-500 peer-checked:text-primary-600 text-2xl"
-                              [class.text-primary-600]="selectedRole() === role.key">
-                      {{ role.icon }}
-                    </mat-icon>
-                    <div class="font-semibold mt-1 text-sm text-slate-800 dark:text-white">
-                      {{ role.labelKey | translate }}
+                <label *ngFor="let role of publicRoles" class="cursor-pointer select-none">
+                  <input type="radio" name="selectedRole" class="sr-only"
+                         [checked]="selectedRole() === role.key"
+                         (change)="selectRole(role.key)">
+                  <div class="relative rounded-2xl border-2 p-3.5 transition-all duration-150 flex items-start gap-2.5 sm:gap-3"
+                       [ngClass]="selectedRole() === role.key
+                         ? 'border-[#0D9488] bg-[#eef9fa] dark:bg-teal-950/40 shadow-sm'
+                         : 'border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-800/60 hover:border-[#0D9488]/40'">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                         [ngClass]="selectedRole() === role.key
+                           ? 'bg-[#0D9488] text-white'
+                           : 'bg-surface-100 dark:bg-surface-700 text-surface-500 dark:text-surface-300'">
+                      <mat-icon class="!text-xl">{{ role.icon }}</mat-icon>
                     </div>
-                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {{ role.descKey | translate }}
+                    <div class="flex-1 min-w-0">
+                      <div class="font-bold text-xs sm:text-sm text-surface-900 dark:text-white leading-tight">
+                        {{ role.labelKey | translate }}
+                      </div>
+                      <div class="text-[11px] text-surface-500 dark:text-surface-400 mt-0.5 line-clamp-2">
+                        {{ role.descKey | translate }}
+                      </div>
                     </div>
-                    <div class="mt-2 h-5 flex justify-center">
-                      <mat-icon
-                        *ngIf="selectedRole() === role.key"
-                        class="text-primary-600 text-base leading-none"
-                      >check_circle</mat-icon>
-                    </div>
+                    <mat-icon *ngIf="selectedRole() === role.key"
+                              class="absolute top-2 end-2 text-[#0D9488] !text-base !w-4 !h-4">check_circle</mat-icon>
                   </div>
                 </label>
               </div>
             </div>
 
-            <div *ngIf="error()" class="error-box">{{ error() }}</div>
+            <!-- Clinic Subscription Plan Picker (Shown when ClinicAdmin is selected) -->
+            <div *ngIf="selectedRole() === 'ClinicAdmin'" class="rounded-2xl bg-surface-50/90 dark:bg-surface-800/50 border border-surface-200/80 dark:border-surface-700 p-4 space-y-3.5 animate-fade-in">
+              <!-- Facility Type Picker -->
+              <div>
+                <div class="text-xs font-bold text-[#0A4D68] dark:text-teal-300 mb-2 flex items-center gap-1.5">
+                  <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488]">domain</mat-icon>
+                  <span>{{ 'PLANS.SELECT_FACILITY_TYPE' | translate }}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button *ngFor="let ft of facilityTypes"
+                          type="button"
+                          (click)="selectedFacilityType.set(ft.id)"
+                          class="px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                          [ngClass]="selectedFacilityType() === ft.id
+                            ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-sm'
+                            : 'border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-300 hover:border-[#0D9488]/50'">
+                    <mat-icon class="!text-base !w-4 !h-4">{{ ft.icon }}</mat-icon>
+                    <span class="truncate">{{ ft.labelKey | translate }}</span>
+                  </button>
+                </div>
+              </div>
 
-            <button
-              type="submit"
-              [disabled]="form.invalid || !selectedRole() || loading()"
-              class="btn-primary w-full !py-3 flex items-center justify-center gap-2"
-            >
+              <div class="divider"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-sm text-[#0A4D68] dark:text-teal-300 flex items-center gap-1.5">
+                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#0D9488]">workspace_premium</mat-icon>
+                    <span>{{ 'PLANS.SELECT_PLAN_LABEL' | translate }}</span>
+                  </div>
+                  <p class="text-[11px] text-surface-500 dark:text-surface-400 mt-0.5">{{ 'PLANS.SELECT_PLAN_HINT' | translate }}</p>
+                </div>
+
+                <!-- Compact Monthly/Yearly Switch -->
+                <div class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-xs font-bold">
+                  <button type="button" (click)="billingCycle.set('monthly')"
+                          class="px-2.5 py-1 rounded-lg transition-colors"
+                          [ngClass]="billingCycle() === 'monthly' ? 'bg-[#0A4D68] text-white' : 'text-surface-500'">
+                    {{ 'PLANS.MONTHLY' | translate }}
+                  </button>
+                  <button type="button" (click)="billingCycle.set('yearly')"
+                          class="px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1"
+                          [ngClass]="billingCycle() === 'yearly' ? 'bg-[#0D9488] text-white' : 'text-surface-500'">
+                    <span>{{ 'PLANS.YEARLY' | translate }}</span>
+                    <span class="text-[10px] opacity-90">-20%</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3 Selectable Plan Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button *ngFor="let p of sub.plans"
+                        type="button"
+                        (click)="selectedPlanId.set(p.id)"
+                        class="relative text-start rounded-xl border-2 p-3 transition-all"
+                        [ngClass]="selectedPlanId() === p.id
+                          ? 'border-[#0D9488] bg-white dark:bg-surface-900 shadow-md ring-2 ring-[#0D9488]/15'
+                          : 'border-surface-200/80 dark:border-surface-700 bg-white/70 dark:bg-surface-900/50 hover:border-[#0D9488]/40'">
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="font-extrabold text-xs sm:text-sm text-surface-900 dark:text-white">{{ p.nameKey | translate }}</span>
+                    <span *ngIf="p.popular" class="px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/60 text-[#0F766E] dark:text-teal-300 text-[9px] font-extrabold">
+                      {{ 'PLANS.MOST_POPULAR' | translate }}
+                    </span>
+                  </div>
+                  <div class="text-base font-extrabold text-[#0A4D68] dark:text-teal-300">
+                    {{ sub.priceFor(p, billingCycle()) | number }}
+                    <span class="text-[10px] font-normal text-surface-500">{{ 'PLANS.PER_MONTH' | translate }}</span>
+                  </div>
+                  <div class="mt-2 pt-2 border-t border-surface-100 dark:border-surface-800 space-y-1 text-[11px] text-surface-600 dark:text-surface-400">
+                    <div class="truncate">• {{ p.doctorsLimitKey | translate }}</div>
+                    <div class="truncate">• {{ p.appointmentsLimitKey | translate }}</div>
+                  </div>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                  <mat-icon class="!text-sm !w-3.5 !h-3.5">check_circle</mat-icon>
+                  {{ 'PLANS.FREE_TRIAL_BADGE' | translate }}
+                </span>
+                <a routerLink="/pricing" class="text-[#0D9488] hover:underline font-bold">
+                  {{ 'PLANS.COMPARE_ALL' | translate }}
+                </a>
+              </div>
+            </div>
+
+            <!-- Name Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="label">{{ 'AUTH.FIRST_NAME' | translate }} <span class="text-red-500">*</span></label>
+                <div class="relative">
+                  <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">person_outline</mat-icon>
+                  <input formControlName="firstName" class="input ps-11 py-2.5" [class.input-error]="fieldError('firstName')" autocomplete="given-name">
+                </div>
+                <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('firstName')">{{ fieldError('firstName') }}</small>
+              </div>
+              <div>
+                <label class="label">{{ 'AUTH.LAST_NAME' | translate }} <span class="text-red-500">*</span></label>
+                <div class="relative">
+                  <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">badge</mat-icon>
+                  <input formControlName="lastName" class="input ps-11 py-2.5" [class.input-error]="fieldError('lastName')" autocomplete="family-name">
+                </div>
+                <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('lastName')">{{ fieldError('lastName') }}</small>
+              </div>
+            </div>
+
+            <!-- Email & Phone Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="label">{{ 'AUTH.EMAIL' | translate }} <span class="text-red-500">*</span></label>
+                <div class="relative">
+                  <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">mail_outline</mat-icon>
+                  <input formControlName="email" type="email" class="input ps-11 py-2.5" [class.input-error]="fieldError('email')" placeholder="name&#64;example.com" autocomplete="email">
+                </div>
+                <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
+              </div>
+              <div>
+                <label class="label">{{ 'AUTH.PHONE' | translate }}</label>
+                <div class="relative">
+                  <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">phone</mat-icon>
+                  <input formControlName="phoneNumber" type="tel" dir="ltr" class="input ps-11 py-2.5" [class.input-error]="fieldError('phoneNumber')" placeholder="+20 100 000 0000" autocomplete="tel">
+                </div>
+                <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label class="label">{{ 'AUTH.PASSWORD' | translate }} <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">lock_outline</mat-icon>
+                <input formControlName="password" [type]="showPwd() ? 'text' : 'password'"
+                       class="input ps-11 pe-11 py-2.5"
+                       [class.input-error]="fieldError('password')"
+                       autocomplete="new-password">
+                <button type="button" (click)="showPwd.set(!showPwd())"
+                        class="absolute end-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-700 dark:hover:text-surface-200 transition-colors p-1">
+                  <mat-icon class="!text-xl !w-5 !h-5">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </div>
+              <p class="text-xs text-surface-400 dark:text-surface-500 mt-1">{{ 'AUTH.WEAK_PASSWORD' | translate }}</p>
+              <small class="text-red-600 dark:text-red-400 text-xs mt-0.5 block" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
+            </div>
+
+            <div *ngIf="error()" class="error-box flex items-center gap-2">
+              <mat-icon class="!text-lg !w-[18px] !h-[18px] shrink-0">error_outline</mat-icon>
+              <span>{{ error() }}</span>
+            </div>
+
+            <button type="submit" [disabled]="form.invalid || !selectedRole() || loading()" class="btn-primary w-full !py-3.5 !text-base mt-1">
               <span *ngIf="loading()" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-              <span *ngIf="!loading()">{{ 'AUTH.SIGN_UP' | translate }}</span>
+              <ng-container *ngIf="!loading()">
+                <span>{{ 'AUTH.SIGN_UP' | translate }}</span>
+                <mat-icon class="!text-lg !w-[18px] !h-[18px] rtl:rotate-180">arrow_forward</mat-icon>
+              </ng-container>
             </button>
           </form>
 
-          <div class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+          <div class="mt-6 pt-5 border-t border-surface-100 dark:border-surface-800 text-center text-sm text-surface-600 dark:text-surface-400">
             {{ 'AUTH.ALREADY_HAVE_ACCOUNT' | translate }}
-            <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-semibold ms-1 transition-colors">
+            <a routerLink="/auth/login" class="text-[#0D9488] hover:text-[#0A4D68] dark:text-teal-300 font-bold ms-1 transition-colors">
               {{ 'AUTH.SIGN_IN' | translate }}
             </a>
           </div>
         </div>
-
-        <!-- Footer -->
-        <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-6">{{ 'AUTH.LOGIN_FOOTER' | translate }}</p>
       </div>
+
+      <p class="text-center text-xs text-surface-400 dark:text-surface-500 mt-5">{{ 'AUTH.LOGIN_FOOTER' | translate }}</p>
     </div>
   `
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private translate = inject(TranslateService);
+  sub = inject(SubscriptionService);
 
   loading = signal(false);
   error = signal<string | null>(null);
+  showPwd = signal(false);
   pendingApproval = false;
 
   selectedRole = signal<string>('Patient');
+  selectedPlanId = signal<ClinicPlanId>('pro');
+  selectedFacilityType = signal<FacilityType>('clinic');
+  billingCycle = signal<BillingCycle>('yearly');
+
+  readonly facilityTypes: { id: FacilityType; icon: string; labelKey: string }[] = [
+    { id: 'clinic',   icon: 'local_hospital', labelKey: 'DOCTORS.FACILITY_CLINIC' },
+    { id: 'center',   icon: 'medical_services', labelKey: 'DOCTORS.FACILITY_CENTER' },
+    { id: 'hospital', icon: 'domain',         labelKey: 'DOCTORS.FACILITY_HOSPITAL' },
+    { id: 'lab',      icon: 'biotech',        labelKey: 'DOCTORS.FACILITY_LAB' },
+  ];
 
   readonly publicRoles = PUBLIC_ROLES;
 
@@ -173,6 +341,27 @@ export class RegisterComponent {
     password:    ['', [Validators.required, Validators.minLength(8)]],
     gender:      [0, Validators.required]
   }, { updateOn: 'change' });
+
+  ngOnInit() {
+    this.route.queryParamMap.subscribe(p => {
+      const role = p.get('role');
+      if (role === 'ClinicAdmin' || role === 'Patient') {
+        this.selectedRole.set(role);
+      }
+      const plan = p.get('plan') as ClinicPlanId | null;
+      if (plan === 'starter' || plan === 'pro' || plan === 'enterprise') {
+        this.selectedPlanId.set(plan);
+      }
+      const billing = p.get('billing') as BillingCycle | null;
+      if (billing === 'monthly' || billing === 'yearly') {
+        this.billingCycle.set(billing);
+      }
+    });
+  }
+
+  selectedPlanObj() {
+    return this.sub.getPlan(this.selectedPlanId());
+  }
 
   selectRole(roleKey: string): void {
     this.selectedRole.set(roleKey);
@@ -196,6 +385,10 @@ export class RegisterComponent {
 
     const roles = [this.selectedRole()];
     const userType = this.resolveUserType(roles);
+
+    if (roles.includes('ClinicAdmin')) {
+      this.sub.saveSelection(this.selectedPlanId(), this.billingCycle(), this.selectedFacilityType());
+    }
 
     this.loading.set(true);
     this.error.set(null);
