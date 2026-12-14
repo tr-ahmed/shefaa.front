@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شفاء | منصة إدارة المنشآت الطبية وخدمة المريض — طرح الفكرة</title>
+<meta name="description" content="طرح فكرة مشروع شفاء: منصة تربط المنشآت الطبية والأطباء والمرضى، وتوضيح ما يستطيع كل مستخدم فعله، مع خطة تنفيذ مكثفة خلال شهر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet">
+<style>
+:root{
+  --navy:#062433; --deep:#0A4D68; --teal:#0D9488; --mint:#2DD4BF; --sky:#38BDF8;
+  --amber:#FBBF24; --rose:#FB7185; --violet:#A78BFA;
+  --text:#E6F4F1; --muted:#9FC3C9; --glass:rgba(255,255,255,.06); --stroke:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;height:100dvh;overflow:hidden;background:var(--navy);color:var(--text);font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;-webkit-font-smoothing:antialiased}
+
+/* background */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:radial-gradient(1200px 700px at 85% -10%,rgba(13,148,136,.35),transparent 60%),
+             radial-gradient(900px 600px at -10% 110%,rgba(10,77,104,.6),transparent 60%),
+             linear-gradient(160deg,#04161f,#062433 50%,#05202c)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;animation:float 18s ease-in-out infinite}
+.blob.b1{width:420px;height:420px;background:var(--teal);top:10%;left:5%}
+.blob.b2{width:360px;height:360px;background:var(--sky);bottom:-5%;right:20%;animation-delay:-6s;opacity:.18}
+.blob.b3{width:280px;height:280px;background:var(--violet);top:50%;left:45%;animation-delay:-12s;opacity:.12}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.1)}}
+.grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+
+/* deck */
+.deck{position:relative;z-index:1;height:100%;width:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6vh 7vw 10vh;
+  opacity:0;visibility:hidden;transform:translateX(-60px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1),visibility .6s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.prev{transform:translateX(60px)}
+.slide.active .rv{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.slide.active .rv:nth-child(2){animation-delay:.08s}.slide.active .rv:nth-child(3){animation-delay:.16s}
+.slide.active .rv:nth-child(4){animation-delay:.24s}.slide.active .rv:nth-child(5){animation-delay:.32s}
+.slide.active .rv:nth-child(6){animation-delay:.40s}.slide.active .rv:nth-child(7){animation-delay:.48s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+.kicker{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem;border-radius:999px;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);color:var(--mint);font-weight:700;font-size:clamp(.8rem,1vw,.95rem);width:max-content;margin-bottom:1.1rem}
+.kicker .ms{font-size:1.1em}
+h1,h2{font-weight:900;line-height:1.25}
+h2{font-size:clamp(1.8rem,3.4vw,3rem);margin-bottom:.5rem}
+.sub{color:var(--muted);font-size:clamp(1rem,1.4vw,1.3rem);max-width:62ch;margin-bottom:2.2rem;line-height:1.8}
+.grad{background:linear-gradient(90deg,var(--mint),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.cards{display:grid;gap:1.1rem}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:20px;padding:1.3rem;backdrop-filter:blur(14px);
+  transition:transform .3s ease,border-color .3s ease,background .3s ease;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--c,var(--mint)) 60%,transparent);background:rgba(255,255,255,.09)}
+.card::after{content:"";position:absolute;inset:auto -40% -60% auto;width:160px;height:160px;border-radius:50%;background:var(--c,var(--teal));opacity:.12;filter:blur(30px);pointer-events:none}
+.ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;margin-bottom:.9rem;background:color-mix(in srgb,var(--c,var(--teal)) 18%,transparent);color:var(--c,var(--mint))}
+.ic .ms{font-size:27px}
+.card h3{font-size:clamp(1.05rem,1.3vw,1.25rem);font-weight:800;margin-bottom:.35rem}
+.card p,.card li{color:var(--muted);font-size:clamp(.88rem,1.05vw,1.02rem);line-height:1.75}
+.card ul{list-style:none;display:grid;gap:.3rem}
+.card li::before{content:"•";color:var(--c,var(--mint));margin-left:.45rem;font-weight:900}
+
+/* hero */
+.hero{align-items:center;text-align:center}
+.logo{width:110px;height:110px;border-radius:30px;display:grid;place-items:center;margin:0 auto 1.6rem;
+  background:linear-gradient(135deg,var(--deep),var(--teal));box-shadow:0 20px 60px rgba(13,148,136,.45),inset 0 1px 0 rgba(255,255,255,.3);animation:pulse 3s ease-in-out infinite}
+.logo .ms{font-size:60px;color:#fff}
+@keyframes pulse{0%,100%{box-shadow:0 20px 60px rgba(13,148,136,.45)}50%{box-shadow:0 20px 90px rgba(45,212,191,.7)}}
+.hero h1{font-size:clamp(3rem,7vw,6rem)}
+.hero .tag{font-size:clamp(1.15rem,2.1vw,1.8rem);font-weight:700;color:#cfe9e6;margin:.4rem 0 1.4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.chip{padding:.5rem 1.05rem;border-radius:999px;background:var(--glass);border:1px solid var(--stroke);font-size:.95rem;font-weight:600;color:#d8efec;display:inline-flex;gap:.4rem;align-items:center}
+.chip .ms{font-size:19px;color:var(--mint)}
+
+/* who uses */
+.user{text-align:center;padding:1.6rem 1rem}
+.user .ic{margin-inline:auto;width:64px;height:64px;border-radius:20px}
+.user .ic .ms{font-size:34px}
+
+/* role slides */
+.role{display:grid;grid-template-columns:minmax(260px,1fr) 2.2fr;gap:1.4rem;align-items:stretch}
+.role-hero{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 1.4rem;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.03))}
+.role-hero .ic{margin-inline:auto;width:96px;height:96px;border-radius:28px;margin-bottom:1.2rem}
+.role-hero .ic .ms{font-size:54px}
+.role-hero h3{font-size:clamp(1.5rem,2.2vw,2rem)}
+.can{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem}
+.can .card{display:flex;gap:.9rem;align-items:flex-start;padding:1.05rem 1.1rem}
+.can .ic{width:42px;height:42px;border-radius:12px;margin:0;flex-shrink:0}
+.can .ic .ms{font-size:23px}
+.can h3{font-size:clamp(.98rem,1.15vw,1.1rem);margin-bottom:.15rem}
+.can p{font-size:clamp(.82rem,.98vw,.95rem);line-height:1.6}
+
+/* flow */
+.flow{display:flex;align-items:stretch;gap:.6rem}
+.step{flex:1;text-align:center;padding:1.3rem .8rem}
+.step .ic{margin-inline:auto}
+.step .num{font-family:'Inter';font-weight:800;font-size:.8rem;color:var(--c);opacity:.9;margin-bottom:.4rem}
+.arrow{display:grid;place-items:center;color:var(--teal)}
+.arrow .ms{font-size:28px}
+
+/* timeline */
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
+.tl::before{content:"";position:absolute;top:26px;right:6%;left:6%;height:3px;background:linear-gradient(270deg,var(--mint),var(--sky),var(--violet),var(--amber));border-radius:3px;opacity:.75}
+.ph{position:relative;padding-top:66px}
+.dot{position:absolute;top:5px;right:50%;transform:translateX(50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--navy);border:3px solid var(--c);color:var(--c);font-family:'Inter';font-weight:800;box-shadow:0 0 0 6px rgba(6,36,51,.9),0 0 24px color-mix(in srgb,var(--c) 60%,transparent)}
+.ph .card{height:100%}
+.wk{font-weight:800;color:var(--c);font-size:.9rem;margin-bottom:.2rem}
+.goal{margin-top:.8rem;padding-top:.7rem;border-top:1px dashed rgba(255,255,255,.15);font-size:.85rem;font-weight:700;color:#d8efec;display:flex;gap:.4rem;align-items:center}
+.goal .ms{color:var(--c);font-size:18px}
+.rhythm{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.6rem;justify-content:center}
+
+.big-q{font-size:clamp(2rem,4.5vw,4rem);font-weight:900;line-height:1.3}
+
+/* ===== Motion ===== */
+.grad{background-size:200% auto;animation:shimmer 5s linear infinite}
+@keyframes shimmer{to{background-position:-200% center}}
+.slide.active .stg>*:nth-child(n){animation:pop .65s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(.25s + var(--i,0) * .09s)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
+.slide.active .ic{animation:icpop .7s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--i,0) * .09s)}
+@keyframes icpop{from{transform:scale(0) rotate(-25deg)}to{transform:none}}
+.card:hover .ic .ms{animation:bob .8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.role-hero .ic .ms{animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.slide.active .tl::before{animation:draw 1.4s cubic-bezier(.6,0,.2,1) .3s both}
+@keyframes draw{from{transform:scaleX(0);transform-origin:right}to{transform:scaleX(1);transform-origin:right}}
+.dot{animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 6px rgba(6,36,51,.9),0 0 0 6px color-mix(in srgb,var(--c) 50%,transparent)}100%{box-shadow:0 0 0 6px rgba(6,36,51,.9),0 0 0 18px transparent}}
+.slide.active .flow .arrow .ms{animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{0%,100%{translate:0 0}50%{translate:-6px 0}}
+.ecg{width:min(520px,80vw);height:60px;margin:0 auto 1rem;display:block}
+.ecg path{fill:none;stroke:url(#ecgGrad);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:700;stroke-dashoffset:700;filter:drop-shadow(0 0 6px rgba(45,212,191,.7))}
+.slide.active .ecg path{animation:ecg 2.6s ease-in-out .3s infinite}
+@keyframes ecg{0%{stroke-dashoffset:700}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-700}}
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.particles span{position:absolute;bottom:-40px;font-family:'Material Symbols Rounded';color:var(--mint);opacity:0;animation:rise-up linear infinite}
+@keyframes rise-up{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.35}90%{opacity:.25}100%{transform:translateY(-110vh) rotate(180deg);opacity:0}}
+.swipe-hint{display:none;position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:5;align-items:center;gap:.3rem;font-size:.78rem;color:var(--muted);background:rgba(6,36,51,.75);padding:.3rem .8rem;border-radius:99px;border:1px solid var(--stroke);transition:opacity .5s}
+.swipe-hint .ms{font-size:18px;animation:nudge 1.2s ease-in-out infinite}
+.swipe-hint.gone{opacity:0;pointer-events:none}
+
+/* chrome */
+.progress{position:fixed;top:0;right:0;height:4px;background:linear-gradient(270deg,var(--teal),var(--mint),var(--sky));z-index:5;transition:width .5s ease;box-shadow:0 0 12px var(--mint)}
+.nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;border-radius:999px;background:rgba(6,36,51,.7);border:1px solid var(--stroke);backdrop-filter:blur(14px)}
+.nav button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s}
+.nav button:hover{background:var(--teal);transform:scale(1.08)}
+.nav .count{font-family:'Inter';font-weight:700;font-size:.9rem;min-width:64px;text-align:center;color:var(--muted)}
+.dots{display:flex;gap:6px;padding:0 .3rem}
+.dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.2);cursor:pointer;transition:all .3s}
+.dots i.on{width:22px;background:var(--mint)}
+.brand{position:fixed;top:20px;right:28px;z-index:5;display:flex;align-items:center;gap:.5rem;font-weight:800;color:#cfe9e6;font-size:.95rem;opacity:.85}
+.brand .ms{color:var(--mint)}
+.hint{position:fixed;top:22px;left:28px;z-index:5;font-size:.78rem;color:var(--muted);opacity:.7}
+
+@media (max-width:900px){
+  .c3,.c4,.c5,.tl,.can{grid-template-columns:1fr 1fr}
+  .role{grid-template-columns:1fr}
+  .tl::before{display:none}.flow{flex-wrap:wrap}.arrow{display:none}
+  .slide{overflow-y:auto;justify-content:flex-start;padding-top:70px}
+}
+
+/* ===== Phone ===== */
+@media (max-width:640px){
+  .slide{padding:64px 18px 96px;overflow-y:auto;overflow-x:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .hero{justify-content:center}
+  .brand{top:14px;right:16px;font-size:.85rem}
+  .hint{display:none}
+  h2{font-size:1.55rem}
+  .sub{font-size:.95rem;margin-bottom:1.3rem}
+  .kicker{font-size:.78rem;margin-bottom:.8rem}
+  .cards{gap:.75rem}
+  .c2,.c3,.c4{grid-template-columns:1fr}
+  .c5{grid-template-columns:1fr 1fr}
+  .c5>.card:last-child{grid-column:1/-1}
+  .card{padding:1rem;border-radius:16px}
+  .ic{width:42px;height:42px;margin-bottom:.6rem}.ic .ms{font-size:23px}
+  .c4 .card,.c3 .card{display:grid;grid-template-columns:auto 1fr;column-gap:.85rem;align-items:start}
+  .c4 .card .ic,.c3 .card .ic{grid-row:span 2;margin:0}
+  .user{padding:1rem .6rem}.user .ic{width:50px;height:50px}.user .ic .ms{font-size:28px}
+  .role{gap:.8rem;margin-top:.8rem!important}
+  .role-hero{flex-direction:row;text-align:start;gap:1rem;padding:1rem;align-items:center}
+  .role-hero .ic{width:60px;height:60px;margin:0;flex-shrink:0}.role-hero .ic .ms{font-size:34px}
+  .role-hero h3{font-size:1.25rem}
+  .can{grid-template-columns:1fr;gap:.6rem}
+  .can .card{padding:.85rem}
+  .flow{flex-direction:column;flex-wrap:nowrap;gap:0}
+  .flow .step{display:grid;grid-template-columns:auto 1fr;column-gap:.8rem;text-align:start;align-items:center;padding:.85rem}
+  .flow .step .num{display:none}
+  .flow .step .ic{grid-row:span 2;margin:0}
+  .flow .arrow{display:grid;height:26px}.flow .arrow .ms{transform:rotate(-90deg);font-size:22px}
+  .tl{grid-template-columns:1fr;gap:.8rem;padding-right:34px}
+  .tl::before{display:block;top:0;bottom:0;right:14px;left:auto;width:3px;height:auto;background:linear-gradient(180deg,var(--mint),var(--sky),var(--violet),var(--amber));transform-origin:top}
+  .ph{padding-top:0}
+  .dot{top:14px;right:-34px;transform:none;width:30px;height:30px;font-size:.8rem;border-width:2px}
+  .rhythm{justify-content:flex-start}
+  .chip{font-size:.82rem;padding:.4rem .8rem}
+  .hero h1{font-size:3.4rem}
+  .logo{width:86px;height:86px;border-radius:24px}.logo .ms{font-size:46px}
+  .big-q{font-size:1.9rem}
+  .ecg{width:92vw}
+  .nav{bottom:14px;gap:.35rem;padding:.35rem .45rem}
+  .nav button{width:38px;height:38px}
+  .dots{display:none}
+  .nav .count{min-width:52px;font-size:.85rem}
+  .swipe-hint{display:flex}
+  .slide.active .tl::before{animation-name:drawY}
+  .slide.active .flow .arrow .ms{animation-name:nudgeY}
+}
+@keyframes drawY{from{transform:scaleY(0);transform-origin:top}to{transform:scaleY(1);transform-origin:top}}
+@keyframes nudgeY{0%,100%{translate:0 0}50%{translate:0 5px}}
+@media (hover:none){.card:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  html,body{overflow:visible;height:auto}
+  .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;min-height:100vh}
+  .nav,.progress,.hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="grid-lines"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="particles" id="particles" aria-hidden="true"></div>
+<div class="swipe-hint" id="swipe-hint"><span class="ms">swipe_left</span>اسحب للتنقل</div>
+<div class="progress" id="progress"></div>
+<div class="brand"><span class="ms">health_and_safety</span>شفاء</div>
+<div class="hint">← → للتنقل · F ملء الشاشة</div>
+
+<main class="deck" id="deck">
+
+<!-- 1. Title -->
+<section class="slide hero active" id="s-title">
+  <div class="logo rv"><span class="ms">health_and_safety</span></div>
+  <h1 class="rv"><span class="grad">شِفاء</span></h1>
+  <svg class="ecg rv" viewBox="0 0 520 60" aria-hidden="true"><defs><linearGradient id="ecgGrad" x1="0" x2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#2DD4BF"/></linearGradient></defs><path d="M0 30 H150 L165 30 L175 12 L185 48 L198 4 L212 56 L224 30 H300 L312 22 L322 30 H520"/></svg>
+  <p class="tag rv">منصة واحدة لإدارة المنشآت الطبية وخدمة المريض</p>
+  <div class="chips rv">
+    <span class="chip"><span class="ms">local_hospital</span>المنشآت الطبية</span>
+    <span class="chip"><span class="ms">stethoscope</span>الأطباء</span>
+    <span class="chip"><span class="ms">personal_injury</span>المرضى</span>
+  </div>
+  <p class="sub rv" style="margin:2rem auto 0;font-size:1rem">طرح فكرة المشروع — مقدَّم إلى مشرف المجموعة</p>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide" id="s-problem">
+  <span class="kicker rv"><span class="ms">report</span>المشكلة</span>
+  <h2 class="rv">التعامل مع المنشآت الطبية <span class="grad">لسه متعب</span></h2>
+  <p class="sub rv">سواء للمريض اللي بيدوّر ويحجز، أو للطبيب والمنشأة اللي بيديروا كل حاجة بالورق والتليفون.</p>
+  <div class="cards c4">
+    <div class="card rv" style="--c:var(--rose)"><div class="ic"><span class="ms">call</span></div><h3>الحجز صعب</h3><p>تليفونات مش بترد، زحمة في الاستقبال، ومواعيد متداخلة.</p></div>
+    <div class="card rv" style="--c:var(--amber)"><div class="ic"><span class="ms">folder_off</span></div><h3>الملفات بتضيع</h3><p>الروشتات والتحاليل والتاريخ المرضي ورق متفرق.</p></div>
+    <div class="card rv" style="--c:var(--sky)"><div class="ic"><span class="ms">help</span></div><h3>مش عارف أروح لمين</h3><p>المريض مش لاقي الطبيب المناسب ولا يعرف مواعيده أو تقييمه.</p></div>
+    <div class="card rv" style="--c:var(--violet)"><div class="ic"><span class="ms">visibility_off</span></div><h3>الإدارة مش شايفة</h3><p>المنشأة مش عارفة عدد الحالات ولا أداء الأطباء ولا الإيراد.</p></div>
+  </div>
+</section>
+
+<!-- 3. Idea -->
+<section class="slide" id="s-idea">
+  <span class="kicker rv"><span class="ms">lightbulb</span>الفكرة</span>
+  <h2 class="rv">«شفاء» بتجمع <span class="grad">المنشأة · الطبيب · المريض</span> في مكان واحد</h2>
+  <p class="sub rv">منصة أونلاين المنشآت الطبية (عيادات ومراكز طبية) بتسجل عليها وتدير شغلها كله، والمريض يدخل يلاقي الطبيب المناسب ويحجز ويتابع ملفه الطبي بسهولة.</p>
+  <div class="cards c3">
+    <div class="card rv" style="--c:var(--mint)"><div class="ic"><span class="ms">event_available</span></div><h3>حجز أسهل</h3><p>المريض يحجز في دقيقة من موبايله، من غير تليفونات ولا انتظار.</p></div>
+    <div class="card rv" style="--c:var(--sky)"><div class="ic"><span class="ms">folder_shared</span></div><h3>ملف طبي واحد</h3><p>كل الكشوفات والتحاليل محفوظة ومتاحة للمريض والطبيب.</p></div>
+    <div class="card rv" style="--c:var(--amber)"><div class="ic"><span class="ms">insights</span></div><h3>إدارة أوضح</h3><p>المنشأة شايفة كل حاجة بالأرقام: الحجوزات والأطباء والأداء.</p></div>
+  </div>
+</section>
+
+<!-- 4. Users -->
+<section class="slide" id="s-users">
+  <span class="kicker rv"><span class="ms">groups</span>مين هيستخدم المنصة؟</span>
+  <h2 class="rv">5 مستخدمين — <span class="grad">كل واحد ليه دوره</span></h2>
+  <p class="sub rv">كل مستخدم بيدخل يلاقي الحاجات اللي تخصه بس.</p>
+  <div class="cards c5">
+    <div class="card user rv" style="--c:var(--mint)"><div class="ic"><span class="ms">personal_injury</span></div><h3>المريض</h3><p>يدوّر ويحجز ويتابع صحته</p></div>
+    <div class="card user rv" style="--c:var(--sky)"><div class="ic"><span class="ms">stethoscope</span></div><h3>الطبيب</h3><p>ينظم مواعيده ويتابع مرضاه</p></div>
+    <div class="card user rv" style="--c:var(--violet)"><div class="ic"><span class="ms">support_agent</span></div><h3>موظف الاستقبال</h3><p>ينظم الحجوزات اليومية</p></div>
+    <div class="card user rv" style="--c:var(--amber)"><div class="ic"><span class="ms">local_hospital</span></div><h3>مدير المنشأة</h3><p>يدير المنشأة وفريقها</p></div>
+    <div class="card user rv" style="--c:var(--rose)"><div class="ic"><span class="ms">admin_panel_settings</span></div><h3>إدارة المنصة</h3><p>تشرف على المنصة كلها</p></div>
+  </div>
+</section>
+
+<!-- 5. Patient -->
+<section class="slide" id="s-patient">
+  <span class="kicker rv"><span class="ms">personal_injury</span>المريض</span>
+  <h2 class="rv">المريض <span class="grad">يقدر يعمل إيه؟</span></h2>
+  <div class="role rv" style="--c:var(--mint);margin-top:1.4rem">
+    <div class="card role-hero"><div class="ic"><span class="ms">personal_injury</span></div><h3>المريض</h3><p>كل اللي محتاجه عشان يوصل للطبيب المناسب ويتابع صحته — من مكانه.</p></div>
+    <div class="can">
+      <div class="card"><div class="ic"><span class="ms">search</span></div><div><h3>يدوّر على طبيب</h3><p>بالتخصص أو المنشأة، ويشوف التقييمات والأسعار.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">calendar_month</span></div><div><h3>يحجز موعد</h3><p>يختار من المواعيد الفاضية فعلاً ويأكد الحجز.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">edit_calendar</span></div><div><h3>يتابع حجوزاته</h3><p>يشوف مواعيده الجاية، ويلغي أو يغيّر الموعد.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">folder_shared</span></div><div><h3>ملفه الطبي</h3><p>كشوفاته وتشخيصاته وتحاليله في مكان واحد.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">notifications_active</span></div><div><h3>يوصله تنبيه</h3><p>تأكيد الحجز وتذكير قبل الموعد.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">star</span></div><div><h3>يقيّم الطبيب</h3><p>بعد الكشف يكتب رأيه ويساعد غيره يختار.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Doctor -->
+<section class="slide" id="s-doctor">
+  <span class="kicker rv"><span class="ms">stethoscope</span>الطبيب</span>
+  <h2 class="rv">الطبيب <span class="grad">يقدر يعمل إيه؟</span></h2>
+  <div class="role rv" style="--c:var(--sky);margin-top:1.4rem">
+    <div class="card role-hero"><div class="ic"><span class="ms">stethoscope</span></div><h3>الطبيب</h3><p>وقته يروح للمريض مش للورق — كل شغله منظم قدامه.</p></div>
+    <div class="can">
+      <div class="card"><div class="ic"><span class="ms">schedule</span></div><div><h3>يحدد مواعيد شغله</h3><p>أيام وساعات العمل في كل منشأة بيشتغل فيها.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">beach_access</span></div><div><h3>يسجل إجازاته</h3><p>والمنصة تقفل الحجز في الأيام دي تلقائياً.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">today</span></div><div><h3>يشوف حجوزات اليوم</h3><p>مين جاي وإمتى، ويأكد الكشف أو يلغيه.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">history_edu</span></div><div><h3>يكتب الكشف</h3><p>التشخيص والعلاج والملاحظات، ويرفع المرفقات.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">patient_list</span></div><div><h3>يرجع لتاريخ المريض</h3><p>كل زياراته السابقة قدامه قبل ما يكشف.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">badge</span></div><div><h3>صفحة تعريفية</h3><p>تخصصه وخبرته وسعر الكشف وتقييمات المرضى.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Facility -->
+<section class="slide" id="s-facility">
+  <span class="kicker rv"><span class="ms">local_hospital</span>المنشأة الطبية</span>
+  <h2 class="rv">مدير المنشأة وموظف الاستقبال <span class="grad">يقدروا يعملوا إيه؟</span></h2>
+  <div class="role rv" style="--c:var(--amber);margin-top:1.4rem">
+    <div class="card role-hero"><div class="ic"><span class="ms">local_hospital</span></div><h3>المنشأة الطبية</h3><p>عيادة أو مركز طبي — يدير فريقه وحجوزاته ويشوف أداءه بالأرقام.</p></div>
+    <div class="can">
+      <div class="card"><div class="ic"><span class="ms">storefront</span></div><div><h3>صفحة المنشأة</h3><p>العنوان والتخصصات والمواعيد عشان المرضى يلاقوها.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">group_add</span></div><div><h3>يضيف الأطباء</h3><p>ويحدد مين بيشتغل فيها وإمتى.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">manage_accounts</span></div><div><h3>يدير الموظفين</h3><p>يضيف موظفين استقبال ويحدد صلاحياتهم.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">support_agent</span></div><div><h3>الاستقبال ينظم اليوم</h3><p>يحجز للمريض اللي جاي بنفسه أو بالتليفون، ويأكد الحضور.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">bar_chart</span></div><div><h3>تقارير وإحصائيات</h3><p>عدد الحالات والإيراد وأداء كل طبيب.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">workspace_premium</span></div><div><h3>اشتراك في المنصة</h3><p>باقة شهرية أو سنوية حسب حجم المنشأة.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Platform admin -->
+<section class="slide" id="s-admin">
+  <span class="kicker rv"><span class="ms">admin_panel_settings</span>إدارة المنصة</span>
+  <h2 class="rv">إدارة المنصة <span class="grad">تقدر تعمل إيه؟</span></h2>
+  <div class="role rv" style="--c:var(--rose);margin-top:1.4rem">
+    <div class="card role-hero"><div class="ic"><span class="ms">admin_panel_settings</span></div><h3>إدارة المنصة</h3><p>الضامن إن كل اللي على المنصة موثوق ومنظم.</p></div>
+    <div class="can">
+      <div class="card"><div class="ic"><span class="ms">verified</span></div><div><h3>توثيق المنشآت والأطباء</h3><p>مراجعة البيانات والموافقة قبل الظهور للمرضى.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">category</span></div><div><h3>التخصصات الطبية</h3><p>إضافة وتنظيم التخصصات اللي المرضى بيدوروا بيها.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">group</span></div><div><h3>إدارة المستخدمين</h3><p>إيقاف أي حساب مخالف أو التعامل مع الشكاوى.</p></div></div>
+      <div class="card"><div class="ic"><span class="ms">monitoring</span></div><div><h3>متابعة المنصة كلها</h3><p>عدد المنشآت والمرضى والحجوزات والاشتراكات.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Journey -->
+<section class="slide" id="s-flow">
+  <span class="kicker rv"><span class="ms">route</span>إزاي بيشتغلوا مع بعض؟</span>
+  <h2 class="rv">رحلة المريض في <span class="grad">5 خطوات</span></h2>
+  <p class="sub rv">كل خطوة بيعملها المريض بتظهر فوراً عند الطبيب والمنشأة.</p>
+  <div class="flow rv">
+    <div class="card step" style="--c:var(--mint)"><div class="num">01</div><div class="ic"><span class="ms">search</span></div><h3>يدوّر</h3><p>على الطبيب المناسب</p></div>
+    <div class="arrow"><span class="ms">arrow_back</span></div>
+    <div class="card step" style="--c:var(--sky)"><div class="num">02</div><div class="ic"><span class="ms">calendar_month</span></div><h3>يحجز</h3><p>والحجز يوصل للمنشأة والطبيب</p></div>
+    <div class="arrow"><span class="ms">arrow_back</span></div>
+    <div class="card step" style="--c:var(--violet)"><div class="num">03</div><div class="ic"><span class="ms">how_to_reg</span></div><h3>يحضر</h3><p>والاستقبال يأكد وصوله</p></div>
+    <div class="arrow"><span class="ms">arrow_back</span></div>
+    <div class="card step" style="--c:var(--amber)"><div class="num">04</div><div class="ic"><span class="ms">medical_information</span></div><h3>يكشف</h3><p>والطبيب يسجل الكشف في ملفه</p></div>
+    <div class="arrow"><span class="ms">arrow_back</span></div>
+    <div class="card step" style="--c:var(--rose)"><div class="num">05</div><div class="ic"><span class="ms">star</span></div><h3>يقيّم</h3><p>ويرجع لملفه في أي وقت</p></div>
+  </div>
+</section>
+
+<!-- 10. Value -->
+<section class="slide" id="s-value">
+  <span class="kicker rv"><span class="ms">volunteer_activism</span>الفايدة</span>
+  <h2 class="rv">كل طرف <span class="grad">كسبان</span></h2>
+  <p class="sub rv">الفكرة مش بس تنظيم — دي بتوفر وقت ومجهود وفلوس على الكل.</p>
+  <div class="cards c3">
+    <div class="card rv" style="--c:var(--mint)"><div class="ic"><span class="ms">personal_injury</span></div><h3>المريض</h3><ul><li>وقت أقل في الانتظار</li><li>اختيار أدق للطبيب</li><li>ملفه الطبي معاه دايماً</li></ul></div>
+    <div class="card rv" style="--c:var(--sky)"><div class="ic"><span class="ms">stethoscope</span></div><h3>الطبيب</h3><ul><li>جدول منظم بدون تداخل</li><li>تاريخ المريض قدامه</li><li>سمعة أفضل بالتقييمات</li></ul></div>
+    <div class="card rv" style="--c:var(--amber)"><div class="ic"><span class="ms">local_hospital</span></div><h3>المنشأة</h3><ul><li>مرضى جداد من المنصة</li><li>غياب أقل بالتذكيرات</li><li>قرارات مبنية على أرقام</li></ul></div>
+  </div>
+</section>
+
+<!-- 11. Plan -->
+<section class="slide" id="s-plan">
+  <span class="kicker rv"><span class="ms">rocket_launch</span>خطة التنفيذ</span>
+  <h2 class="rv">خطة مكثفة في <span class="grad">شهر واحد</span></h2>
+  <p class="sub rv">4 أسابيع، وكل أسبوع بنعرض على حضرتك اللي اتعمل وناخد ملاحظاتك.</p>
+  <div class="tl rv">
+    <div class="ph" style="--c:var(--mint)"><div class="dot">1</div><div class="card"><div class="wk">الأسبوع الأول</div><h3>التخطيط والتصميم</h3><ul><li>تحديد كل المطلوب بالتفصيل</li><li>رسم شكل الشاشات</li><li>مراجعتها مع المشرف</li></ul><div class="goal"><span class="ms">flag</span>تصميم معتمد</div></div></div>
+    <div class="ph" style="--c:var(--sky)"><div class="dot">2</div><div class="card"><div class="wk">الأسبوع التاني</div><h3>المريض</h3><ul><li>إنشاء حساب ودخول</li><li>البحث عن طبيب ومنشأة</li><li>الحجز ومتابعة المواعيد</li></ul><div class="goal"><span class="ms">flag</span>المريض يقدر يحجز</div></div></div>
+    <div class="ph" style="--c:var(--violet)"><div class="dot">3</div><div class="card"><div class="wk">الأسبوع التالت</div><h3>الطبيب والمنشأة</h3><ul><li>مواعيد الطبيب وإجازاته</li><li>تسجيل الكشف والملف الطبي</li><li>إدارة الأطباء والموظفين</li></ul><div class="goal"><span class="ms">flag</span>دورة الكشف كاملة</div></div></div>
+    <div class="ph" style="--c:var(--amber)"><div class="dot">4</div><div class="card"><div class="wk">الأسبوع الرابع</div><h3>الإدارة والتسليم</h3><ul><li>التقارير وإدارة المنصة</li><li>التجربة وإصلاح المشاكل</li><li>تجهيز العرض النهائي</li></ul><div class="goal"><span class="ms">flag</span>المنصة جاهزة للعرض</div></div></div>
+  </div>
+  <div class="rhythm rv">
+    <span class="chip"><span class="ms">co_present</span>عرض أسبوعي للمشرف</span>
+    <span class="chip"><span class="ms">diversity_3</span>توزيع المهام على الفريق كله</span>
+    <span class="chip"><span class="ms">bolt</span>شغل يومي ومتابعة يومية</span>
+  </div>
+</section>
+
+<!-- 12. Closing -->
+<section class="slide hero" id="s-end">
+  <div class="logo rv"><span class="ms">favorite</span></div>
+  <p class="big-q rv">«شفاء» — رعاية صحية <span class="grad">أسهل وأقرب</span></p>
+  <p class="sub rv" style="margin:1.2rem auto 1.8rem">مشكلة حقيقية بنعيشها كلنا، وحل بسيط يخدم المريض والطبيب والمنشأة الطبية — ومستنيين رأي حضرتك وتوجيهك عشان نبدأ.</p>
+  <div class="chips rv">
+    <span class="chip"><span class="ms">check_circle</span>اعتماد الفكرة</span>
+    <span class="chip"><span class="ms">arrow_back</span></span>
+    <span class="chip"><span class="ms">draw</span>بدء التخطيط والتصميم</span>
+    <span class="chip"><span class="ms">arrow_back</span></span>
+    <span class="chip"><span class="ms">co_present</span>أول عرض بعد أسبوع</span>
+  </div>
+  <h2 class="rv" style="margin-top:2.4rem">شكراً لحضرتك 🙏 — أسئلة؟</h2>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="التنقل بين الشرائح">
+  <button id="btn-prev" aria-label="السابق"><span class="ms">chevron_right</span></button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count">1 / 12</span>
+  <button id="btn-next" aria-label="التالي"><span class="ms">chevron_left</span></button>
+  <button id="btn-fs" aria-label="ملء الشاشة"><span class="ms">fullscreen</span></button>
+</nav>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const count = document.getElementById('count');
+  const progress = document.getElementById('progress');
+  let i = 0;
+
+  slides.forEach((_, n) => {
+    const d = document.createElement('i');
+    d.title = `شريحة ${n + 1}`;
+    d.onclick = () => go(n);
+    dots.appendChild(d);
+  });
+
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === n);
+      s.classList.toggle('prev', k < n);
+    });
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === n));
+    count.textContent = `${n + 1} / ${slides.length}`;
+    progress.style.width = `${((n + 1) / slides.length) * 100}%`;
+    i = n;
+    history.replaceState(null, '', `#${n + 1}`);
+  }
+
+  const next = () => go(i + 1), prev = () => go(i - 1);
+  document.getElementById('btn-next').onclick = next;
+  document.getElementById('btn-prev').onclick = prev;
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  document.getElementById('btn-fs').onclick = fs;
+
+  // RTL: left arrow = next
+  document.addEventListener('keydown', e => {
+    if (['ArrowLeft', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowRight', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') fs();
+  });
+
+  let x0 = null, y0 = null;
+  document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      dx > 0 ? next() : prev();
+      document.getElementById('swipe-hint').classList.add('gone');
+    }
+    x0 = y0 = null;
+  });
+  setTimeout(() => document.getElementById('swipe-hint').classList.add('gone'), 6000);
+
+  // stagger index for child animations
+  document.querySelectorAll('.cards, .can, .tl, .flow, .chips, .rhythm').forEach(g => {
+    g.classList.add('stg');
+    [...g.children].forEach((c, k) => {
+      c.style.setProperty('--i', k);
+      c.querySelectorAll('.ic').forEach(ic => ic.style.setProperty('--i', k));
+    });
+  });
+
+  // floating medical particles
+  const icons = ['add', 'favorite', 'medication', 'vaccines', 'monitor_heart', 'health_and_safety'];
+  const pBox = document.getElementById('particles');
+  const nP = window.innerWidth < 640 ? 8 : 16;
+  for (let k = 0; k < nP; k++) {
+    const s = document.createElement('span');
+    s.textContent = icons[k % icons.length];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.fontSize = (14 + Math.random() * 18) + 'px';
+    s.style.animationDuration = (14 + Math.random() * 16) + 's';
+    s.style.animationDelay = (-Math.random() * 30) + 's';
+    pBox.appendChild(s);
+  }
+
+  // reset scroll when changing slide (mobile)
+  const _go = go;
+  go = n => { _go(n); slides[i].scrollTop = 0; };
+
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+})();
+</script>
+</body>
+</html>
