@@ -1,18 +1,25 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../core/services/auth.service';
 import { DataService } from '../../core/services/data.service';
-import { DoctorDto, SpecialtyDto } from '../../core/models';
+import { LanguageService } from '../../core/services/language.service';
+import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
+import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/components/searchable-select.component';
 
 @Component({
   selector: 'app-admin-doctors',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatButtonModule, TranslateModule, MatSnackBarModule],
+  imports: [
+    CommonModule, FormsModule, ReactiveFormsModule,
+    MatIconModule, MatButtonModule, TranslateModule, MatSnackBarModule,
+    SearchableSelectComponent
+  ],
   template: `
     <div class="page-header">
       <div>
@@ -22,6 +29,28 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
       <button (click)="openCreate()" class="btn-primary">
         <mat-icon>add</mat-icon> {{ 'COMMON.CREATE' | translate }}
       </button>
+    </div>
+
+    <!-- Search & Facility Filter Bar -->
+    <div class="card p-3.5 sm:p-4 mb-5 flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-surface-400 !text-[18px] !w-[18px] !h-[18px]">search</mat-icon>
+        <input type="search"
+               [ngModel]="search()"
+               (ngModelChange)="search.set($event)"
+               [placeholder]="'COMMON.SEARCH' | translate"
+               class="input ps-9 pe-8">
+        <button *ngIf="search()" type="button" (click)="search.set('')"
+                class="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-surface-400 hover:text-surface-600">
+          <mat-icon class="!text-[16px] !w-4 !h-4">close</mat-icon>
+        </button>
+      </div>
+      <div *ngIf="clinics().length > 0" class="sm:w-64">
+        <select [ngModel]="filterClinicId()" (ngModelChange)="filterClinicId.set($event); load()" class="input">
+          <option [ngValue]="null">{{ 'COMMON.ALL' | translate }} — {{ 'NAV.CLINICS' | translate }}</option>
+          <option *ngFor="let c of clinics()" [ngValue]="c.id">{{ localizedName(c) }}</option>
+        </select>
+      </div>
     </div>
 
     <!-- Loading -->
@@ -40,47 +69,61 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
     </div>
 
     <!-- Empty -->
-    <div *ngIf="!loading() && items().length === 0" class="empty-state card p-12">
+    <div *ngIf="!loading() && filteredItems().length === 0" class="empty-state card p-12">
       <div class="w-16 h-16 rounded-2xl bg-primary-100 text-primary-600 dark:bg-primary-900/40 dark:text-primary-400 flex items-center justify-center mb-4">
         <mat-icon class="text-3xl">person_search</mat-icon>
       </div>
-      <p class="text-lg font-medium text-slate-900 dark:text-white mb-1">{{ 'COMMON.NO_DATA' | translate }}</p>
-      <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'COMMON.CREATE_FIRST' | translate }} {{ 'NAV.DOCTORS' | translate }}</p>
+      <p class="text-lg font-medium text-surface-900 dark:text-white mb-1">{{ 'COMMON.NO_DATA' | translate }}</p>
+      <p class="text-sm text-surface-500 dark:text-surface-400">{{ 'COMMON.CREATE_FIRST' | translate }} {{ 'NAV.DOCTORS' | translate }}</p>
     </div>
 
     <!-- Doctor Cards Grid -->
-    <div *ngIf="!loading() && items().length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <div *ngFor="let d of items()" class="card card-hover group p-0 overflow-hidden">
-        <div class="relative h-2 bg-gradient-to-r from-primary-500 to-violet-400"></div>
+    <div *ngIf="!loading() && filteredItems().length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div *ngFor="let d of filteredItems()" class="card card-hover group p-0 overflow-hidden">
+        <div class="relative h-2 bg-gradient-to-r from-[#0A4D68] to-[#0D9488]"></div>
         <div class="p-5">
-          <div class="flex items-start gap-3.5 mb-4">
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-violet-500 text-white flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0">
+          <div class="flex items-start gap-3.5 mb-3.5">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0">
               {{ initials(d.fullName) }}
             </div>
             <div class="flex-1 min-w-0">
-              <div class="font-semibold text-slate-900 dark:text-white truncate leading-tight">{{ d.fullName }}</div>
-              <div class="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">{{ d.email }}</div>
+              <div class="font-bold text-surface-900 dark:text-white truncate leading-tight">{{ d.fullName }}</div>
+              <div class="text-xs text-surface-400 dark:text-surface-500 truncate mt-0.5">{{ d.email }}</div>
             </div>
           </div>
 
-          <div class="mb-4">
-            <span class="badge badge-info">
-              <mat-icon class="text-[14px]">medical_services</mat-icon>
-              {{ d.specialtyName }}
+          <!-- Specialty + Assigned Facilities -->
+          <div class="flex flex-wrap items-center gap-1.5 mb-3.5">
+            <span class="badge badge-info gap-1">
+              <mat-icon class="!text-[14px] !w-3.5 !h-3.5">medical_services</mat-icon>
+              {{ isAr() ? (d.specialtyNameAr || d.specialtyName) : d.specialtyName }}
+            </span>
+            <span *ngFor="let cl of d.clinics || []"
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800">
+              <mat-icon class="!text-[13px] !w-3.5 !h-3.5">local_hospital</mat-icon>
+              {{ isAr() ? (cl.nameAr || cl.name) : cl.name }}
+            </span>
+            <span *ngIf="!d.clinics?.length"
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800">
+              <mat-icon class="!text-[13px] !w-3.5 !h-3.5">warning_amber</mat-icon>
+              {{ isAr() ? 'غير مربوط بمنشأة' : 'No facility linked' }}
             </span>
           </div>
 
-          <div class="flex items-center gap-3 text-sm mb-4">
-            <div class="flex items-center gap-1.5 text-amber-500">
-              <mat-icon class="text-[18px]">star</mat-icon>
-              <span class="font-semibold text-slate-700 dark:text-slate-300">{{ d.rating ? d.rating.toFixed(1) : '—' }}</span>
-              <span class="text-slate-400 dark:text-slate-500">({{ d.totalReviews }})</span>
+          <div class="flex items-center justify-between text-xs text-surface-500 dark:text-surface-400 mb-3.5">
+            <div class="flex items-center gap-1 text-amber-500">
+              <mat-icon class="!text-[16px] !w-4 !h-4">star</mat-icon>
+              <span class="font-semibold text-surface-700 dark:text-surface-300">{{ d.rating ? d.rating.toFixed(1) : '—' }}</span>
+              <span class="text-surface-400">({{ d.totalReviews }})</span>
+            </div>
+            <div *ngIf="d.defaultConsultationFee" class="font-semibold text-surface-700 dark:text-surface-200">
+              {{ d.defaultConsultationFee }} {{ 'COMMON.CURRENCY' | translate }}
             </div>
           </div>
 
           <div class="divider"></div>
 
-          <div class="flex items-center justify-between pt-1">
+          <div class="flex items-center justify-between pt-2.5">
             <span class="badge" [class.badge-success]="d.isActive" [class.badge-muted]="!d.isActive">
               {{ d.isActive ? ('COMMON.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}
             </span>
@@ -97,19 +140,38 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
       </div>
     </div>
 
-    <!-- Create/Edit Modal -->
-    <div *ngIf="editing()" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto" (click)="$event.target === $event.currentTarget && editing.set(false)">
-      <div class="card w-full max-w-2xl my-8 animate-in">
-        <div class="flex items-center justify-between p-6 pb-0">
-          <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+    <!-- Create/Edit Modal (Bottom Sheet on Mobile) -->
+    <div *ngIf="editing()" class="modal-backdrop" (click)="$event.target === $event.currentTarget && editing.set(false)">
+      <div class="modal-sheet">
+        <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+          <div class="w-10 h-1 rounded-full bg-surface-300 dark:bg-surface-600"></div>
+        </div>
+        <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-surface-100 dark:border-surface-700/80 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold text-surface-900 dark:text-white">
             {{ editingItem()?.id ? ('COMMON.EDIT' | translate) : ('COMMON.CREATE' | translate) }} {{ 'NAV.DOCTORS' | translate }}
           </h2>
-          <button (click)="editing.set(false)" class="btn-ghost btn-sm rounded-full">
+          <button type="button" (click)="editing.set(false)" class="btn-ghost btn-sm rounded-full">
             <mat-icon>close</mat-icon>
           </button>
         </div>
-        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="p-6 pt-4">
+
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="p-5 sm:p-6 overflow-y-auto flex-1">
           <div class="grid sm:grid-cols-2 gap-4">
+            <!-- Facility / Clinic Assignment (Always prominent!) -->
+            <div class="sm:col-span-2">
+              <label class="label">
+                {{ 'ADMIN.CLINIC' | translate }}
+                <span *ngIf="isClinicAdmin()" class="text-red-500">*</span>
+              </label>
+              <app-searchable-select
+                formControlName="clinicId"
+                [options]="clinicOptions()"
+                [clearable]="!isClinicAdmin()"
+                [placeholder]="'ADMIN.CLINIC_DOCTORS.SELECT_CLINIC' | translate">
+              </app-searchable-select>
+              <small class="field-error" *ngIf="fieldError('clinicId')">{{ fieldError('clinicId') }}</small>
+            </div>
+
             <ng-container *ngIf="!editingItem()">
               <div>
                 <label class="label">{{ 'AUTH.FIRST_NAME' | translate }} <span class="text-red-500">*</span></label>
@@ -141,9 +203,12 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
 
             <div>
               <label class="label">{{ 'NAV.SPECIALTIES' | translate }} <span class="text-red-500">*</span></label>
-              <select formControlName="specialtyId" class="input">
-                <option *ngFor="let s of specialties()" [ngValue]="s.id">{{ s.name }}</option>
-              </select>
+              <app-searchable-select
+                formControlName="specialtyId"
+                [options]="specialtyOptions()"
+                [clearable]="false"
+                [placeholder]="'ADMIN.SELECT_OPTION' | translate">
+              </app-searchable-select>
             </div>
             <div>
               <label class="label">{{ 'ADMIN.DOCTORS.LICENSE' | translate }} <span class="text-red-500">*</span></label>
@@ -171,15 +236,15 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
             </div>
 
             <div class="sm:col-span-2">
-              <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-                <input type="checkbox" formControlName="isActive" class="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500">
-                {{ 'COMMON.ACTIVE' | translate }}
+              <label class="toggle-card">
+                <span class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ 'COMMON.ACTIVE' | translate }}</span>
+                <input type="checkbox" formControlName="isActive" class="w-5 h-5 rounded">
               </label>
             </div>
 
-            <div class="sm:col-span-2 flex justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
-              <button type="button" (click)="editing.set(false)" class="btn-secondary">{{ 'COMMON.CANCEL' | translate }}</button>
-              <button type="submit" [disabled]="form.invalid || saving()" class="btn-primary">
+            <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-surface-200 dark:border-surface-700">
+              <button type="button" (click)="editing.set(false)" class="btn-secondary w-full sm:w-auto">{{ 'COMMON.CANCEL' | translate }}</button>
+              <button type="submit" [disabled]="form.invalid || saving()" class="btn-primary w-full sm:w-auto">
                 <mat-icon *ngIf="saving()" class="animate-spin">refresh</mat-icon>
                 {{ 'COMMON.SAVE' | translate }}
               </button>
@@ -191,7 +256,9 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
   `
 })
 export class AdminDoctorsComponent implements OnInit {
+  private auth = inject(AuthService);
   private data = inject(DataService);
+  private lang = inject(LanguageService);
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
@@ -200,17 +267,52 @@ export class AdminDoctorsComponent implements OnInit {
   loading = signal(true);
   items = signal<DoctorDto[]>([]);
   specialties = signal<SpecialtyDto[]>([]);
+  clinics = signal<ClinicDto[]>([]);
+  search = signal('');
+  filterClinicId = signal<number | null>(null);
   editing = signal(false);
   editingItem = signal<DoctorDto | null>(null);
   saving = signal(false);
   showPwd = signal(false);
 
-  form = this.fb.nonNullable.group({
+  isAr = computed(() => this.lang.currentLang() === 'ar');
+  isClinicAdmin = computed(() => this.auth.hasRole('ClinicAdmin') && !this.auth.hasRole('SystemAdmin'));
+
+  clinicOptions = computed<SearchableSelectOption[]>(() =>
+    this.clinics().map(c => ({
+      value: c.id,
+      label: this.localizedName(c),
+      subtitle: c.city || undefined
+    }))
+  );
+
+  specialtyOptions = computed<SearchableSelectOption[]>(() =>
+    this.specialties().map(s => ({
+      value: s.id,
+      label: this.isAr() ? (s.nameAr || s.name) : s.name,
+      subtitle: this.isAr() ? (s.name !== s.nameAr ? s.name : undefined) : (s.nameAr || undefined)
+    }))
+  );
+
+  filteredItems = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) return this.items();
+    return this.items().filter(d =>
+      (d.fullName || '').toLowerCase().includes(q) ||
+      (d.email || '').toLowerCase().includes(q) ||
+      (d.specialtyName || '').toLowerCase().includes(q) ||
+      (d.specialtyNameAr || '').toLowerCase().includes(q) ||
+      (d.clinics || []).some(c => (c.name || '').toLowerCase().includes(q) || (c.nameAr || '').toLowerCase().includes(q))
+    );
+  });
+
+  form = this.fb.group({
+    clinicId: [null as number | null],
     firstName: ['', [Validators.required, Validators.minLength(2)]],
     lastName: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.minLength(8)]],
-    specialtyId: [1, Validators.required],
+    specialtyId: [1 as number | null, Validators.required],
     licenseNumber: ['', [Validators.required, Validators.minLength(2)]],
     yearsOfExperience: [0, [Validators.min(0), Validators.max(70)]],
     defaultConsultationFee: [0, [Validators.min(0)]],
@@ -220,16 +322,29 @@ export class AdminDoctorsComponent implements OnInit {
   }, { updateOn: 'change' });
 
   ngOnInit() {
+    this.loadClinics();
     this.load();
     this.data.listSpecialties(1, 100).subscribe(r => this.specialties.set(r.items || []));
   }
 
+  loadClinics() {
+    if (this.isClinicAdmin()) {
+      this.data.getMyClinics().subscribe(list => this.clinics.set(list || []));
+    } else {
+      this.data.listClinics(1, 100, undefined, undefined, false).subscribe(r => this.clinics.set(r.items || []));
+    }
+  }
+
   load() {
     this.loading.set(true);
-    this.data.listDoctors(1, 100).subscribe({
+    this.data.listDoctors(1, 100, undefined, undefined, false, this.filterClinicId() ?? undefined, this.isClinicAdmin()).subscribe({
       next: r => { this.items.set(r.items || []); this.loading.set(false); },
       error: () => this.loading.set(false)
     });
+  }
+
+  localizedName(item: { name: string; nameAr?: string | null }): string {
+    return this.isAr() ? (item.nameAr || item.name) : item.name;
   }
 
   openCreate() {
@@ -238,7 +353,12 @@ export class AdminDoctorsComponent implements OnInit {
     this.form.controls.lastName.enable({ emitEvent: false });
     this.form.controls.email.enable({ emitEvent: false });
     this.form.controls.password.enable({ emitEvent: false });
+    this.form.controls.clinicId.setValidators(this.isClinicAdmin() ? [Validators.required] : []);
+    this.form.controls.clinicId.updateValueAndValidity({ emitEvent: false });
+
+    const defaultClinicId = this.filterClinicId() ?? this.clinics()[0]?.id ?? null;
     this.form.reset({
+      clinicId: defaultClinicId,
       firstName: '', lastName: '', email: '', password: '',
       specialtyId: this.specialties()[0]?.id || 1, licenseNumber: '',
       yearsOfExperience: 0, defaultConsultationFee: 0, defaultAppointmentDurationMinutes: 30,
@@ -253,7 +373,12 @@ export class AdminDoctorsComponent implements OnInit {
     this.form.controls.lastName.disable({ emitEvent: false });
     this.form.controls.email.disable({ emitEvent: false });
     this.form.controls.password.disable({ emitEvent: false });
+    this.form.controls.clinicId.clearValidators();
+    this.form.controls.clinicId.updateValueAndValidity({ emitEvent: false });
+
+    const primaryClinic = d.clinics?.find(c => c.isPrimary) ?? d.clinics?.[0] ?? null;
     this.form.reset({
+      clinicId: primaryClinic?.id ?? null,
       specialtyId: d.specialtyId, licenseNumber: d.licenseNumber,
       yearsOfExperience: d.yearsOfExperience,
       defaultConsultationFee: d.defaultConsultationFee ?? 0,
@@ -269,12 +394,21 @@ export class AdminDoctorsComponent implements OnInit {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving.set(true);
     const item = this.editingItem();
+    const raw = this.form.getRawValue();
     const obs = item
-      ? this.data.updateDoctor(item.id, this.form.getRawValue())
-      : this.data.createDoctor(this.form.getRawValue());
+      ? this.data.updateDoctor(item.id, raw)
+      : this.data.createDoctor(raw);
     obs.subscribe({
-      next: () => { this.saving.set(false); this.snack.open(this.translate.instant('COMMON.SAVED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.editing.set(false); this.load(); },
-      error: err => { this.saving.set(false); this.snack.open(err.error?.message || err.error?.title || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 }); }
+      next: () => {
+        this.saving.set(false);
+        this.snack.open(this.translate.instant('COMMON.SAVED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
+        this.editing.set(false);
+        this.load();
+      },
+      error: err => {
+        this.saving.set(false);
+        this.snack.open(err.error?.message || err.error?.title || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
+      }
     });
   }
 
@@ -306,7 +440,10 @@ export class AdminDoctorsComponent implements OnInit {
       variant: 'danger'
     }).subscribe(confirmed => {
       if (!confirmed) return;
-      this.data.deleteDoctor(d.id).subscribe(() => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); });
+      this.data.deleteDoctor(d.id).subscribe(() => {
+        this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
+        this.load();
+      });
     });
   }
 

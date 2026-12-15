@@ -421,7 +421,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
                     {{ d.fullName }}
                   </a>
                   <p class="text-xs sm:text-sm text-surface-600 dark:text-surface-300 font-medium mt-0.5">
-                    {{ d.specialtyName }}
+                    {{ lang.currentLang() === 'ar' ? (d.specialtyNameAr || d.specialtyName) : d.specialtyName }}
                   </p>
 
                   <!-- 5-Star Visual Rating Row -->
@@ -437,6 +437,14 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
 
                   <!-- Structured Info Rows -->
                   <div class="mt-3.5 space-y-1.5 text-xs sm:text-sm text-surface-600 dark:text-surface-300">
+                    <div class="flex items-center gap-2" *ngIf="d.clinics?.length">
+                      <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488] shrink-0">local_hospital</mat-icon>
+                      <span class="truncate">
+                        <ng-container *ngFor="let cl of d.clinics; let last = last">
+                          {{ lang.currentLang() === 'ar' ? (cl.nameAr || cl.name) : cl.name }}<span *ngIf="!last"> · </span>
+                        </ng-container>
+                      </span>
+                    </div>
                     <div class="flex items-center gap-2">
                       <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488] shrink-0">workspace_premium</mat-icon>
                       <span>{{ d.yearsOfExperience }} {{ 'DOCTORS.YEARS_EXPERIENCE' | translate }}</span>
@@ -521,7 +529,7 @@ export class DoctorListComponent implements OnInit {
   private data = inject(DataService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private lang = inject(LanguageService);
+  lang = inject(LanguageService);
   private auth = inject(AuthService);
   loc = inject(LocationService);
 

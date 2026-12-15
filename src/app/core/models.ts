@@ -125,6 +125,13 @@ export interface CreateClinicStaffRequest {
 }
 
 // ===================== DOCTOR =====================
+export interface DoctorClinicBadgeDto {
+  id: number;
+  name: string;
+  nameAr?: string | null;
+  isPrimary: boolean;
+}
+
 export interface DoctorDto {
   id: number;
   userId: string;
@@ -134,6 +141,7 @@ export interface DoctorDto {
   profileImageUrl?: string | null;
   specialtyId: number;
   specialtyName: string;
+  specialtyNameAr?: string | null;
   licenseNumber: string;
   yearsOfExperience: number;
   biography?: string | null;
@@ -144,6 +152,7 @@ export interface DoctorDto {
   totalReviews: number;
   isAvailableForBooking: boolean;
   isActive: boolean;
+  clinics?: DoctorClinicBadgeDto[];
 }
 
 export interface DoctorPatientDto {

@@ -62,10 +62,12 @@ export class DataService {
   }
 
   // =================== DOCTORS ===================
-  listDoctors(page = 1, pageSize = 50, specialtyId?: number, search?: string, availableOnly = true): Observable<PagedResult<DoctorDto>> {
+  listDoctors(page = 1, pageSize = 50, specialtyId?: number, search?: string, availableOnly = true, clinicId?: number, mineOnly = false): Observable<PagedResult<DoctorDto>> {
     let p = new HttpParams().set('page', page).set('pageSize', pageSize).set('availableOnly', availableOnly);
     if (specialtyId != null) p = p.set('specialtyId', specialtyId);
     if (search) p = p.set('search', search);
+    if (clinicId != null) p = p.set('clinicId', clinicId);
+    if (mineOnly) p = p.set('mineOnly', true);
     return this.http.get<PagedResult<DoctorDto>>(`${this.base}/doctors`, { params: p });
   }
 

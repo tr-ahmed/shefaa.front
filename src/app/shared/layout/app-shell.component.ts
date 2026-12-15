@@ -196,38 +196,47 @@ export class AppShellComponent {
   private allNav: NavItem[] = [
     { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/patient/dashboard', roles: ['Patient'] },
     { label: 'NAV.APPOINTMENTS', icon: 'calendar_today', route: '/patient/appointments', roles: ['Patient'] },
+    { label: 'NAV.BOOK_NOW', icon: 'add_circle_outline', route: '/patient/book', roles: ['Patient'] },
     { label: 'NAV.DOCTORS', icon: 'stethoscope', route: '/doctors', roles: ['Patient'] },
     { label: 'NAV.MY_PRESCRIPTIONS', icon: 'description', route: '/patient/medical-records', roles: ['Patient'] },
     { label: 'NAV.PROFILE', icon: 'person', route: '/patient/profile', roles: ['Patient'] },
 
     { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/doctor/dashboard', roles: ['Doctor'] },
     { label: 'NAV.APPOINTMENTS', icon: 'calendar_today', route: '/doctor/appointments', roles: ['Doctor'] },
-    { label: 'Queue', icon: 'groups', route: '/doctor/queue', roles: ['Doctor'] },
+    { label: 'NAV.QUEUE', icon: 'groups', route: '/doctor/queue', roles: ['Doctor'] },
     { label: 'NAV.MY_PATIENTS', icon: 'people', route: '/doctor/patients', roles: ['Doctor'] },
     { label: 'NAV.SCHEDULE', icon: 'schedule', route: '/doctor/schedule', roles: ['Doctor'] },
     { label: 'NAV.TIME_OFF', icon: 'event_busy', route: '/doctor/time-off', roles: ['Doctor'] },
     { label: 'NAV.PATIENT_RECORDS', icon: 'folder_open', route: '/doctor/records', roles: ['Doctor'] },
     { label: 'NAV.PROFILE', icon: 'person', route: '/doctor/profile', roles: ['Doctor'] },
 
-    { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/admin/dashboard', roles: ['SystemAdmin', 'ClinicStaff'] },
+    { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/admin/dashboard', roles: ['SystemAdmin'] },
     { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/admin/clinic-dashboard', roles: ['ClinicAdmin'] },
     { label: 'NAV.APPOINTMENTS', icon: 'calendar_today', route: '/admin/appointments', roles: ['SystemAdmin', 'ClinicAdmin', 'ClinicStaff'] },
-    { label: 'Queue', icon: 'groups', route: '/admin/queue', roles: ['SystemAdmin', 'ClinicAdmin', 'ClinicStaff'] },
-    { label: 'NAV.DOCTORS', icon: 'stethoscope', route: '/admin/doctors', roles: ['SystemAdmin', 'ClinicAdmin'] },
+    { label: 'NAV.QUEUE', icon: 'groups', route: '/admin/queue', roles: ['SystemAdmin', 'ClinicAdmin', 'ClinicStaff'] },
     { label: 'NAV.CLINICS', icon: 'local_hospital', route: '/admin/clinics', roles: ['SystemAdmin', 'ClinicAdmin'] },
-    { label: 'NAV.CLINIC_STAFF', icon: 'group', route: '/admin/staff', roles: ['ClinicAdmin'] },
+    { label: 'NAV.DOCTORS', icon: 'stethoscope', route: '/admin/doctors', roles: ['SystemAdmin', 'ClinicAdmin'] },
     { label: 'NAV.CLINIC_DOCTORS', icon: 'assignment_ind', route: '/admin/clinic-doctors', roles: ['ClinicAdmin'] },
+    { label: 'NAV.CLINIC_STAFF', icon: 'group', route: '/admin/staff', roles: ['ClinicAdmin'] },
     { label: 'NAV.SPECIALTIES', icon: 'category', route: '/admin/specialties', roles: ['SystemAdmin'] },
     { label: 'NAV.APPROVALS', icon: 'fact_check', route: '/admin/approvals', roles: ['SystemAdmin'] },
     { label: 'NAV.REPORTS', icon: 'analytics', route: '/admin/reports', roles: ['SystemAdmin', 'ClinicAdmin'] },
-    { label: 'Audit Logs', icon: 'policy', route: '/admin/audit-logs', roles: ['SystemAdmin', 'ClinicAdmin'] },
+    { label: 'NAV.AUDIT_LOGS', icon: 'policy', route: '/admin/audit-logs', roles: ['SystemAdmin', 'ClinicAdmin'] },
     { label: 'NAV.USERS', icon: 'manage_accounts', route: '/admin/users', roles: ['SystemAdmin'] }
   ];
 
   visibleNav = computed(() => {
     const roles = this.auth.roles();
     const prefix = this.baseRoute().split('/')[1];
-    return this.allNav.filter(n => n.route.startsWith('/' + prefix) && n.roles?.some(r => roles.includes(r)));
+    return this.allNav.filter(n => {
+      const roleMatch = n.roles?.some(r => roles.includes(r));
+      if (!roleMatch) return false;
+      const itemPrefix = n.route.split('/')[1];
+      if (itemPrefix === 'admin' || itemPrefix === 'doctor' || itemPrefix === 'patient') {
+        return itemPrefix === prefix;
+      }
+      return true;
+    });
   });
 
   mobileBottomNav = computed(() => this.visibleNav().slice(0, 4));

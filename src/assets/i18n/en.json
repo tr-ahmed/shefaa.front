@@ -29,7 +29,10 @@
     "CLINIC_STAFF": "Facility Staff",
     "CLINIC_DOCTORS": "Facility Doctors",
     "APPROVALS": "Approvals",
-    "MY_PATIENTS": "My Patients"
+    "MY_PATIENTS": "My Patients",
+    "BOOK_NOW": "Book Now",
+    "QUEUE": "Live Queue",
+    "AUDIT_LOGS": "Audit Logs"
   },
 
   "ROLES": {

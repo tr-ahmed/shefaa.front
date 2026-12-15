@@ -27,7 +27,10 @@
     "CLINIC_STAFF": "طاقم المنشأة",
     "CLINIC_DOCTORS": "أطباء المنشأة",
     "APPROVALS": "الاعتمادات",
-    "MY_PATIENTS": "مرضاي"
+    "MY_PATIENTS": "مرضاي",
+    "BOOK_NOW": "حجز موعد",
+    "QUEUE": "قائمة الانتظار",
+    "AUDIT_LOGS": "سجل النشاط"
   },
 
   "ROLES": {
