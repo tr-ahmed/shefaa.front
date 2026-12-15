@@ -40,7 +40,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-0 md:divide-x md:rtl:divide-x-reverse divide-surface-200 dark:divide-surface-700 items-stretch">
 
             <!-- Specialty Select -->
-            <div class="md:col-span-4 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+            <div class="md:col-span-3 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
               <label class="text-[11px] font-semibold text-surface-400 ps-7 mb-0.5">{{ 'HOME.FIELD_SPECIALTY_LABEL' | translate }}</label>
               <div class="relative flex items-center">
                 <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">medical_services</mat-icon>
@@ -54,14 +54,29 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
             </div>
 
             <!-- Governorate Select -->
-            <div class="md:col-span-3 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+            <div class="md:col-span-2 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
               <label class="text-[11px] font-semibold text-surface-400 ps-7 mb-0.5">{{ 'LOCATION.GOVERNORATE_LABEL' | translate }}</label>
               <div class="relative flex items-center">
                 <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
-                <select [ngModel]="governorateFilter()" (ngModelChange)="governorateFilter.set($event)" name="governorate"
+                <select [ngModel]="governorateFilter()" (ngModelChange)="onGovernorateChange($event)" name="governorate"
                         class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                   <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
                   <option *ngFor="let g of loc.governorates" [ngValue]="g.key" class="text-surface-900">{{ govName(g) }}</option>
+                </select>
+                <mat-icon class="pointer-events-none absolute end-0 text-surface-400 !text-lg">expand_more</mat-icon>
+              </div>
+            </div>
+
+            <!-- District / Area Select -->
+            <div class="md:col-span-2 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+              <label class="text-[11px] font-semibold text-surface-400 ps-7 mb-0.5">{{ 'LOCATION.AREA_LABEL' | translate }}</label>
+              <div class="relative flex items-center">
+                <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
+                <select [ngModel]="areaFilter()" (ngModelChange)="areaFilter.set($event)" name="area"
+                        [disabled]="!governorateFilter()"
+                        class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
+                  <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_AREAS' | translate }}</option>
+                  <option *ngFor="let a of availableAreas()" [ngValue]="a.key" class="text-surface-900">{{ govName(a) }}</option>
                 </select>
                 <mat-icon class="pointer-events-none absolute end-0 text-surface-400 !text-lg">expand_more</mat-icon>
               </div>
@@ -518,6 +533,9 @@ export class DoctorListComponent implements OnInit {
   search = '';
   specialtyId: number | null = null;
   governorateFilter = signal<string | null>(null);
+  areaFilter = signal<string | null>(null);
+
+  availableAreas = computed(() => this.loc.areasForGovernorate(this.governorateFilter()));
 
   // Sidebar & Sort State
   mobileFiltersOpen = signal(false);
@@ -562,6 +580,14 @@ export class DoctorListComponent implements OnInit {
       });
     }
 
+    const area = this.areaFilter();
+    if (area) {
+      list = list.filter(d => {
+        const c = this.doctorClinic(d);
+        return c ? this.loc.matchesArea(c, gov, area) : true;
+      });
+    }
+
     const fee = this.feeFilter();
     if (fee === 'under300') list = list.filter(d => (d.defaultConsultationFee ?? 0) > 0 && (d.defaultConsultationFee ?? 0) < 300);
     else if (fee === '300to500') list = list.filter(d => (d.defaultConsultationFee ?? 0) >= 300 && (d.defaultConsultationFee ?? 0) <= 500);
@@ -597,6 +623,7 @@ export class DoctorListComponent implements OnInit {
       this.specialtyId = p.get('specialtyId') ? +p.get('specialtyId')! : null;
       this.search = p.get('search') ?? '';
       this.governorateFilter.set(p.get('governorate') || null);
+      this.areaFilter.set(p.get('area') || null);
       if (p.get('nearMe') === '1') {
         this.activateNearMe();
       }
@@ -635,6 +662,11 @@ export class DoctorListComponent implements OnInit {
     return this.loc.distanceKm(user.lat, user.lng, coords.lat, coords.lng);
   }
 
+  onGovernorateChange(gov: string | null) {
+    this.governorateFilter.set(gov);
+    this.areaFilter.set(null);
+  }
+
   govName(g: { ar: string; en: string }): string {
     return this.lang.currentLang() === 'ar' ? g.ar : g.en;
   }
@@ -651,6 +683,7 @@ export class DoctorListComponent implements OnInit {
     this.search = '';
     this.specialtyId = null;
     this.governorateFilter.set(null);
+    this.areaFilter.set(null);
     this.genderFilter.set('all');
     this.availabilityFilter.set('any');
     this.facilityFilter.set('all');

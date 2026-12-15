@@ -302,6 +302,8 @@
   "LOCATION": {
     "GOVERNORATE_LABEL": "Governorate",
     "ALL_GOVERNORATES": "All Governorates",
+    "AREA_LABEL": "District / Area",
+    "ALL_AREAS": "All Districts & Areas",
     "NEAR_ME": "Nearest to Me",
     "LOCATING": "Detecting location...",
     "LOCATION_ACTIVE": "Location active",

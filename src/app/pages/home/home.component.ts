@@ -111,7 +111,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-0 md:divide-x md:rtl:divide-x-reverse divide-surface-200 dark:divide-surface-700 items-stretch bg-white dark:bg-surface-900">
 
               <!-- Specialty Selector -->
-              <div class="md:col-span-4 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+              <div class="md:col-span-3 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
                 <label class="text-[11px] font-semibold text-surface-400 dark:text-surface-400 mb-0.5 ps-7">
                   {{ 'HOME.FIELD_SPECIALTY_LABEL' | translate }}
                 </label>
@@ -119,7 +119,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">medical_services</mat-icon>
                   <select [(ngModel)]="selectedSpecialtyId"
                           name="selectedSpecialtyId"
-                          class="w-full bg-transparent text-sm sm:text-[15px] font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                     <option [ngValue]="null" class="text-surface-900">{{ 'HOME.FIELD_SPECIALTY_PH' | translate }}</option>
                     <option *ngFor="let s of specialties()" [ngValue]="s.id" class="text-surface-900">{{ localizedName(s) }}</option>
                   </select>
@@ -127,18 +127,37 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                 </div>
               </div>
 
-              <!-- Governorate / Location Selector -->
-              <div class="md:col-span-3 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+              <!-- Governorate Selector -->
+              <div class="md:col-span-2 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
                 <label class="text-[11px] font-semibold text-surface-400 dark:text-surface-400 mb-0.5 ps-7">
                   {{ 'LOCATION.GOVERNORATE_LABEL' | translate }}
                 </label>
                 <div class="relative flex items-center">
                   <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
                   <select [(ngModel)]="selectedGovernorate"
+                          (ngModelChange)="onGovernorateChange()"
                           name="selectedGovernorate"
-                          class="w-full bg-transparent text-sm sm:text-[15px] font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                     <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
                     <option *ngFor="let g of loc.governorates" [ngValue]="g.key" class="text-surface-900">{{ govName(g) }}</option>
+                  </select>
+                  <mat-icon class="pointer-events-none absolute end-0 text-surface-400 !text-lg">expand_more</mat-icon>
+                </div>
+              </div>
+
+              <!-- District / Area Selector -->
+              <div class="md:col-span-2 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+                <label class="text-[11px] font-semibold text-surface-400 dark:text-surface-400 mb-0.5 ps-7">
+                  {{ 'LOCATION.AREA_LABEL' | translate }}
+                </label>
+                <div class="relative flex items-center">
+                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
+                  <select [(ngModel)]="selectedArea"
+                          name="selectedArea"
+                          [disabled]="!selectedGovernorate"
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_AREAS' | translate }}</option>
+                    <option *ngFor="let a of availableAreas()" [ngValue]="a.key" class="text-surface-900">{{ govName(a) }}</option>
                   </select>
                   <mat-icon class="pointer-events-none absolute end-0 text-surface-400 !text-lg">expand_more</mat-icon>
                 </div>
@@ -155,7 +174,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                          name="searchQuery"
                          type="search"
                          [placeholder]="'HOME.FIELD_DOCTOR_PH' | translate"
-                         class="w-full bg-transparent text-sm sm:text-[15px] font-semibold text-surface-900 dark:text-white placeholder:text-surface-400 placeholder:font-normal focus:outline-none" />
+                         class="w-full bg-transparent text-sm font-semibold text-surface-900 dark:text-white placeholder:text-surface-400 placeholder:font-normal focus:outline-none" />
                 </div>
               </div>
 
@@ -173,22 +192,39 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
           <!-- Tab 2: Browse Medical Facilities Search Bar -->
           <form *ngIf="activeTab() === 'clinic'" (ngSubmit)="onClinicSearch()" class="p-3 sm:p-4">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-0 md:divide-x md:rtl:divide-x-reverse divide-surface-200 dark:divide-surface-700 items-stretch">
-              <div class="md:col-span-4 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+              <div class="md:col-span-3 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
                 <label class="text-[11px] font-semibold text-surface-400 dark:text-surface-400 mb-0.5 ps-7">
                   {{ 'LOCATION.GOVERNORATE_LABEL' | translate }}
                 </label>
                 <div class="relative flex items-center">
                   <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
                   <select [(ngModel)]="selectedGovernorate"
+                          (ngModelChange)="onGovernorateChange()"
                           name="selectedClinicGov"
-                          class="w-full bg-transparent text-sm sm:text-[15px] font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                     <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
                     <option *ngFor="let g of loc.governorates" [ngValue]="g.key" class="text-surface-900">{{ govName(g) }}</option>
                   </select>
                   <mat-icon class="pointer-events-none absolute end-0 text-surface-400 !text-lg">expand_more</mat-icon>
                 </div>
               </div>
-              <div class="md:col-span-6 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+              <div class="md:col-span-3 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
+                <label class="text-[11px] font-semibold text-surface-400 dark:text-surface-400 mb-0.5 ps-7">
+                  {{ 'LOCATION.AREA_LABEL' | translate }}
+                </label>
+                <div class="relative flex items-center">
+                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
+                  <select [(ngModel)]="selectedArea"
+                          name="selectedClinicArea"
+                          [disabled]="!selectedGovernorate"
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_AREAS' | translate }}</option>
+                    <option *ngFor="let a of availableAreas()" [ngValue]="a.key" class="text-surface-900">{{ govName(a) }}</option>
+                  </select>
+                  <mat-icon class="pointer-events-none absolute end-0 text-surface-400 !text-lg">expand_more</mat-icon>
+                </div>
+              </div>
+              <div class="md:col-span-4 px-3 py-2 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/70 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
                 <label class="text-[11px] font-semibold text-surface-400 dark:text-surface-400 mb-0.5 ps-7">
                   {{ 'HOME.FIELD_CLINIC_LABEL' | translate }}
                 </label>
@@ -198,7 +234,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                          name="clinicQuery"
                          type="search"
                          [placeholder]="'HOME.FIELD_CLINIC_PH' | translate"
-                         class="w-full bg-transparent text-sm sm:text-[15px] font-semibold text-surface-900 dark:text-white placeholder:text-surface-400 placeholder:font-normal focus:outline-none" />
+                         class="w-full bg-transparent text-sm font-semibold text-surface-900 dark:text-white placeholder:text-surface-400 placeholder:font-normal focus:outline-none" />
                 </div>
               </div>
               <div class="md:col-span-2 md:ps-3 flex items-stretch">
@@ -600,6 +636,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   clinicQuery = '';
   selectedSpecialtyId: number | null = null;
   selectedGovernorate: string | null = null;
+  selectedArea: string | null = null;
 
   private readonly specialtyColors = [
     'bg-teal-50 text-[#0D9488] dark:bg-teal-900/40 dark:text-teal-300',
@@ -667,11 +704,20 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.startAutoSlide();
   }
 
+  onGovernorateChange() {
+    this.selectedArea = null;
+  }
+
+  availableAreas() {
+    return this.loc.areasForGovernorate(this.selectedGovernorate);
+  }
+
   onDoctorSearch() {
     const queryParams: Record<string, string | number> = {};
     if (this.searchQuery.trim()) queryParams['search'] = this.searchQuery.trim();
     if (this.selectedSpecialtyId) queryParams['specialtyId'] = this.selectedSpecialtyId;
     if (this.selectedGovernorate) queryParams['governorate'] = this.selectedGovernorate;
+    if (this.selectedArea) queryParams['area'] = this.selectedArea;
     this.router.navigate(['/doctors'], { queryParams });
   }
 
@@ -679,6 +725,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const queryParams: Record<string, string> = {};
     if (this.clinicQuery.trim()) queryParams['search'] = this.clinicQuery.trim();
     if (this.selectedGovernorate) queryParams['governorate'] = this.selectedGovernorate;
+    if (this.selectedArea) queryParams['area'] = this.selectedArea;
     this.router.navigate(['/clinics'], { queryParams });
   }
 

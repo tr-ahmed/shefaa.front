@@ -300,6 +300,8 @@
   "LOCATION": {
     "GOVERNORATE_LABEL": "في محافظة",
     "ALL_GOVERNORATES": "كل المحافظات",
+    "AREA_LABEL": "في مركز / منطقة",
+    "ALL_AREAS": "كل المراكز والمناطق",
     "NEAR_ME": "الأقرب لموقعي",
     "LOCATING": "جاري تحديد موقعك...",
     "LOCATION_ACTIVE": "تم تحديد موقعك",

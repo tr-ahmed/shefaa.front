@@ -30,7 +30,7 @@ import { ClinicDto } from '../../core/models';
       <!-- Search Bar + Governorate + Near Me GPS + Facility Type Pills -->
       <div class="card p-4 mb-6 space-y-3.5">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div class="md:col-span-6 relative">
+          <div class="md:col-span-4 relative">
             <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none">search</mat-icon>
             <input [(ngModel)]="search" (input)="reload()" type="search"
                    class="input ps-10 w-full"
@@ -38,21 +38,30 @@ import { ClinicDto } from '../../core/models';
           </div>
           <div class="md:col-span-3 relative">
             <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">location_on</mat-icon>
-            <select [ngModel]="selectedGovernorate()" (ngModelChange)="selectedGovernorate.set($event)"
+            <select [ngModel]="selectedGovernorate()" (ngModelChange)="onGovernorateChange($event)"
                     class="input ps-10 w-full cursor-pointer">
               <option [ngValue]="null">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
               <option *ngFor="let g of loc.governorates" [ngValue]="g.key">{{ govName(g) }}</option>
             </select>
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-3 relative">
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">place</mat-icon>
+            <select [ngModel]="selectedArea()" (ngModelChange)="selectedArea.set($event)"
+                    [disabled]="!selectedGovernorate()"
+                    class="input ps-10 w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              <option [ngValue]="null">{{ 'LOCATION.ALL_AREAS' | translate }}</option>
+              <option *ngFor="let a of availableAreas()" [ngValue]="a.key">{{ govName(a) }}</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
             <button type="button" (click)="toggleNearMe()"
                     [disabled]="loc.locating()"
-                    class="w-full h-full min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-bold border flex items-center justify-center gap-1.5 transition-all"
+                    class="w-full h-full min-h-[42px] px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all"
                     [ngClass]="sortNearest() && loc.coords()
                       ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
                       : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-[#0A4D68] dark:text-teal-300 hover:border-[#0D9488]'">
               <mat-icon class="!text-lg !w-[18px] !h-[18px]">my_location</mat-icon>
-              <span>{{ (loc.locating() ? 'LOCATION.LOCATING' : (sortNearest() && loc.coords() ? 'LOCATION.LOCATION_ACTIVE' : 'LOCATION.NEAR_ME')) | translate }}</span>
+              <span class="truncate">{{ (loc.locating() ? 'LOCATION.LOCATING' : (sortNearest() && loc.coords() ? 'LOCATION.LOCATION_ACTIVE' : 'LOCATION.NEAR_ME')) | translate }}</span>
             </button>
           </div>
         </div>
@@ -167,8 +176,11 @@ export class ClinicListComponent implements OnInit {
   clinics = signal<ClinicDto[]>([]);
   selectedFacilityType = signal<'all' | 'clinic' | 'center' | 'hospital' | 'lab'>('all');
   selectedGovernorate = signal<string | null>(null);
+  selectedArea = signal<string | null>(null);
   sortNearest = signal(false);
   search = '';
+
+  availableAreas = computed(() => this.loc.areasForGovernorate(this.selectedGovernorate()));
 
   readonly facilityFilters: { id: 'all' | 'clinic' | 'center' | 'hospital' | 'lab'; icon: string; labelKey: string }[] = [
     { id: 'all',      icon: 'apps',             labelKey: 'COMMON.ALL' },
@@ -187,6 +199,10 @@ export class ClinicListComponent implements OnInit {
     const gov = this.selectedGovernorate();
     if (gov) {
       list = list.filter(c => this.loc.matchesGovernorate(c, gov));
+    }
+    const area = this.selectedArea();
+    if (area) {
+      list = list.filter(c => this.loc.matchesArea(c, gov, area));
     }
     if (this.sortNearest() && this.loc.coords()) {
       list.sort((a, b) => (this.distanceTo(a) ?? 99999) - (this.distanceTo(b) ?? 99999));
@@ -211,6 +227,11 @@ export class ClinicListComponent implements OnInit {
     return this.loc.distanceKm(user.lat, user.lng, coords.lat, coords.lng);
   }
 
+  onGovernorateChange(gov: string | null) {
+    this.selectedGovernorate.set(gov);
+    this.selectedArea.set(null);
+  }
+
   govName(g: { ar: string; en: string }): string {
     return this.lang.currentLang() === 'ar' ? g.ar : g.en;
   }
@@ -231,6 +252,7 @@ export class ClinicListComponent implements OnInit {
     this.route.queryParamMap.subscribe(p => {
       this.search = p.get('search') ?? '';
       this.selectedGovernorate.set(p.get('governorate') || null);
+      this.selectedArea.set(p.get('area') || null);
       if (p.get('nearMe') === '1') {
         this.toggleNearMe();
       }
