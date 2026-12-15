@@ -72,7 +72,7 @@ const REPORT_TYPES: ReportType[] = [
           <label class="label mb-3">{{ 'ADMIN.REPORTS.REPORT_TYPE' | translate }}</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             @for (rt of reportTypes; track rt.id) {
-              <button (click)="selectReport(rt.id)" class="text-left p-3 rounded-xl border-2 transition-all duration-150"
+              <button (click)="selectReport(rt.id)" class="text-start p-3 rounded-xl border-2 transition-all duration-150"
                 [class]="selectedType() === rt.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 shadow-md' : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-sm'">
                 <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-2 bg-gradient-to-br shadow-sm" [class]="rt.color + ' text-white'">
                   <mat-icon class="!text-[16px]">{{ rt.icon }}</mat-icon>
@@ -160,7 +160,7 @@ const REPORT_TYPES: ReportType[] = [
             <table class="w-full text-sm report-table">
               <thead>
                 <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th *ngFor="let col of columns()" class="text-left py-3 px-4 font-semibold whitespace-nowrap">{{ col.label }}</th>
+                  <th *ngFor="let col of columns()" class="text-start py-3 px-4 font-semibold whitespace-nowrap">{{ col.label }}</th>
                 </tr>
               </thead>
               <tbody>

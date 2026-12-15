@@ -5,11 +5,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
+import { PasswordStrengthComponent } from '../../shared/components/password-strength.component';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule, PasswordStrengthComponent],
   template: `
     <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-primary-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 px-4 py-12">
       <div class="w-full max-w-md">
@@ -25,11 +26,27 @@ import { AuthService } from '../../core/services/auth.service';
           </div>
 
           <!-- Form -->
-          <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-5">
             <div>
-              <label class="label">{{ 'AUTH.NEW_PASSWORD' | translate }} *</label>
-              <input formControlName="newPassword" type="password" class="input" autocomplete="new-password">
-              <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('newPassword')">{{ fieldError('newPassword') }}</small>
+              <label class="label">{{ 'AUTH.NEW_PASSWORD' | translate }} <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">lock_outline</mat-icon>
+                <input formControlName="newPassword" [type]="showPwd() ? 'text' : 'password'"
+                       class="input ps-11 pe-11" [class.input-error]="fieldError('newPassword')"
+                       autocomplete="new-password">
+                <button type="button" (click)="showPwd.set(!showPwd())"
+                        [attr.aria-label]="showPwd() ? 'Hide password' : 'Show password'"
+                        class="absolute end-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-700 dark:hover:text-surface-200 transition-colors p-1">
+                  <mat-icon class="!text-xl !w-5 !h-5">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </div>
+              <app-password-strength [password]="form.controls.newPassword.value"></app-password-strength>
+              <small class="field-error" *ngIf="fieldError('newPassword')">{{ fieldError('newPassword') }}</small>
+            </div>
+
+            <div *ngIf="error()" class="error-box flex items-center gap-2">
+              <mat-icon class="!text-lg !w-[18px] !h-[18px] shrink-0">error_outline</mat-icon>
+              <span>{{ error() }}</span>
             </div>
 
             <button type="submit" [disabled]="form.invalid || loading()" class="btn-primary w-full !py-3 flex items-center justify-center gap-2">
@@ -52,7 +69,7 @@ import { AuthService } from '../../core/services/auth.service';
           <!-- Back to Login -->
           <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 text-center text-sm">
             <a routerLink="/auth/login" class="inline-flex items-center gap-1.5 text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium transition-colors">
-              <mat-icon class="text-lg">arrow_back</mat-icon>
+              <mat-icon class="text-lg rtl:rotate-180">arrow_back</mat-icon>
               {{ 'AUTH.BACK_TO_LOGIN' | translate }}
             </a>
           </div>
@@ -73,6 +90,8 @@ export class ResetPasswordComponent {
 
   loading = signal(false);
   done = signal(false);
+  showPwd = signal(false);
+  error = signal<string | null>(null);
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -100,9 +119,17 @@ export class ResetPasswordComponent {
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading.set(true);
+    this.error.set(null);
     this.auth.resetPassword(this.form.getRawValue()).subscribe({
-      next: () => { this.loading.set(false); this.done.set(true); },
-      error: () => { this.loading.set(false); this.done.set(true); }
+      next: (res) => {
+        this.loading.set(false);
+        if (res.success) this.done.set(true);
+        else this.error.set(res.message || this.translate.instant('COMMON.ERROR_OCCURRED'));
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.error.set(err.error?.errors?.join(', ') || err.error?.message || this.translate.instant('COMMON.ERROR_OCCURRED'));
+      }
     });
   }
 }

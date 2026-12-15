@@ -28,6 +28,8 @@ export interface UserDto {
   gender: number;
   userType: number;
   isActive: boolean;
+  emailConfirmed?: boolean;
+  twoFactorEnabled?: boolean;
   createdAt: string;
   roles: string[];
   permissions: string[];  // derived from roles via AuthorizationCatalog
@@ -38,7 +40,9 @@ export interface AuthResponse {
   refreshToken: string;
   accessTokenExpiresAt: string;
   refreshTokenExpiresAt: string;
-  user: UserDto;
+  user?: UserDto;
+  requiresTwoFactor?: boolean;
+  twoFactorEmail?: string | null;
 }
 
 export interface LoginRequest { email: string; password: string; }
@@ -160,6 +164,15 @@ export interface TimeSlotDto {
   isAvailable: boolean;
 }
 
+export interface DayAvailabilityDto {
+  date: string;
+  dayOfWeek: string;
+  availableSlots: number;
+  totalSlots: number;
+  hasSchedule: boolean;
+  isTimeOff: boolean;
+}
+
 // ===================== PATIENT =====================
 export interface PatientDto {
   id: number;
@@ -213,13 +226,78 @@ export interface AppointmentDto {
   paymentMethod?: PaymentMethod | null;
   paymentDate?: string | null;
   paymentReference?: string | null;
+  isWalkIn?: boolean;
+  queueNumber?: number | null;
+  checkedInAt?: string | null;
+  isTelemedicine?: boolean;
+  telemedicineUrl?: string | null;
+}
+
+export interface WalkInAppointmentRequest {
+  doctorId: number;
+  clinicId: number;
+  patientId?: number | null;
+  patientName?: string | null;
+  patientPhone?: string | null;
+  reasonForVisit?: string | null;
+  paymentMethod?: PaymentMethod | null;
+}
+
+export interface QueueEntryDto {
+  appointmentId: number;
+  queueNumber: number;
+  patientId: number;
+  patientName: string;
+  doctorId: number;
+  doctorName: string;
+  status: AppointmentStatus;
+  isWalkIn: boolean;
+  scheduledStart: string;
+  checkedInAt?: string | null;
+  reasonForVisit?: string | null;
+}
+
+export interface ClinicQueueSummaryDto {
+  clinicId: number;
+  doctorId?: number | null;
+  date: string;
+  currentlyServing?: QueueEntryDto | null;
+  waitingCount: number;
+  completedToday: number;
+  entries: QueueEntryDto[];
+}
+
+export interface ChatMessageDto {
+  id: number;
+  appointmentId: number;
+  senderUserId: string;
+  senderName: string;
+  senderRole: string;
+  receiverUserId: string;
+  content: string;
+  isRead: boolean;
+  readAt?: string | null;
+  createdAt: string;
+}
+
+export interface AuditLogDto {
+  id: number;
+  userId?: string | null;
+  userEmail?: string | null;
+  userRole?: string | null;
+  action: string;
+  entityName: string;
+  entityId?: string | null;
+  details?: string | null;
+  ipAddress?: string | null;
+  createdAt: string;
 }
 
 // ===================== NOTIFICATION =====================
 export type NotificationType =
   | 'AppointmentCreated' | 'AppointmentConfirmed' | 'AppointmentCancelled'
   | 'AppointmentRescheduled' | 'AppointmentReminder' | 'PrescriptionReady'
-  | 'MedicalRecordUpdated' | 'General';
+  | 'MedicalRecordUpdated' | 'NewMessage' | 'QueueCalled' | 'General';
 
 export interface NotificationDto {
   id: number;

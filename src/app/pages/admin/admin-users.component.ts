@@ -9,6 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { UserDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
 
 @Component({
   selector: 'app-admin-users',
@@ -27,7 +28,7 @@ import { UserDto } from '../../core/models';
       <div class="flex flex-col md:flex-row gap-3">
         <div class="flex-1 relative">
           <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 !text-[20px]">search</mat-icon>
-          <input [(ngModel)]="searchTerm" (keyup.enter)="load()" class="input !pl-10" [placeholder]="'COMMON.SEARCH' | translate">
+          <input [(ngModel)]="searchTerm" (keyup.enter)="load()" class="input !ps-10" [placeholder]="'COMMON.SEARCH' | translate">
         </div>
         <select [(ngModel)]="filterRole" class="input md:w-48">
           <option value="">{{ 'COMMON.ALL' | translate }}</option>
@@ -67,19 +68,82 @@ import { UserDto } from '../../core/models';
       </div>
     </div>
 
-    <!-- Users Table -->
-    <div *ngIf="!loading() && users().length > 0" class="card overflow-hidden animate-fade-in">
+    <!-- Mobile Users Card View -->
+    <div *ngIf="!loading() && users().length > 0" class="md:hidden space-y-3 animate-fade-in">
+      <div *ngFor="let u of users()" class="card p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+                 [ngClass]="roleColor(u.roles[0])">
+              {{ initials(u.fullName || u.email) }}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-surface-900 dark:text-white truncate">{{ u.fullName || u.email }}</div>
+              <div class="text-xs text-surface-500 dark:text-surface-400 truncate">{{ u.email }}</div>
+            </div>
+          </div>
+          <span *ngIf="u.isActive" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {{ 'COMMON.ACTIVE' | translate }}
+          </span>
+          <span *ngIf="!u.isActive" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> {{ 'COMMON.INACTIVE' | translate }}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="badge" [ngClass]="roleBadge(u.roles[0])">{{ ('ADMIN.ROLE_' + (u.roles[0] || '').toUpperCase()) | translate }}</span>
+          <span class="text-surface-400">{{ u.phoneNumber || (u.createdAt | date:'shortDate') }}</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="flex items-center justify-end gap-1.5">
+          <button (click)="toggleActive(u)" class="btn-ghost btn-sm !px-2.5"
+                  [class]="u.isActive ? 'text-red-500' : 'text-emerald-600'">
+            <mat-icon class="!text-[18px]">{{ u.isActive ? 'block' : 'check_circle' }}</mat-icon>
+          </button>
+          <button (click)="changeRole(u)" class="btn-ghost btn-sm !px-2.5 text-blue-500">
+            <mat-icon class="!text-[18px]">admin_panel_settings</mat-icon>
+          </button>
+          <button (click)="resetPwd(u)" class="btn-ghost btn-sm !px-2.5 text-amber-500">
+            <mat-icon class="!text-[18px]">lock_reset</mat-icon>
+          </button>
+          <button (click)="deleteUser(u)" class="btn-ghost btn-sm !px-2.5 text-red-500">
+            <mat-icon class="!text-[18px]">delete</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Pagination -->
+      <div class="card flex items-center justify-between px-4 py-3">
+        <span class="text-xs text-surface-500 dark:text-surface-400">
+          {{ totalCount() }} {{ 'ADMIN.TOTAL_USERS' | translate }}
+        </span>
+        <div class="flex items-center gap-2">
+          <button (click)="prevPage()" [disabled]="page() <= 1" class="btn-sm btn-ghost">
+            <mat-icon class="!text-[16px] rtl-flip">chevron_left</mat-icon>
+          </button>
+          <span class="text-sm font-semibold text-surface-700 dark:text-surface-300">{{ page() }}</span>
+          <button (click)="nextPage()" [disabled]="users().length < pageSize" class="btn-sm btn-ghost">
+            <mat-icon class="!text-[16px] rtl-flip">chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Users Table -->
+    <div *ngIf="!loading() && users().length > 0" class="hidden md:block card overflow-hidden animate-fade-in">
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
             <tr class="text-xs text-surface-500 dark:text-surface-400 uppercase tracking-wider border-b border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800/50">
-              <th class="text-left px-5 py-3.5 font-semibold">{{ 'ADMIN.USER' | translate }}</th>
-              <th class="text-left px-5 py-3.5 font-semibold">{{ 'ADMIN.EMAIL' | translate }}</th>
-              <th class="text-left px-5 py-3.5 font-semibold">{{ 'ADMIN.PHONE' | translate }}</th>
-              <th class="text-left px-5 py-3.5 font-semibold">{{ 'ADMIN.ROLE' | translate }}</th>
+              <th class="text-start px-5 py-3.5 font-semibold">{{ 'ADMIN.USER' | translate }}</th>
+              <th class="text-start px-5 py-3.5 font-semibold">{{ 'ADMIN.EMAIL' | translate }}</th>
+              <th class="text-start px-5 py-3.5 font-semibold">{{ 'ADMIN.PHONE' | translate }}</th>
+              <th class="text-start px-5 py-3.5 font-semibold">{{ 'ADMIN.ROLE' | translate }}</th>
               <th class="text-center px-5 py-3.5 font-semibold">{{ 'ADMIN.STATUS' | translate }}</th>
-              <th class="text-left px-5 py-3.5 font-semibold">{{ 'ADMIN.JOINED' | translate }}</th>
-              <th class="text-right px-5 py-3.5 font-semibold">{{ 'COMMON.ACTIONS' | translate }}</th>
+              <th class="text-start px-5 py-3.5 font-semibold">{{ 'ADMIN.JOINED' | translate }}</th>
+              <th class="text-end px-5 py-3.5 font-semibold">{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -142,25 +206,27 @@ import { UserDto } from '../../core/models';
         </span>
         <div class="flex items-center gap-2">
           <button (click)="prevPage()" [disabled]="page() <= 1" class="btn-sm btn-ghost">
-            <mat-icon class="!text-[16px]">chevron_left</mat-icon>
+            <mat-icon class="!text-[16px] rtl-flip">chevron_left</mat-icon>
           </button>
           <span class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ page() }}</span>
           <button (click)="nextPage()" [disabled]="users().length < pageSize" class="btn-sm btn-ghost">
-            <mat-icon class="!text-[16px]">chevron_right</mat-icon>
+            <mat-icon class="!text-[16px] rtl-flip">chevron_right</mat-icon>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Role Change Modal -->
-    <div *ngIf="showRoleModal()" class="fixed inset-0 z-50 flex items-center justify-center">
-      <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" (click)="showRoleModal.set(false)"></div>
-      <div class="relative bg-white dark:bg-surface-900 rounded-2xl shadow-2xl p-6 w-[400px] animate-scale-in">
-        <h3 class="text-lg font-semibold mb-4">{{ 'ADMIN.CHANGE_ROLE_TITLE' | translate }}</h3>
-        <p class="text-sm text-surface-500 mb-4">{{ 'ADMIN.USER' | translate }}: <strong>{{ selectedUser()?.email }}</strong></p>
+    <!-- Role Change Modal (Bottom Sheet on Mobile) -->
+    <div *ngIf="showRoleModal()" class="modal-backdrop" (click)="$event.target === $event.currentTarget && showRoleModal.set(false)">
+      <div class="modal-sheet !max-w-md p-5 sm:p-6">
+        <div class="sm:hidden flex justify-center pb-3">
+          <div class="w-10 h-1 rounded-full bg-surface-300 dark:bg-surface-600"></div>
+        </div>
+        <h3 class="text-lg font-bold mb-2">{{ 'ADMIN.CHANGE_ROLE_TITLE' | translate }}</h3>
+        <p class="text-sm text-surface-500 mb-4 truncate">{{ 'ADMIN.USER' | translate }}: <strong>{{ selectedUser()?.email }}</strong></p>
         <div class="space-y-2">
           <button *ngFor="let r of availableRoles" (click)="applyRole(r)"
-                  class="w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all"
+                  class="w-full text-start px-4 py-3 rounded-xl border text-sm font-medium transition-all"
                   [ngClass]="selectedUser()?.roles?.[0] === r
                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300'
                     : 'border-surface-200 dark:border-surface-700 hover:border-primary-300 dark:hover:border-primary-700 text-surface-700 dark:text-surface-300'">
@@ -171,15 +237,17 @@ import { UserDto } from '../../core/models';
       </div>
     </div>
 
-    <!-- Reset Password Modal -->
-    <div *ngIf="showResetModal()" class="fixed inset-0 z-50 flex items-center justify-center">
-      <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" (click)="showResetModal.set(false)"></div>
-      <div class="relative bg-white dark:bg-surface-900 rounded-2xl shadow-2xl p-6 w-[400px] animate-scale-in">
-        <h3 class="text-lg font-semibold mb-4">{{ 'ADMIN.RESET_PASSWORD_TITLE' | translate }}</h3>
-        <p class="text-sm text-surface-500 mb-4">{{ 'ADMIN.USER' | translate }}: <strong>{{ selectedUser()?.email }}</strong></p>
+    <!-- Reset Password Modal (Bottom Sheet on Mobile) -->
+    <div *ngIf="showResetModal()" class="modal-backdrop" (click)="$event.target === $event.currentTarget && showResetModal.set(false)">
+      <div class="modal-sheet !max-w-md p-5 sm:p-6">
+        <div class="sm:hidden flex justify-center pb-3">
+          <div class="w-10 h-1 rounded-full bg-surface-300 dark:bg-surface-600"></div>
+        </div>
+        <h3 class="text-lg font-bold mb-2">{{ 'ADMIN.RESET_PASSWORD_TITLE' | translate }}</h3>
+        <p class="text-sm text-surface-500 mb-4 truncate">{{ 'ADMIN.USER' | translate }}: <strong>{{ selectedUser()?.email }}</strong></p>
         <label class="label">{{ 'ADMIN.NEW_PASSWORD' | translate }}</label>
-        <input type="password" [(ngModel)]="newPassword" class="input mb-4" [placeholder]="'ADMIN.NEW_PASSWORD_PLACEHOLDER' | translate">
-        <div class="flex gap-2">
+        <input type="password" autocomplete="new-password" [(ngModel)]="newPassword" class="input mb-4" [placeholder]="'ADMIN.NEW_PASSWORD_PLACEHOLDER' | translate">
+        <div class="flex flex-col-reverse sm:flex-row gap-2">
           <button (click)="showResetModal.set(false)" class="btn-secondary flex-1">{{ 'COMMON.CANCEL' | translate }}</button>
           <button (click)="applyResetPwd()" [disabled]="!newPassword || newPassword.length < 8" class="btn-primary flex-1">
             {{ 'COMMON.CONFIRM' | translate }}
@@ -193,6 +261,7 @@ export class AdminUsersComponent implements OnInit {
   private data = inject(DataService);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   loading = signal(true);
   users = signal<UserDto[]>([]);
@@ -262,12 +331,17 @@ export class AdminUsersComponent implements OnInit {
   }
 
   deleteUser(u: UserDto) {
-    if (!confirm(this.translate.instant('ADMIN.DELETE_USER_CONFIRM'))) return;
-    this.data.deleteUser(u.id).subscribe({
-      next: () => {
-        this.snack.open(this.translate.instant('ADMIN.USER_DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
-        this.load();
-      }
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.DELETE_USER_CONFIRM'),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.deleteUser(u.id).subscribe({
+        next: () => {
+          this.snack.open(this.translate.instant('ADMIN.USER_DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
+          this.load();
+        }
+      });
     });
   }
 

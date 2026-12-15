@@ -77,54 +77,55 @@ import { DoctorDto, DoctorScheduleDto, SpecialtyDto } from '../../core/models';
       </div>
 
       <!-- Edit Form -->
-      <div class="card p-6">
+      <form (ngSubmit)="save()" class="card p-6">
         <h3 class="font-semibold text-surface-900 dark:text-white mb-5 text-lg">{{ 'DOCTOR_PORTAL.EDIT_PROFILE' | translate }}</h3>
         <div class="grid md:grid-cols-2 gap-5">
           <div>
             <label class="label">{{ 'DOCTORS.SPECIALTY' | translate }}</label>
-            <select [(ngModel)]="form.specialtyId" class="input">
+            <select [(ngModel)]="form.specialtyId" name="specialtyId" class="input">
               <option *ngFor="let s of specialties()" [ngValue]="s.id">{{ s.name }}</option>
             </select>
           </div>
           <div>
             <label class="label">{{ 'DOCTORS.LICENSE' | translate }}</label>
-            <input [(ngModel)]="form.licenseNumber" class="input">
+            <input [(ngModel)]="form.licenseNumber" name="licenseNumber" dir="ltr" class="input">
           </div>
           <div>
             <label class="label">{{ 'DOCTORS.YEARS_EXPERIENCE' | translate }}</label>
-            <input type="number" [(ngModel)]="form.yearsOfExperience" class="input">
+            <input type="number" min="0" max="70" inputmode="numeric" [(ngModel)]="form.yearsOfExperience" name="yearsOfExperience" class="input">
           </div>
           <div>
             <label class="label">{{ 'DOCTORS.FEE' | translate }} ({{ 'COMMON.CURRENCY' | translate }})</label>
-            <input type="number" [(ngModel)]="form.defaultConsultationFee" class="input">
+            <input type="number" min="0" inputmode="decimal" [(ngModel)]="form.defaultConsultationFee" name="defaultConsultationFee" class="input">
           </div>
           <div>
             <label class="label">{{ 'DOCTORS.DURATION' | translate }} (min)</label>
-            <input type="number" [(ngModel)]="form.defaultAppointmentDurationMinutes" class="input">
+            <input type="number" min="5" max="240" step="5" inputmode="numeric" [(ngModel)]="form.defaultAppointmentDurationMinutes" name="defaultAppointmentDurationMinutes" class="input">
           </div>
-          <div class="flex items-end gap-3">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" [(ngModel)]="form.isAvailableForBooking" class="w-4 h-4 rounded border-surface-300 text-primary-600 focus:ring-primary-500">
-              <span class="label !mb-0">{{ 'DOCTORS.AVAILABLE_FOR_BOOKING' | translate }}</span>
+          <div class="flex items-end">
+            <label class="toggle-card w-full">
+              <span class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ 'DOCTORS.AVAILABLE_FOR_BOOKING' | translate }}</span>
+              <input type="checkbox" [(ngModel)]="form.isAvailableForBooking" name="isAvailableForBooking" class="w-5 h-5 rounded">
             </label>
           </div>
           <div class="md:col-span-2">
             <label class="label">{{ 'DOCTORS.BIOGRAPHY' | translate }}</label>
-            <textarea [(ngModel)]="form.biography" rows="4" class="input"></textarea>
+            <textarea [(ngModel)]="form.biography" name="biography" rows="4" class="input"></textarea>
           </div>
           <div class="md:col-span-2">
             <label class="label">{{ 'DOCTORS.EDUCATION' | translate }}</label>
-            <textarea [(ngModel)]="form.education" rows="3" class="input"></textarea>
+            <textarea [(ngModel)]="form.education" name="education" rows="3" class="input"></textarea>
           </div>
         </div>
         <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-surface-100 dark:border-surface-700">
-          <button (click)="loadProfile()" class="btn-secondary">{{ 'COMMON.CANCEL' | translate }}</button>
-          <button (click)="save()" [disabled]="saving()" class="btn-primary">
-            <mat-icon *ngIf="saving()" class="animate-spin !text-[18px]">refresh</mat-icon>
-            {{ 'COMMON.SAVE' | translate }}
+          <button type="button" (click)="loadProfile()" class="btn-secondary">{{ 'COMMON.CANCEL' | translate }}</button>
+          <button type="submit" [disabled]="saving()" class="btn-primary min-w-[130px]">
+            <span *ngIf="saving()" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            <mat-icon *ngIf="!saving()" class="!text-[18px]">save</mat-icon>
+            <span>{{ 'COMMON.SAVE' | translate }}</span>
           </button>
         </div>
-      </div>
+      </form>
     </div>
   `
 })

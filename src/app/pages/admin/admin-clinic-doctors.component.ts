@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,11 +8,13 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ClinicDto, ClinicDoctorDto, DoctorDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
+import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/components/searchable-select.component';
 
 @Component({
   selector: 'app-admin-clinic-doctors',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, TranslateModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, TranslateModule, SearchableSelectComponent],
   template: `
     <div class="page-header">
       <div>
@@ -24,8 +26,8 @@ import { ClinicDto, ClinicDoctorDto, DoctorDto } from '../../core/models';
     <div class="grid lg:grid-cols-3 gap-6">
       <!-- Left: Clinic selector + assign form -->
       <div class="lg:col-span-1">
-        <div class="card p-0 overflow-hidden">
-          <div class="relative h-1.5 bg-gradient-to-r from-primary-500 to-emerald-400"></div>
+        <div class="card p-0">
+          <div class="relative h-1.5 rounded-t-2xl bg-gradient-to-r from-primary-500 to-emerald-400"></div>
           <div class="p-5">
             <div class="flex items-center gap-2.5 mb-4">
               <div class="w-9 h-9 rounded-lg bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300 flex items-center justify-center">
@@ -49,16 +51,16 @@ import { ClinicDto, ClinicDoctorDto, DoctorDto } from '../../core/models';
             <div class="flex flex-col gap-4">
               <div>
                 <label class="label">{{ 'ADMIN.CLINIC_DOCTORS.SELECT_DOCTOR' | translate }} <span class="text-red-500">*</span></label>
-                <select class="input" [(ngModel)]="selectedDoctorId" name="doctorId">
-              <option [ngValue]="null">{{ 'ADMIN.SELECT_OPTION' | translate }}</option>
-
-
-                  <option *ngFor="let d of availableDoctors()" [ngValue]="d.id">{{ d.fullName }} ({{ d.specialtyName }})</option>
-                </select>
+                <app-searchable-select
+                  [(ngModel)]="selectedDoctorId"
+                  name="doctorId"
+                  [options]="availableDoctorOptions()"
+                  [placeholder]="'ADMIN.SELECT_OPTION' | translate">
+                </app-searchable-select>
               </div>
               <div>
                 <label class="label">{{ 'ADMIN.CLINIC_DOCTORS.CONSULTATION_FEE' | translate }} ({{ 'COMMON.CURRENCY' | translate }})</label>
-                <input type="number" class="input" [(ngModel)]="consultationFee" [placeholder]="'ADMIN.CLINIC_DOCTORS.FEE_PLACEHOLDER' | translate" min="0">
+                <input type="number" inputmode="decimal" class="input" [(ngModel)]="consultationFee" [placeholder]="'ADMIN.CLINIC_DOCTORS.FEE_PLACEHOLDER' | translate" min="0">
               </div>
               <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input type="checkbox" [(ngModel)]="isPrimary" class="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500">
@@ -121,7 +123,7 @@ import { ClinicDto, ClinicDoctorDto, DoctorDto } from '../../core/models';
                     <div class="text-sm text-slate-500 dark:text-slate-400">{{ d.specialtyName || '---' }}</div>
                   </div>
                 </div>
-                <div class="flex items-center gap-3 pl-[52px] sm:pl-0">
+                <div class="flex items-center gap-3 ps-[52px] sm:ps-0">
                   <span class="text-sm font-medium text-slate-600 dark:text-slate-300" *ngIf="d.consultationFee">
                     {{ d.consultationFee | number }} {{ 'COMMON.CURRENCY' | translate }}
                   </span>
@@ -146,11 +148,19 @@ export class AdminClinicDoctorsComponent implements OnInit {
   private auth = inject(AuthService);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   clinics = signal<ClinicDto[]>([]);
   allDoctors = signal<DoctorDto[]>([]);
   doctors = signal<ClinicDoctorDto[]>([]);
   availableDoctors = signal<DoctorDto[]>([]);
+  availableDoctorOptions = computed<SearchableSelectOption[]>(() =>
+    this.availableDoctors().map(d => ({
+      value: d.id,
+      label: d.fullName,
+      subtitle: d.specialtyName || undefined
+    }))
+  );
 
   clinicId = signal<number | null>(null);
   clinicName = signal('');
@@ -255,13 +265,18 @@ export class AdminClinicDoctorsComponent implements OnInit {
   remove(item: ClinicDoctorDto) {
     const clinicId = this.clinicId();
     if (!clinicId) return;
-    if (!confirm(this.translate.instant('ADMIN.CLINIC_DOCTORS.DELETE_CONFIRM', { name: item.doctorName }))) return;
-    this.data.removeDoctorFromClinic(clinicId, item.doctorId).subscribe({
-      next: () => {
-        this.snack.open(this.translate.instant('ADMIN.CLINIC_DOCTORS.REMOVED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
-        this.loadDoctors();
-      },
-      error: err => this.snack.open(err.error?.message || err.error?.title || this.translate.instant('ADMIN.CLINIC_DOCTORS.REMOVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 })
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.CLINIC_DOCTORS.DELETE_CONFIRM', { name: item.doctorName }),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.removeDoctorFromClinic(clinicId, item.doctorId).subscribe({
+        next: () => {
+          this.snack.open(this.translate.instant('ADMIN.CLINIC_DOCTORS.REMOVED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
+          this.loadDoctors();
+        },
+        error: err => this.snack.open(err.error?.message || err.error?.title || this.translate.instant('ADMIN.CLINIC_DOCTORS.REMOVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 })
+      });
     });
   }
 

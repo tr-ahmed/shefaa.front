@@ -25,7 +25,7 @@ import { DoctorPatientDto } from '../../core/models';
         <div class="flex-1 relative">
           <mat-icon class="search-icon">search</mat-icon>
           <input
-            class="input pl-10 w-full"
+            class="input ps-10 w-full"
             [placeholder]="'DOCTOR_PORTAL.SEARCH_PATIENTS' | translate"
             [(ngModel)]="searchTerm"
             (input)="onSearch()"
@@ -56,17 +56,43 @@ import { DoctorPatientDto } from '../../core/models';
       <p class="text-muted">{{ 'DOCTOR_PORTAL.NO_PATIENTS_DESCRIPTION' | translate }}</p>
     </div>
 
-    <!-- Patients Table -->
-    <div *ngIf="!loading() && filteredPatients().length > 0" class="card overflow-hidden animate-fade-in">
+    <!-- Mobile Patients Card View -->
+    <div *ngIf="!loading() && filteredPatients().length > 0" class="md:hidden space-y-2.5 animate-fade-in">
+      <button *ngFor="let patient of filteredPatients()"
+              type="button"
+              (click)="selectPatient(patient)"
+              class="card card-interactive w-full p-4 text-start flex items-center gap-3"
+              [ngClass]="selectedPatient()?.patientId === patient.patientId ? 'border-primary-500 bg-primary-50/40 dark:bg-primary-950/30' : ''">
+        <div class="w-11 h-11 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex items-center justify-center font-bold text-sm shrink-0">
+          {{ getInitials(patient.fullName) }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-sm text-surface-900 dark:text-white truncate">{{ patient.fullName }}</div>
+          <div class="text-xs text-surface-500 dark:text-surface-400 truncate mt-0.5">
+            {{ patient.phoneNumber || patient.email || '—' }}
+          </div>
+          <div *ngIf="patient.lastVisitDate" class="text-[11px] text-surface-400 mt-1">
+            {{ 'DOCTOR_PORTAL.LAST_VISIT' | translate }}: {{ patient.lastVisitDate | date:'shortDate' }}
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <span class="badge badge-info">{{ patient.totalAppointments }}</span>
+          <mat-icon class="!text-[18px] text-surface-400 rtl-flip">chevron_right</mat-icon>
+        </div>
+      </button>
+    </div>
+
+    <!-- Desktop Patients Table -->
+    <div *ngIf="!loading() && filteredPatients().length > 0" class="hidden md:block card overflow-hidden animate-fade-in">
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="border-b border-surface-200 dark:border-surface-700">
-              <th class="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted">{{ 'PATIENT.NAME' | translate }}</th>
-              <th class="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted hidden sm:table-cell">{{ 'PATIENT.EMAIL' | translate }}</th>
-              <th class="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted hidden md:table-cell">{{ 'PATIENT.PHONE' | translate }}</th>
+              <th class="text-start p-4 text-xs font-semibold uppercase tracking-wider text-muted">{{ 'PATIENT.NAME' | translate }}</th>
+              <th class="text-start p-4 text-xs font-semibold uppercase tracking-wider text-muted hidden sm:table-cell">{{ 'PATIENT.EMAIL' | translate }}</th>
+              <th class="text-start p-4 text-xs font-semibold uppercase tracking-wider text-muted hidden md:table-cell">{{ 'PATIENT.PHONE' | translate }}</th>
               <th class="text-center p-4 text-xs font-semibold uppercase tracking-wider text-muted">{{ 'DOCTOR_PORTAL.APPOINTMENT_COUNT' | translate }}</th>
-              <th class="text-left p-4 text-xs font-semibold uppercase tracking-wider text-muted hidden lg:table-cell">{{ 'DOCTOR_PORTAL.LAST_VISIT' | translate }}</th>
+              <th class="text-start p-4 text-xs font-semibold uppercase tracking-wider text-muted hidden lg:table-cell">{{ 'DOCTOR_PORTAL.LAST_VISIT' | translate }}</th>
             </tr>
           </thead>
           <tbody>

@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,11 +9,13 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ClinicDto, SpecialtyDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
+import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/components/searchable-select.component';
 
 @Component({
   selector: 'app-admin-clinics',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatButtonModule, TranslateModule, MatSnackBarModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatButtonModule, TranslateModule, MatSnackBarModule, SearchableSelectComponent],
   template: `
     <div class="page-header">
       <div>
@@ -94,21 +97,25 @@ import { ClinicDto, SpecialtyDto } from '../../core/models';
       </div>
     </div>
 
-    <!-- Create/Edit Modal -->
-    <div *ngIf="editing" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto" (click)="$event.target === $event.currentTarget && (editing = false)">
-      <div class="card w-full max-w-2xl my-8 animate-in">
-        <div class="flex items-center justify-between p-6 pb-0">
-          <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+    <!-- Create/Edit Modal (Bottom Sheet on Mobile, Centered on Desktop) -->
+    <div *ngIf="editing" class="modal-backdrop" (click)="$event.target === $event.currentTarget && (editing = false)">
+      <div class="modal-sheet">
+        <!-- Mobile Drag Handle -->
+        <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+          <div class="w-10 h-1 rounded-full bg-surface-300 dark:bg-surface-600"></div>
+        </div>
+        <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-surface-100 dark:border-surface-700/80 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
             {{ editingItem?.id ? ('COMMON.EDIT' | translate) : ('COMMON.CREATE' | translate) }} {{ 'NAV.CLINICS' | translate }}
           </h2>
-          <button (click)="editing = false" class="btn-ghost btn-sm rounded-full">
+          <button type="button" (click)="editing = false" class="btn-ghost btn-sm rounded-full">
             <mat-icon>close</mat-icon>
           </button>
         </div>
-        <form [formGroup]="form" class="p-6 pt-4">
+        <form [formGroup]="form" class="p-5 sm:p-6 overflow-y-auto flex-1">
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div [class.order-2]="isAr()" [class.order-1]="!isAr()">
                   <label class="label">{{ 'COMMON.NAME' | translate }} (EN) <span *ngIf="!isAr()" class="text-red-500">*</span></label>
                   <input formControlName="name" class="input" [class.input-error]="fieldError('name')">
@@ -124,22 +131,21 @@ import { ClinicDto, SpecialtyDto } from '../../core/models';
 
             <div class="sm:col-span-2">
               <label class="label">{{ 'ADMIN.CLINICS.SPECIALTY' | translate }}</label>
-              <select formControlName="specialtyId" class="input">
-                <option [ngValue]="null">— {{ 'COMMON.NONE' | translate }} —</option>
-                <option *ngFor="let s of specialties()" [ngValue]="s.id">
-                  {{ isAr() ? (s.nameAr || s.name) : s.name }}
-                </option>
-              </select>
+              <app-searchable-select
+                formControlName="specialtyId"
+                [options]="specialtyOptions()"
+                [placeholder]="'— ' + ('COMMON.NONE' | translate) + ' —'">
+              </app-searchable-select>
             </div>
 
             <div>
               <label class="label">{{ 'COMMON.PHONE' | translate }}</label>
-              <input formControlName="phoneNumber" class="input" [class.input-error]="fieldError('phoneNumber')">
+              <input formControlName="phoneNumber" type="tel" inputmode="tel" class="input" [class.input-error]="fieldError('phoneNumber')">
               <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
             </div>
             <div>
               <label class="label">{{ 'COMMON.EMAIL' | translate }}</label>
-              <input formControlName="email" class="input" [class.input-error]="fieldError('email')">
+              <input formControlName="email" type="email" inputmode="email" class="input" [class.input-error]="fieldError('email')">
               <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
             </div>
             <div>
@@ -157,7 +163,7 @@ import { ClinicDto, SpecialtyDto } from '../../core/models';
             </div>
             <div>
               <label class="label">{{ 'ADMIN.CLINICS.WEBSITE' | translate }}</label>
-              <input formControlName="website" class="input" [class.input-error]="fieldError('website')">
+              <input formControlName="website" type="url" inputmode="url" class="input" [class.input-error]="fieldError('website')">
               <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('website')">{{ fieldError('website') }}</small>
             </div>
 
@@ -168,9 +174,9 @@ import { ClinicDto, SpecialtyDto } from '../../core/models';
               </label>
             </div>
 
-            <div class="sm:col-span-2 flex justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
-              <button type="button" (click)="editing = false" class="btn-secondary">{{ 'COMMON.CANCEL' | translate }}</button>
-              <button type="button" (click)="save()" [disabled]="saving()" class="btn-primary">
+            <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-700">
+              <button type="button" (click)="editing = false" class="btn-secondary w-full sm:w-auto">{{ 'COMMON.CANCEL' | translate }}</button>
+              <button type="button" (click)="save()" [disabled]="saving()" class="btn-primary w-full sm:w-auto">
                 <mat-icon *ngIf="saving()" class="animate-spin">refresh</mat-icon>
                 {{ 'COMMON.SAVE' | translate }}
               </button>
@@ -187,14 +193,23 @@ export class AdminClinicsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   loading = signal(true);
   items = signal<ClinicDto[]>([]);
   specialties = signal<SpecialtyDto[]>([]);
+  specialtyOptions = computed<SearchableSelectOption[]>(() =>
+    this.specialties().map(s => ({
+      value: s.id,
+      label: this.isAr() ? (s.nameAr || s.name) : s.name,
+      subtitle: this.isAr() ? (s.name !== s.nameAr ? s.name : undefined) : (s.nameAr || undefined)
+    }))
+  );
   editing = false;
   editingItem: ClinicDto | null = null;
   saving = signal(false);
   isAr = signal(false);
+  private destroyRef = inject(DestroyRef);
   isClinicAdmin = false;
 
   form = this.fb.group({
@@ -214,7 +229,7 @@ export class AdminClinicsComponent implements OnInit {
     this.isClinicAdmin = this.auth.hasRole('ClinicAdmin');
     this.isAr.set(this.translate.currentLang === 'ar');
     this.updateValidators(this.isAr());
-    this.translate.onLangChange.subscribe(event => {
+    this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
       this.isAr.set(event.lang === 'ar');
       this.updateValidators(event.lang === 'ar');
     });
@@ -306,7 +321,12 @@ export class AdminClinicsComponent implements OnInit {
   }
 
   remove(c: ClinicDto) {
-    if (!confirm(this.translate.instant('ADMIN.DELETE_CONFIRM', { name: c.name }))) return;
-    this.data.deleteClinic(c.id).subscribe(() => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); });
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.DELETE_CONFIRM', { name: c.name }),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.deleteClinic(c.id).subscribe(() => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); });
+    });
   }
 }

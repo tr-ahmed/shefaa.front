@@ -92,7 +92,15 @@
     "TOO_MANY_ATTEMPTS": "Too many attempts. Please try again later.",
     "REGISTRATION_PENDING_TITLE": "Registration received",
     "REGISTRATION_PENDING_MSG": "Your account has been created and is pending approval by a system administrator. You can log in once approved.",
-    "REGISTRATION_PENDING_HINT": "Your account is pending approval by a system administrator."
+    "REGISTRATION_PENDING_HINT": "Your account is pending approval by a system administrator.",
+    "PWD_WEAK": "Weak",
+    "PWD_FAIR": "Fair",
+    "PWD_GOOD": "Good",
+    "PWD_STRONG": "Strong",
+    "PWD_RULE_LEN": "At least 8 characters",
+    "PWD_RULE_UPPER": "Uppercase letter (A-Z)",
+    "PWD_RULE_LOWER": "Lowercase letter (a-z)",
+    "PWD_RULE_DIGIT": "At least one number"
   },
 
   "COMMON": {

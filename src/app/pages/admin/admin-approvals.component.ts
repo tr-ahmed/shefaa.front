@@ -6,6 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { UserDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
 
 @Component({
   selector: 'app-admin-approvals',
@@ -67,7 +68,7 @@ import { UserDto } from '../../core/models';
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2 sm:flex-shrink-0 pl-[64px] sm:pl-0">
+          <div class="flex items-center gap-2 sm:flex-shrink-0 ps-[64px] sm:ps-0">
             <button class="btn-primary" (click)="approve(u)" [disabled]="processing()">
               <mat-icon>check</mat-icon> {{ 'ADMIN.APPROVALS.APPROVE' | translate }}
             </button>
@@ -84,6 +85,7 @@ export class AdminApprovalsComponent implements OnInit {
   private data = inject(DataService);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   loading = signal(true);
   processing = signal(false);
@@ -101,37 +103,53 @@ export class AdminApprovalsComponent implements OnInit {
 
   approve(u: UserDto) {
     const name = u.fullName || (u.firstName + ' ' + u.lastName);
-    if (!confirm(this.translate.instant('ADMIN.APPROVALS.APPROVE_CONFIRM', { name }))) return;
-    this.processing.set(true);
-    this.data.approveClinicAdmin(u.id).subscribe({
-      next: res => {
-        this.processing.set(false);
-        if (res.success) {
-          this.snack.open(this.translate.instant('ADMIN.APPROVALS.APPROVED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
-          this.load();
-        } else {
-          this.snack.open(res.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
-        }
-      },
-      error: err => { this.processing.set(false); this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 }); }
+    this.confirmDialog.confirm({
+      title: this.translate.instant('ADMIN.APPROVALS.APPROVE'),
+      message: this.translate.instant('ADMIN.APPROVALS.APPROVE_CONFIRM', { name }),
+      confirmText: this.translate.instant('ADMIN.APPROVALS.APPROVE'),
+      variant: 'primary',
+      icon: 'check_circle'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.processing.set(true);
+      this.data.approveClinicAdmin(u.id).subscribe({
+        next: res => {
+          this.processing.set(false);
+          if (res.success) {
+            this.snack.open(this.translate.instant('ADMIN.APPROVALS.APPROVED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
+            this.load();
+          } else {
+            this.snack.open(res.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
+          }
+        },
+        error: err => { this.processing.set(false); this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 }); }
+      });
     });
   }
 
   reject(u: UserDto) {
     const name = u.fullName || (u.firstName + ' ' + u.lastName);
-    if (!confirm(this.translate.instant('ADMIN.APPROVALS.REJECT_CONFIRM', { name }))) return;
-    this.processing.set(true);
-    this.data.rejectClinicAdmin(u.id).subscribe({
-      next: res => {
-        this.processing.set(false);
-        if (res.success) {
-          this.snack.open(this.translate.instant('ADMIN.APPROVALS.REJECTED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
-          this.load();
-        } else {
-          this.snack.open(res.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
-        }
-      },
-      error: err => { this.processing.set(false); this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 }); }
+    this.confirmDialog.confirm({
+      title: this.translate.instant('ADMIN.APPROVALS.REJECT'),
+      message: this.translate.instant('ADMIN.APPROVALS.REJECT_CONFIRM', { name }),
+      confirmText: this.translate.instant('ADMIN.APPROVALS.REJECT'),
+      variant: 'danger',
+      icon: 'cancel'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.processing.set(true);
+      this.data.rejectClinicAdmin(u.id).subscribe({
+        next: res => {
+          this.processing.set(false);
+          if (res.success) {
+            this.snack.open(this.translate.instant('ADMIN.APPROVALS.REJECTED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
+            this.load();
+          } else {
+            this.snack.open(res.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
+          }
+        },
+        error: err => { this.processing.set(false); this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 }); }
+      });
     });
   }
 

@@ -219,7 +219,7 @@ import {
             <div class="h-2.5 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
               <div class="h-full rounded-full transition-all duration-500" [style.width.%]="st.pct" [style.background]="st.color"></div>
             </div>
-            <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 text-right">{{ st.pct }}%</div>
+            <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 text-end">{{ st.pct }}%</div>
           </div>
         </div>
       </div>
@@ -236,7 +236,7 @@ import {
             <div class="flex-1 h-4 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-primary-500 to-accent-500 rounded-full transition-all duration-500" [style.width.%]="(r.revenue / maxRevenue() * 100) || 0"></div>
             </div>
-            <div class="text-xs font-bold w-28 text-right text-slate-700 dark:text-slate-200">{{ r.revenue | number:'1.0-0' }} <span class="text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span></div>
+            <div class="text-xs font-bold w-28 text-end text-slate-700 dark:text-slate-200">{{ r.revenue | number:'1.0-0' }} <span class="text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span></div>
           </div>
         </div>
       </div>
@@ -255,7 +255,7 @@ import {
               <div class="font-medium text-sm text-slate-900 dark:text-white truncate">{{ d.doctorName }}</div>
               <div class="text-xs text-slate-500 dark:text-slate-400">{{ d.specialtyName }}</div>
             </div>
-            <div class="text-right shrink-0">
+            <div class="text-end shrink-0">
               <div class="text-sm font-bold text-slate-900 dark:text-white">{{ d.completedAppointments }}</div>
               <div class="flex items-center gap-0.5 text-xs text-amber-500 justify-end">
                 <mat-icon class="text-[12px]">star</mat-icon>
@@ -294,7 +294,7 @@ import {
             <div class="flex-1 h-5 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-primary-500 to-emerald-500 rounded-full transition-all duration-500" [style.width.%]="(d.count / maxDayCount() * 100) || 0"></div>
             </div>
-            <span class="text-xs font-bold w-8 text-right text-slate-700 dark:text-slate-200">{{ d.count }}</span>
+            <span class="text-xs font-bold w-8 text-end text-slate-700 dark:text-slate-200">{{ d.count }}</span>
           </div>
         </div>
       </div>
@@ -345,7 +345,7 @@ import {
             <div class="flex-1 h-4 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-violet-500 to-primary-500 rounded-full transition-all duration-500" [style.width.%]="(p.count / maxPatientReg() * 100) || 0"></div>
             </div>
-            <span class="text-xs font-bold w-8 text-right text-slate-700 dark:text-slate-200">{{ p.count }}</span>
+            <span class="text-xs font-bold w-8 text-end text-slate-700 dark:text-slate-200">{{ p.count }}</span>
           </div>
         </div>
       </div>
@@ -359,14 +359,25 @@ export class AdminDashboardComponent implements OnInit {
 
   report = signal<AdminReportDto | null>(null);
   s = signal<DashboardSummaryDto | null>(null);
+  loading = signal(true);
+  error = signal(false);
   selectedMonths = 6;
 
   ngOnInit() { this.reload(); }
 
   reload() {
-    this.data.getAdminReport(this.selectedMonths).subscribe(r => {
-      this.report.set(r);
-      this.s.set(r.summary);
+    this.loading.set(true);
+    this.error.set(false);
+    this.data.getAdminReport(this.selectedMonths).subscribe({
+      next: r => {
+        this.report.set(r);
+        this.s.set(r.summary);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
+      }
     });
   }
 

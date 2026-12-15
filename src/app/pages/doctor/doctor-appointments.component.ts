@@ -9,6 +9,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { AppointmentDto } from '../../core/models';
 import { AddRecordDialogComponent } from '../../shared/components/add-record-dialog.component';
+import { AppointmentChatDialogComponent } from '../../shared/components/appointment-chat-dialog.component';
 
 @Component({
   selector: 'app-doctor-appointments',
@@ -98,7 +99,7 @@ import { AddRecordDialogComponent } from '../../shared/components/add-record-dia
               </div>
               <span class="badge" [ngClass]="badge(a.status)">{{ ('STATUS.' + a.status) | translate }}</span>
             </div>
-            <div *ngIf="a.reasonForVisit" class="text-xs text-surface-500 dark:text-surface-400 ml-13 mt-1">{{ a.reasonForVisit }}</div>
+            <div *ngIf="a.reasonForVisit" class="text-xs text-surface-500 dark:text-surface-400 ms-[52px] mt-1">{{ a.reasonForVisit }}</div>
 
             <!-- Actions -->
             <div class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-surface-100 dark:border-surface-700">
@@ -117,6 +118,14 @@ import { AddRecordDialogComponent } from '../../shared/components/add-record-dia
               <button (click)="openRecord(a)" class="btn-primary btn-sm">
                 <mat-icon>note_add</mat-icon> {{ 'DOCTOR_PORTAL.ADD_RECORD' | translate }}
               </button>
+              <button *ngIf="a.status !== 'Cancelled'" (click)="openChat(a)" class="btn-secondary btn-sm">
+                <mat-icon class="!text-[16px]">chat</mat-icon> Chat
+              </button>
+              <a *ngIf="a.isTelemedicine && a.telemedicineUrl && a.status !== 'Cancelled'"
+                 [href]="a.telemedicineUrl" target="_blank" rel="noopener"
+                 class="btn-sm bg-indigo-600 hover:bg-indigo-700 text-white border-none shadow-sm">
+                <mat-icon class="!text-[16px]">videocam</mat-icon> Video Call
+              </a>
             </div>
           </div>
         </div>
@@ -150,9 +159,9 @@ export class DoctorAppointmentsComponent implements OnInit {
   }
 
   checkIn(a: AppointmentDto) {
-    this.data.updateAppointmentStatus(a.id, 'CheckedIn').subscribe({
-      next: () => {
-        this.snack.open(this.translate.instant('STATUS.CheckedIn'), this.translate.instant('COMMON.OK'), { duration: 2000 });
+    this.data.checkInAppointment(a.id).subscribe({
+      next: res => {
+        this.snack.open(res.message || this.translate.instant('STATUS.CheckedIn'), this.translate.instant('COMMON.OK'), { duration: 2500 });
         this.load();
       },
       error: err => {
@@ -188,6 +197,15 @@ export class DoctorAppointmentsComponent implements OnInit {
   openRecord(a: AppointmentDto) {
     const ref = this.dialog.open(AddRecordDialogComponent, { data: a, width: '720px' });
     ref.afterClosed().subscribe(() => this.load());
+  }
+
+  openChat(a: AppointmentDto) {
+    this.dialog.open(AppointmentChatDialogComponent, {
+      data: { appointment: a },
+      width: '520px',
+      maxWidth: '95vw',
+      panelClass: '!p-0'
+    });
   }
 
   badge(s: string) {

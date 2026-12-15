@@ -8,6 +8,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ClinicDto, ClinicStaffDto, CreateClinicStaffRequest, StaffRole } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
 
 @Component({
   selector: 'app-admin-clinic-staff',
@@ -91,12 +92,12 @@ import { ClinicDto, ClinicStaffDto, CreateClinicStaffRequest, StaffRole } from '
               </div>
               <div>
                 <label class="label">{{ 'ADMIN.CLINIC_STAFF.PHONE' | translate }}</label>
-                <input class="input" formControlName="phoneNumber" [class.input-error]="fieldError('phoneNumber')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
+                <input class="input" type="tel" inputmode="tel" dir="ltr" formControlName="phoneNumber" [class.input-error]="fieldError('phoneNumber')" autocomplete="tel">
+                <small class="field-error" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
               </div>
-              <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-                <input type="checkbox" formControlName="isActive" class="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500">
-                {{ 'COMMON.ACTIVE' | translate }}
+              <label class="toggle-card">
+                <span class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ 'COMMON.ACTIVE' | translate }}</span>
+                <input type="checkbox" formControlName="isActive" class="w-5 h-5 rounded">
               </label>
               <button type="submit" class="btn-primary w-full" [disabled]="saving() || form.invalid || !clinicId()">
                 <mat-icon *ngIf="saving()" class="animate-spin">refresh</mat-icon>
@@ -157,7 +158,7 @@ import { ClinicDto, ClinicStaffDto, CreateClinicStaffRequest, StaffRole } from '
                   <div class="text-sm text-slate-500 dark:text-slate-400">{{ s.email }}</div>
                   <div class="text-xs text-slate-400 dark:text-slate-500 mt-1.5">{{ s.position }}</div>
                 </div>
-                <div class="flex items-center gap-3 sm:flex-shrink-0 pl-[52px] sm:pl-0">
+                <div class="flex items-center gap-3 sm:flex-shrink-0 ps-[52px] sm:ps-0">
                   <span class="badge" [class.badge-success]="s.isActive" [class.badge-muted]="!s.isActive">
                     {{ s.isActive ? ('COMMON.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}
                   </span>
@@ -179,6 +180,7 @@ export class AdminClinicStaffComponent implements OnInit {
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   clinics = signal<ClinicDto[]>([]);
   staff = signal<ClinicStaffDto[]>([]);
@@ -281,10 +283,15 @@ export class AdminClinicStaffComponent implements OnInit {
   remove(item: ClinicStaffDto) {
     const clinicId = this.clinicId();
     if (!clinicId) return;
-    if (!confirm(this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_CONFIRM', { name: item.fullName }))) return;
-    this.data.deleteClinicStaff(clinicId, item.id).subscribe({
-      next: () => { this.snack.open(this.translate.instant('ADMIN.CLINIC_STAFF.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.loadStaff(); },
-      error: err => this.snack.open(err.error?.message || err.error?.title || this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 })
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_CONFIRM', { name: item.fullName }),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.deleteClinicStaff(clinicId, item.id).subscribe({
+        next: () => { this.snack.open(this.translate.instant('ADMIN.CLINIC_STAFF.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.loadStaff(); },
+        error: err => this.snack.open(err.error?.message || err.error?.title || this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 })
+      });
     });
   }
 

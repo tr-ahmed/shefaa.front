@@ -6,7 +6,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
-import { DoctorDto, DoctorScheduleDto } from '../../core/models';
+import { ClinicDto, DoctorDto, DoctorScheduleDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
+import { catchError, forkJoin, of } from 'rxjs';
 
 @Component({
   selector: 'app-doctor-schedule',
@@ -145,12 +147,38 @@ import { DoctorDto, DoctorScheduleDto } from '../../core/models';
           <h2 class="font-semibold text-lg text-surface-900 dark:text-white">{{ 'DOCTOR_PORTAL.ADD_SCHEDULE' | translate }}</h2>
         </div>
         <div class="space-y-4">
+          <!-- Multi-day selector + quick presets -->
           <div>
-            <label class="label">{{ 'DOCTOR_PORTAL.DAY_OF_WEEK' | translate }}</label>
-            <select [(ngModel)]="newSched.dayOfWeek" class="input">
-              <option *ngFor="let d of dayOptions" [ngValue]="d.value">{{ d.label | translate }}</option>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="label !mb-0">{{ 'DOCTOR_PORTAL.DAY_OF_WEEK' | translate }}</label>
+              <div class="flex gap-1.5 text-[11px]">
+                <button type="button" (click)="applyPreset(['Sunday','Monday','Tuesday','Wednesday','Thursday'])"
+                        class="text-primary-600 hover:underline font-semibold">Sun–Thu</button>
+                <span class="text-surface-300">|</span>
+                <button type="button" (click)="applyPreset(['Saturday','Sunday','Monday','Tuesday','Wednesday'])"
+                        class="text-primary-600 hover:underline font-semibold">Sat–Wed</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button *ngFor="let d of dayOptions" type="button" (click)="toggleDay(d.value)"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all"
+                      [ngClass]="selectedDays().includes(d.value)
+                        ? 'bg-primary-600 text-white border-primary-600 shadow-sm'
+                        : 'bg-surface-50 dark:bg-surface-800 text-surface-600 dark:text-surface-300 border-surface-200 dark:border-surface-700 hover:border-primary-400'">
+                {{ d.label | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Clinic selector -->
+          <div *ngIf="clinics().length > 0">
+            <label class="label">{{ 'NAV.CLINICS' | translate }}</label>
+            <select [(ngModel)]="newSched.clinicId" class="input">
+              <option [ngValue]="undefined">All My Clinics</option>
+              <option *ngFor="let c of clinics()" [ngValue]="c.id">{{ c.name }}</option>
             </select>
           </div>
+
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="label">{{ 'DOCTOR_PORTAL.START_TIME' | translate }}</label>
@@ -163,7 +191,17 @@ import { DoctorDto, DoctorScheduleDto } from '../../core/models';
           </div>
           <div>
             <label class="label">{{ 'DOCTOR_PORTAL.SLOT_DURATION' | translate }} ({{ 'COMMON.MINUTES' | translate }})</label>
-            <input type="number" [(ngModel)]="newSched.slotDurationMinutes" class="input" min="5" max="240">
+            <input type="number" [(ngModel)]="newSched.slotDurationMinutes" class="input" min="5" max="240" step="5">
+          </div>
+
+          <!-- Live Slot Preview -->
+          <div *ngIf="estimatedSlots() > 0"
+               class="p-3 rounded-xl bg-primary-50/70 dark:bg-primary-900/25 border border-primary-200 dark:border-primary-800 text-xs text-primary-800 dark:text-primary-200 flex items-center gap-2">
+            <mat-icon class="!text-[18px]">auto_awesome</mat-icon>
+            <span>
+              Generates <strong>{{ estimatedSlots() }} slots/day</strong>
+              ({{ selectedDays().length }} day{{ selectedDays().length === 1 ? '' : 's' }} selected)
+            </span>
           </div>
         </div>
         <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-surface-100 dark:border-surface-700">
@@ -182,9 +220,12 @@ export class DoctorScheduleComponent implements OnInit {
   private data = inject(DataService);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   doctor = signal<DoctorDto | null>(null);
+  clinics = signal<ClinicDto[]>([]);
   schedules = signal<DoctorScheduleDto[]>([]);
+  selectedDays = signal<string[]>(['Sunday']);
   loading = signal(true);
   adding = signal(false);
   saving = signal(false);
@@ -209,6 +250,7 @@ export class DoctorScheduleComponent implements OnInit {
       next: d => {
         this.doctor.set(d);
         this.profileError.set(false);
+        this.data.getDoctorClinics(d.id).subscribe(c => this.clinics.set(c ?? []));
         this.load();
       },
       error: (err) => {
@@ -245,8 +287,33 @@ export class DoctorScheduleComponent implements OnInit {
       );
       return;
     }
-    this.newSched = { dayOfWeek: 'Monday', startTime: '09:00', endTime: '17:00', slotDurationMinutes: 30 };
+    this.newSched = {
+      dayOfWeek: 'Sunday',
+      startTime: '09:00',
+      endTime: '17:00',
+      slotDurationMinutes: this.doctor()?.defaultAppointmentDurationMinutes || 30,
+      clinicId: this.clinics().length === 1 ? this.clinics()[0].id : undefined
+    };
+    this.selectedDays.set(['Sunday']);
     this.adding.set(true);
+  }
+
+  toggleDay(day: string) {
+    this.selectedDays.update(days =>
+      days.includes(day) ? days.filter(x => x !== day) : [...days, day]);
+  }
+
+  applyPreset(days: string[]) {
+    this.selectedDays.set([...days]);
+  }
+
+  estimatedSlots(): number {
+    if (!this.newSched.startTime || !this.newSched.endTime || this.newSched.startTime >= this.newSched.endTime) return 0;
+    const [sh, sm] = this.newSched.startTime.split(':').map(Number);
+    const [eh, em] = this.newSched.endTime.split(':').map(Number);
+    const mins = (eh * 60 + em) - (sh * 60 + sm);
+    const dur = Math.max(5, Number(this.newSched.slotDurationMinutes) || 30);
+    return Math.floor(mins / dur);
   }
 
   save() {
@@ -260,6 +327,11 @@ export class DoctorScheduleComponent implements OnInit {
       return;
     }
     if (this.saving()) return;
+    const days = this.selectedDays();
+    if (days.length === 0) {
+      this.snack.open('Please select at least one day.', this.translate.instant('COMMON.OK'), { duration: 3000 });
+      return;
+    }
     if (!this.newSched.startTime || !this.newSched.endTime || this.newSched.startTime >= this.newSched.endTime) {
       this.snack.open(this.translate.instant('COMMON.VALIDATION_ERROR'), this.translate.instant('COMMON.OK'), { duration: 3000 });
       return;
@@ -270,23 +342,31 @@ export class DoctorScheduleComponent implements OnInit {
     }
 
     this.saving.set(true);
-    this.data.addSchedule(id, this.newSched).subscribe({
-      next: (res) => {
+    const calls = days.map(day =>
+      this.data.addSchedule(id, { ...this.newSched, dayOfWeek: day }).pipe(
+        catchError(err => of({ success: false, message: err?.error?.message || 'Overlap or error', day }))
+      )
+    );
+
+    forkJoin(calls).subscribe({
+      next: results => {
         this.saving.set(false);
-        if (res?.success === false) {
-          this.snack.open(res.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
-          return;
+        const failed = results.filter((r: any) => r?.success === false);
+        const succeeded = results.length - failed.length;
+        if (succeeded > 0 && failed.length === 0) {
+          this.snack.open(this.translate.instant('COMMON.SAVED'), this.translate.instant('COMMON.OK'), { duration: 2500 });
+          this.adding.set(false);
+        } else if (succeeded > 0 && failed.length > 0) {
+          this.snack.open(`Saved ${succeeded} shift(s). ${failed.length} skipped: ${(failed[0] as any).message}`, 'OK', { duration: 4500 });
+          this.adding.set(false);
+        } else {
+          this.snack.open((failed[0] as any)?.message || this.translate.instant('COMMON.SAVE_FAILED'), 'OK', { duration: 4000 });
         }
-        this.snack.open(this.translate.instant('COMMON.SAVED'), this.translate.instant('COMMON.OK'), { duration: 2000 });
-        this.adding.set(false);
         this.load();
       },
-      error: err => {
+      error: () => {
         this.saving.set(false);
-        const msg = err.error?.message || err.error?.title ||
-          (err.error?.errors ? (Array.isArray(err.error.errors) ? err.error.errors.join(', ') : JSON.stringify(err.error.errors)) : '') ||
-          this.translate.instant('COMMON.SAVE_FAILED');
-        this.snack.open(msg, this.translate.instant('COMMON.OK'), { duration: 4000 });
+        this.snack.open(this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
       }
     });
   }
@@ -295,12 +375,17 @@ export class DoctorScheduleComponent implements OnInit {
     const id = this.doctor()?.id;
     if (!id) return;
     const dayStr = this.translate.instant('DAYS.' + s.dayOfWeek);
-    if (!confirm(this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_CONFIRM', { name: `${dayStr} (${s.startTime} - ${s.endTime})` }))) return;
-    this.data.deleteSchedule(id, s.id).subscribe({
-      next: () => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); },
-      error: err => {
-        this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
-      }
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_CONFIRM', { name: `${dayStr} (${s.startTime} - ${s.endTime})` }),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.deleteSchedule(id, s.id).subscribe({
+        next: () => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); },
+        error: err => {
+          this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
+        }
+      });
     });
   }
 

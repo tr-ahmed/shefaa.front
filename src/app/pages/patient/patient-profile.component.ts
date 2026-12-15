@@ -52,12 +52,41 @@ import { PatientDto } from '../../core/models';
               <span class="font-medium text-surface-800 dark:text-surface-200">{{ patient()?.age }} yrs</span>
             </div>
           </div>
+
+          <div class="divider my-5"></div>
+
+          <!-- Account Security (Email Verification & 2FA) -->
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-surface-500">Account Security</h4>
+            <div class="flex items-center justify-between text-sm">
+              <span class="flex items-center gap-2 text-surface-600 dark:text-surface-300">
+                <mat-icon class="!text-[18px]">mark_email_read</mat-icon>
+                Email
+              </span>
+              <span *ngIf="auth.user()?.emailConfirmed" class="badge badge-success text-xs">Verified</span>
+              <button *ngIf="!auth.user()?.emailConfirmed" type="button" (click)="sendVerification()"
+                      [disabled]="securityBusy()" class="btn-secondary btn-sm !py-1 !px-2.5 text-xs">
+                Verify Now
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="flex items-center gap-2 text-surface-600 dark:text-surface-300">
+                <mat-icon class="!text-[18px]">verified_user</mat-icon>
+                2FA (Email OTP)
+              </span>
+              <button type="button" (click)="toggle2fa()" [disabled]="securityBusy()"
+                      class="btn-sm !py-1 !px-2.5 text-xs"
+                      [ngClass]="auth.user()?.twoFactorEnabled ? 'btn-danger' : 'btn-primary'">
+                {{ auth.user()?.twoFactorEnabled ? 'Disable' : 'Enable' }}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Main: Form -->
       <div class="lg:col-span-2">
-        <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="space-y-6">
 
           <!-- Personal Info Section -->
           <div class="card p-6">
@@ -84,7 +113,7 @@ import { PatientDto } from '../../core/models';
               </div>
               <div>
                 <label class="label">{{ 'PATIENT.PHONE_NUMBER' | translate }}</label>
-                <input formControlName="phoneNumber" class="input" [placeholder]="'PATIENT.PHONE_NUMBER' | translate">
+                <input formControlName="phoneNumber" type="tel" inputmode="tel" dir="ltr" class="input" [placeholder]="'PATIENT.PHONE_NUMBER' | translate" autocomplete="tel">
               </div>
             </div>
             <div class="grid sm:grid-cols-2 gap-4 mt-4">
@@ -94,7 +123,7 @@ import { PatientDto } from '../../core/models';
               </div>
               <div>
                 <label class="label">{{ 'PATIENT.EMERGENCY_CONTACT_PHONE' | translate }}</label>
-                <input formControlName="emergencyContactPhone" class="input" [placeholder]="'PATIENT.PHONE_NUMBER' | translate">
+                <input formControlName="emergencyContactPhone" type="tel" inputmode="tel" dir="ltr" class="input" [placeholder]="'PATIENT.PHONE_NUMBER' | translate" autocomplete="tel">
               </div>
             </div>
           </div>
@@ -151,9 +180,10 @@ import { PatientDto } from '../../core/models';
 
           <!-- Save Button -->
           <div class="flex justify-end">
-            <button type="submit" [disabled]="form.invalid || saving()" class="btn-primary">
-              <mat-icon>save</mat-icon>
-              {{ 'COMMON.SAVE' | translate }}
+            <button type="submit" [disabled]="form.invalid || saving()" class="btn-primary min-w-[140px]">
+              <span *ngIf="saving()" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <mat-icon *ngIf="!saving()" class="!text-[18px]">save</mat-icon>
+              <span>{{ 'COMMON.SAVE' | translate }}</span>
             </button>
           </div>
         </form>
@@ -171,6 +201,36 @@ export class PatientProfileComponent implements OnInit {
   patient = signal<PatientDto | null>(null);
   saving = signal(false);
   saved = signal(false);
+  securityBusy = signal(false);
+
+  sendVerification() {
+    this.securityBusy.set(true);
+    this.auth.sendVerificationEmail().subscribe({
+      next: res => {
+        this.securityBusy.set(false);
+        this.snack.open(res.message || 'Verification email sent.', 'OK', { duration: 3000 });
+      },
+      error: err => {
+        this.securityBusy.set(false);
+        this.snack.open(err?.error?.message || 'Failed to send verification email.', 'OK', { duration: 3000 });
+      }
+    });
+  }
+
+  toggle2fa() {
+    const nextState = !this.auth.user()?.twoFactorEnabled;
+    this.securityBusy.set(true);
+    this.auth.toggleTwoFactor(nextState).subscribe({
+      next: res => {
+        this.securityBusy.set(false);
+        this.snack.open(res.message || (nextState ? '2FA Enabled' : '2FA Disabled'), 'OK', { duration: 3000 });
+      },
+      error: err => {
+        this.securityBusy.set(false);
+        this.snack.open(err?.error?.message || 'Failed to update 2FA.', 'OK', { duration: 3000 });
+      }
+    });
+  }
 
   form = this.fb.nonNullable.group({
     bloodType: [0],

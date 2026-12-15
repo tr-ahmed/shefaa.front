@@ -7,6 +7,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { DoctorDto, SpecialtyDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
 
 @Component({
   selector: 'app-admin-doctors',
@@ -107,28 +108,34 @@ import { DoctorDto, SpecialtyDto } from '../../core/models';
             <mat-icon>close</mat-icon>
           </button>
         </div>
-        <form [formGroup]="form" (ngSubmit)="save()" class="p-6 pt-4">
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="p-6 pt-4">
           <div class="grid sm:grid-cols-2 gap-4">
             <ng-container *ngIf="!editingItem()">
               <div>
                 <label class="label">{{ 'AUTH.FIRST_NAME' | translate }} <span class="text-red-500">*</span></label>
-                <input formControlName="firstName" class="input" [class.input-error]="fieldError('firstName')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('firstName')">{{ fieldError('firstName') }}</small>
+                <input formControlName="firstName" class="input" [class.input-error]="fieldError('firstName')" autocomplete="given-name">
+                <small class="field-error" *ngIf="fieldError('firstName')">{{ fieldError('firstName') }}</small>
               </div>
               <div>
                 <label class="label">{{ 'AUTH.LAST_NAME' | translate }} <span class="text-red-500">*</span></label>
-                <input formControlName="lastName" class="input" [class.input-error]="fieldError('lastName')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('lastName')">{{ fieldError('lastName') }}</small>
+                <input formControlName="lastName" class="input" [class.input-error]="fieldError('lastName')" autocomplete="family-name">
+                <small class="field-error" *ngIf="fieldError('lastName')">{{ fieldError('lastName') }}</small>
               </div>
               <div>
                 <label class="label">{{ 'AUTH.EMAIL' | translate }} <span class="text-red-500">*</span></label>
-                <input type="email" formControlName="email" class="input" [class.input-error]="fieldError('email')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
+                <input type="email" inputmode="email" dir="ltr" formControlName="email" class="input" [class.input-error]="fieldError('email')" placeholder="doctor&#64;clinic.com" autocomplete="email">
+                <small class="field-error" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
               </div>
               <div>
                 <label class="label">{{ 'AUTH.PASSWORD' | translate }} <span class="text-red-500">*</span></label>
-                <input type="password" formControlName="password" class="input" [class.input-error]="fieldError('password')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
+                <div class="relative">
+                  <input [type]="showPwd() ? 'text' : 'password'" formControlName="password" class="input pe-11" [class.input-error]="fieldError('password')" autocomplete="new-password">
+                  <button type="button" (click)="showPwd.set(!showPwd())" [attr.aria-label]="showPwd() ? 'Hide password' : 'Show password'"
+                          class="absolute end-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-700 dark:hover:text-surface-200 p-1">
+                    <mat-icon class="!text-xl !w-5 !h-5">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                </div>
+                <small class="field-error" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
               </div>
             </ng-container>
 
@@ -140,23 +147,23 @@ import { DoctorDto, SpecialtyDto } from '../../core/models';
             </div>
             <div>
               <label class="label">{{ 'ADMIN.DOCTORS.LICENSE' | translate }} <span class="text-red-500">*</span></label>
-              <input formControlName="licenseNumber" class="input" [class.input-error]="fieldError('licenseNumber')">
-              <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('licenseNumber')">{{ fieldError('licenseNumber') }}</small>
+              <input formControlName="licenseNumber" dir="ltr" class="input" [class.input-error]="fieldError('licenseNumber')">
+              <small class="field-error" *ngIf="fieldError('licenseNumber')">{{ fieldError('licenseNumber') }}</small>
             </div>
             <div>
               <label class="label">{{ 'ADMIN.DOCTORS.EXPERIENCE' | translate }} <span class="text-red-500">*</span></label>
-              <input type="number" formControlName="yearsOfExperience" class="input" [class.input-error]="fieldError('yearsOfExperience')">
-              <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('yearsOfExperience')">{{ fieldError('yearsOfExperience') }}</small>
+              <input type="number" min="0" max="70" inputmode="numeric" formControlName="yearsOfExperience" class="input" [class.input-error]="fieldError('yearsOfExperience')">
+              <small class="field-error" *ngIf="fieldError('yearsOfExperience')">{{ fieldError('yearsOfExperience') }}</small>
             </div>
             <div>
               <label class="label">{{ 'ADMIN.DOCTORS.FEE' | translate }} ({{ 'COMMON.CURRENCY' | translate }}) <span class="text-red-500">*</span></label>
-              <input type="number" formControlName="defaultConsultationFee" class="input" [class.input-error]="fieldError('defaultConsultationFee')">
-              <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('defaultConsultationFee')">{{ fieldError('defaultConsultationFee') }}</small>
+              <input type="number" min="0" inputmode="decimal" formControlName="defaultConsultationFee" class="input" [class.input-error]="fieldError('defaultConsultationFee')">
+              <small class="field-error" *ngIf="fieldError('defaultConsultationFee')">{{ fieldError('defaultConsultationFee') }}</small>
             </div>
             <div>
               <label class="label">{{ 'ADMIN.DOCTORS.SLOT' | translate }} <span class="text-red-500">*</span></label>
-              <input type="number" formControlName="defaultAppointmentDurationMinutes" class="input" [class.input-error]="fieldError('defaultAppointmentDurationMinutes')">
-              <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('defaultAppointmentDurationMinutes')">{{ fieldError('defaultAppointmentDurationMinutes') }}</small>
+              <input type="number" min="5" max="240" step="5" inputmode="numeric" formControlName="defaultAppointmentDurationMinutes" class="input" [class.input-error]="fieldError('defaultAppointmentDurationMinutes')">
+              <small class="field-error" *ngIf="fieldError('defaultAppointmentDurationMinutes')">{{ fieldError('defaultAppointmentDurationMinutes') }}</small>
             </div>
             <div class="sm:col-span-2">
               <label class="label">{{ 'ADMIN.DOCTORS.BIOGRAPHY' | translate }}</label>
@@ -188,6 +195,7 @@ export class AdminDoctorsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   loading = signal(true);
   items = signal<DoctorDto[]>([]);
@@ -195,6 +203,7 @@ export class AdminDoctorsComponent implements OnInit {
   editing = signal(false);
   editingItem = signal<DoctorDto | null>(null);
   saving = signal(false);
+  showPwd = signal(false);
 
   form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.minLength(2)]],
@@ -292,8 +301,13 @@ export class AdminDoctorsComponent implements OnInit {
   }
 
   remove(d: DoctorDto) {
-    if (!confirm(this.translate.instant('ADMIN.DELETE_CONFIRM', { name: d.fullName }))) return;
-    this.data.deleteDoctor(d.id).subscribe(() => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); });
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.DELETE_CONFIRM', { name: d.fullName }),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.deleteDoctor(d.id).subscribe(() => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); });
+    });
   }
 
   initials(n: string) { return n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase(); }

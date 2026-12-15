@@ -126,37 +126,37 @@ import {
         <div *ngIf="report()?.doctorPerformance?.length" class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="text-left text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
-                <th class="pb-3 pr-4 font-semibold">{{ 'ADMIN.DOCTOR' | translate }}</th>
-                <th class="pb-3 pr-4 text-center font-semibold">{{ 'ADMIN.TOTAL' | translate }}</th>
-                <th class="pb-3 pr-4 text-center font-semibold">{{ 'ADMIN.COMPLETED' | translate }}</th>
-                <th class="pb-3 pr-4 text-center font-semibold">{{ 'ADMIN.CANCELLED' | translate }}</th>
-                <th class="pb-3 pr-4 text-center font-semibold">{{ 'ADMIN.RATE' | translate }}</th>
-                <th class="pb-3 pr-4 text-right font-semibold">{{ 'ADMIN.REVENUE' | translate }}</th>
-                <th class="pb-3 text-right font-semibold">{{ 'ADMIN.RATING' | translate }}</th>
+              <tr class="text-start text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                <th class="pb-3 pe-4 font-semibold">{{ 'ADMIN.DOCTOR' | translate }}</th>
+                <th class="pb-3 pe-4 text-center font-semibold">{{ 'ADMIN.TOTAL' | translate }}</th>
+                <th class="pb-3 pe-4 text-center font-semibold">{{ 'ADMIN.COMPLETED' | translate }}</th>
+                <th class="pb-3 pe-4 text-center font-semibold">{{ 'ADMIN.CANCELLED' | translate }}</th>
+                <th class="pb-3 pe-4 text-center font-semibold">{{ 'ADMIN.RATE' | translate }}</th>
+                <th class="pb-3 pe-4 text-end font-semibold">{{ 'ADMIN.REVENUE' | translate }}</th>
+                <th class="pb-3 text-end font-semibold">{{ 'ADMIN.RATING' | translate }}</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let d of report()!.doctorPerformance" class="border-b border-slate-50 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="py-3 pr-4">
+                <td class="py-3 pe-4">
                   <div class="font-semibold text-slate-900 dark:text-white">{{ d.doctorName }}</div>
                   <div class="text-xs text-slate-400 dark:text-slate-500">{{ d.specialtyName }}</div>
                 </td>
-                <td class="py-3 pr-4 text-center font-medium text-slate-700 dark:text-slate-200">{{ d.totalAppointments }}</td>
-                <td class="py-3 pr-4 text-center">
+                <td class="py-3 pe-4 text-center font-medium text-slate-700 dark:text-slate-200">{{ d.totalAppointments }}</td>
+                <td class="py-3 pe-4 text-center">
                   <span class="badge-success">{{ d.completedAppointments }}</span>
                 </td>
-                <td class="py-3 pr-4 text-center">
+                <td class="py-3 pe-4 text-center">
                   <span class="badge-danger">{{ d.cancelledAppointments }}</span>
                 </td>
-                <td class="py-3 pr-4 text-center">
+                <td class="py-3 pe-4 text-center">
                   <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-bold"
                         [class]="d.completionRate >= 80 ? 'badge-success' : d.completionRate >= 50 ? 'badge-warning' : 'badge-danger'">
                     {{ d.completionRate }}%
                   </span>
                 </td>
-                <td class="py-3 pr-4 text-right font-semibold text-slate-700 dark:text-slate-200">{{ d.revenue | number:'1.0-0' }} <span class="text-xs text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span></td>
-                <td class="py-3 text-right">
+                <td class="py-3 pe-4 text-end font-semibold text-slate-700 dark:text-slate-200">{{ d.revenue | number:'1.0-0' }} <span class="text-xs text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span></td>
+                <td class="py-3 text-end">
                   <span class="flex items-center gap-0.5 justify-end text-xs text-amber-500">
                     <mat-icon class="text-[12px]">star</mat-icon>
                     {{ d.rating ?? '—' }}
@@ -184,7 +184,7 @@ import {
             <div class="h-2.5 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
               <div class="h-full rounded-full transition-all duration-500" [style.width.%]="st.pct" [style.background]="st.color"></div>
             </div>
-            <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 text-right">{{ st.pct }}%</div>
+            <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 text-end">{{ st.pct }}%</div>
           </div>
         </div>
       </div>
@@ -227,7 +227,7 @@ import {
             <div class="flex-1 h-4 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-primary-500 to-accent-500 rounded-full transition-all duration-500" [style.width.%]="(r.revenue / maxRevenue() * 100) || 0"></div>
             </div>
-            <div class="text-xs font-bold w-28 text-right text-slate-700 dark:text-slate-200">{{ r.revenue | number:'1.0-0' }} <span class="text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span></div>
+            <div class="text-xs font-bold w-28 text-end text-slate-700 dark:text-slate-200">{{ r.revenue | number:'1.0-0' }} <span class="text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span></div>
           </div>
         </div>
       </div>
@@ -244,7 +244,7 @@ import {
             <div class="flex-1 h-5 bg-slate-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
               <div class="h-full bg-gradient-to-r from-primary-500 to-emerald-500 rounded-full transition-all duration-500" [style.width.%]="(d.count / maxDay() * 100) || 0"></div>
             </div>
-            <span class="text-xs font-bold w-8 text-right text-slate-700 dark:text-slate-200">{{ d.count }}</span>
+            <span class="text-xs font-bold w-8 text-end text-slate-700 dark:text-slate-200">{{ d.count }}</span>
           </div>
         </div>
       </div>

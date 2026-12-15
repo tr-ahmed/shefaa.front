@@ -6,9 +6,10 @@ import {
   ApiResponse, AppointmentDto, AttachmentDto, ClinicDto, ClinicDoctorDto, DashboardSummaryDto, DoctorDto,
   ClinicStaffDto, CreateClinicStaffRequest, DoctorScheduleDto, DoctorTimeOffDto, DoctorPatientDto, MedicalRecordDto, PagedResult, PatientDto,
   PaymentMethod, ReviewDto, RevenueByMonthDto, SpecialtyDto,
-  TimeSlotDto, TopDoctorDto, UserDto, AdminReportDto, ClinicReportDto,
+  TimeSlotDto, DayAvailabilityDto, TopDoctorDto, UserDto, AdminReportDto, ClinicReportDto,
   AppointmentTrendDto, SpecialtyStatsDto, PatientRegistrationTrendDto,
-  PeakHourDto, DayOfWeekStatsDto, GenderDistributionDto, DoctorPerformanceDto
+  PeakHourDto, DayOfWeekStatsDto, GenderDistributionDto, DoctorPerformanceDto,
+  WalkInAppointmentRequest, ClinicQueueSummaryDto, ChatMessageDto, AuditLogDto
 } from '../models';
 
 @Injectable({ providedIn: 'root' })
@@ -88,6 +89,12 @@ export class DataService {
     return this.http.get<TimeSlotDto[]>(`${this.base}/doctors/${doctorId}/available-slots`, { params: p });
   }
 
+  getAvailabilityCalendar(doctorId: number, clinicId?: number, days = 14): Observable<DayAvailabilityDto[]> {
+    let p = new HttpParams().set('days', days);
+    if (clinicId) p = p.set('clinicId', clinicId);
+    return this.http.get<DayAvailabilityDto[]>(`${this.base}/doctors/${doctorId}/availability-calendar`, { params: p });
+  }
+
   getDoctorClinics(doctorId: number): Observable<ClinicDto[]> {
     return this.http.get<ClinicDto[]>(`${this.base}/doctors/${doctorId}/clinics`);
   }
@@ -115,7 +122,7 @@ export class DataService {
     return this.http.get<AppointmentDto>(`${this.base}/appointments/${id}`);
   }
 
-  bookAppointment(body: { doctorId: number; clinicId: number; scheduledStart: string; reasonForVisit?: string; patientNotes?: string; paymentMethod?: PaymentMethod }): Observable<AppointmentDto> {
+  bookAppointment(body: { doctorId: number; clinicId: number; scheduledStart: string; reasonForVisit?: string; patientNotes?: string; paymentMethod?: PaymentMethod; isTelemedicine?: boolean }): Observable<AppointmentDto> {
     return this.http.post<AppointmentDto>(`${this.base}/appointments`, body);
   }
 
@@ -332,5 +339,66 @@ export class DataService {
 
   deleteUser(id: string): Observable<ApiResponse<any>> {
     return this.http.delete<ApiResponse<any>>(`${this.base}/users/${id}`);
+  }
+
+  // =================== QUEUE & WALK-IN ===================
+  createWalkIn(body: WalkInAppointmentRequest): Observable<ApiResponse<AppointmentDto>> {
+    return this.http.post<ApiResponse<AppointmentDto>>(`${this.base}/appointments/walk-in`, body);
+  }
+
+  checkInAppointment(id: number): Observable<ApiResponse<AppointmentDto>> {
+    return this.http.post<ApiResponse<AppointmentDto>>(`${this.base}/appointments/${id}/check-in`, {});
+  }
+
+  getClinicQueue(clinicId: number, doctorId?: number, date?: string): Observable<ClinicQueueSummaryDto> {
+    let p = new HttpParams().set('clinicId', clinicId);
+    if (doctorId) p = p.set('doctorId', doctorId);
+    if (date) p = p.set('date', date);
+    return this.http.get<ClinicQueueSummaryDto>(`${this.base}/appointments/queue`, { params: p });
+  }
+
+  callNextInQueue(clinicId: number, doctorId: number): Observable<ApiResponse<AppointmentDto>> {
+    const p = new HttpParams().set('clinicId', clinicId).set('doctorId', doctorId);
+    return this.http.post<ApiResponse<AppointmentDto>>(`${this.base}/appointments/queue/call-next`, {}, { params: p });
+  }
+
+  // =================== PATIENT / DOCTOR ATTACHMENTS ===================
+  uploadMedicalRecordAttachment(medicalRecordId: number, file: File, description?: string): Observable<ApiResponse<AttachmentDto>> {
+    const form = new FormData();
+    form.append('file', file);
+    if (description) form.append('description', description);
+    return this.http.post<ApiResponse<AttachmentDto>>(`${this.base}/attachments/medical-record/${medicalRecordId}`, form);
+  }
+
+  deleteAttachment(id: number): Observable<ApiResponse<any>> {
+    return this.http.delete<ApiResponse<any>>(`${this.base}/attachments/${id}`);
+  }
+
+  // =================== APPOINTMENT CHAT ===================
+  getAppointmentMessages(appointmentId: number): Observable<ChatMessageDto[]> {
+    return this.http.get<ChatMessageDto[]>(`${this.base}/messages/appointment/${appointmentId}`);
+  }
+
+  sendMessage(appointmentId: number, content: string): Observable<ApiResponse<ChatMessageDto>> {
+    return this.http.post<ApiResponse<ChatMessageDto>>(`${this.base}/messages`, { appointmentId, content });
+  }
+
+  markMessagesRead(appointmentId: number): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.base}/messages/appointment/${appointmentId}/read`, {});
+  }
+
+  getUnreadMessagesCount(): Observable<{ unreadCount: number }> {
+    return this.http.get<{ unreadCount: number }>(`${this.base}/messages/unread-count`);
+  }
+
+  // =================== AUDIT LOGS ===================
+  getAuditLogs(params: { page?: number; pageSize?: number; entityName?: string; action?: string; search?: string } = {}): Observable<PagedResult<AuditLogDto>> {
+    let p = new HttpParams()
+      .set('page', params.page ?? 1)
+      .set('pageSize', params.pageSize ?? 50);
+    if (params.entityName) p = p.set('entityName', params.entityName);
+    if (params.action) p = p.set('action', params.action);
+    if (params.search) p = p.set('search', params.search);
+    return this.http.get<PagedResult<AuditLogDto>>(`${this.base}/audit-logs`, { params: p });
   }
 }

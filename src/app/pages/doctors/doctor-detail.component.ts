@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -24,7 +24,7 @@ import { AuthService } from '../../core/services/auth.service';
             <div class="w-28 h-28 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-4xl font-bold ring-4 ring-white/30 shadow-xl flex-shrink-0">
               {{ initials(d.fullName) }}
             </div>
-            <div class="text-center md:text-left text-white">
+            <div class="text-center md:text-start text-white">
               <h1 class="text-3xl md:text-4xl font-bold">{{ d.fullName }}</h1>
               <p class="text-white/80 text-lg mt-1">{{ d.specialtyName }}</p>
               <div class="flex items-center gap-1 justify-center md:justify-start mt-2">
@@ -145,6 +145,7 @@ import { AuthService } from '../../core/services/auth.service';
 export class DoctorDetailComponent implements OnInit {
   private data = inject(DataService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   auth = inject(AuthService);
 
   doctor = signal<DoctorDto | null>(null);
@@ -159,7 +160,7 @@ export class DoctorDetailComponent implements OnInit {
   }
 
   book(doctorId: number) {
-    window.location.href = `/patient/book?doctorId=${doctorId}`;
+    this.router.navigate(['/patient/book'], { queryParams: { doctorId } });
   }
 
   initials(name: string) {

@@ -1,4 +1,4 @@
 export const environment = {
-  production: true,
-  apiBaseUrl: 'https://shefaa.runasp.net/api'
+  production: false,
+  apiBaseUrl: 'http://localhost:5026/api'
 };

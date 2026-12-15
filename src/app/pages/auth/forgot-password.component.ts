@@ -25,11 +25,14 @@ import { AuthService } from '../../core/services/auth.service';
           </div>
 
           <!-- Form -->
-          <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-5">
             <div>
-              <label class="label">{{ 'AUTH.EMAIL' | translate }} *</label>
-              <input formControlName="email" type="email" class="input" placeholder="name&#64;example.com" autocomplete="email">
-              <small class="text-red-600 dark:text-red-400" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
+              <label class="label">{{ 'AUTH.EMAIL' | translate }} <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">mail_outline</mat-icon>
+                <input formControlName="email" type="email" inputmode="email" dir="ltr" class="input ps-11" [class.input-error]="fieldError('email')" placeholder="name&#64;example.com" autocomplete="email">
+              </div>
+              <small class="field-error" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
             </div>
 
             <button type="submit" [disabled]="form.invalid || loading()" class="btn-primary w-full !py-3 flex items-center justify-center gap-2">

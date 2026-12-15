@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, roleGuard, systemAdminGuard, adminOnlyGuard } from './core/guards/auth.guard';
+import { authGuard, guestGuard, roleGuard, systemAdminGuard, adminOnlyGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -17,10 +17,11 @@ export const routes: Routes = [
     path: 'auth',
     loadComponent: () => import('./shared/layout/auth-shell.component').then(m => m.AuthShellComponent),
     children: [
-      { path: 'login', loadComponent: () => import('./pages/auth/login.component').then(m => m.LoginComponent) },
-      { path: 'register', loadComponent: () => import('./pages/auth/register.component').then(m => m.RegisterComponent) },
+      { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./pages/auth/login.component').then(m => m.LoginComponent) },
+      { path: 'register', canActivate: [guestGuard], loadComponent: () => import('./pages/auth/register.component').then(m => m.RegisterComponent) },
       { path: 'forgot-password', loadComponent: () => import('./pages/auth/forgot-password.component').then(m => m.ForgotPasswordComponent) },
-      { path: 'reset-password', loadComponent: () => import('./pages/auth/reset-password.component').then(m => m.ResetPasswordComponent) }
+      { path: 'reset-password', loadComponent: () => import('./pages/auth/reset-password.component').then(m => m.ResetPasswordComponent) },
+      { path: 'verify-email', loadComponent: () => import('./pages/auth/verify-email.component').then(m => m.VerifyEmailComponent) }
     ]
   },
   {
@@ -44,6 +45,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', loadComponent: () => import('./pages/doctor/doctor-dashboard.component').then(m => m.DoctorDashboardComponent) },
       { path: 'appointments', loadComponent: () => import('./pages/doctor/doctor-appointments.component').then(m => m.DoctorAppointmentsComponent) },
+      { path: 'queue', loadComponent: () => import('./pages/admin/clinic-queue.component').then(m => m.ClinicQueueComponent) },
       { path: 'schedule', loadComponent: () => import('./pages/doctor/doctor-schedule.component').then(m => m.DoctorScheduleComponent) },
       { path: 'time-off', loadComponent: () => import('./pages/doctor/doctor-time-off.component').then(m => m.DoctorTimeOffComponent) },
       { path: 'records', loadComponent: () => import('./pages/doctor/doctor-records.component').then(m => m.DoctorRecordsComponent) },
@@ -57,10 +59,12 @@ export const routes: Routes = [
     loadComponent: () => import('./shared/layout/app-shell.component').then(m => m.AppShellComponent),
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', loadComponent: () => import('./pages/admin/admin-dashboard.component').then(m => m.AdminDashboardComponent) },
-      { path: 'clinic-dashboard', loadComponent: () => import('./pages/admin/admin-clinic-dashboard.component').then(m => m.AdminClinicDashboardComponent) },
+      { path: 'dashboard', canActivate: [systemAdminGuard], loadComponent: () => import('./pages/admin/admin-dashboard.component').then(m => m.AdminDashboardComponent) },
+      { path: 'clinic-dashboard', canActivate: [adminOnlyGuard], loadComponent: () => import('./pages/admin/admin-clinic-dashboard.component').then(m => m.AdminClinicDashboardComponent) },
       { path: 'appointments', loadComponent: () => import('./pages/admin/admin-appointments.component').then(m => m.AdminAppointmentsComponent) },
+      { path: 'queue', loadComponent: () => import('./pages/admin/clinic-queue.component').then(m => m.ClinicQueueComponent) },
       { path: 'reports', loadComponent: () => import('./pages/admin/admin-reports.component').then(m => m.AdminReportsComponent) },
+      { path: 'audit-logs', canActivate: [adminOnlyGuard], loadComponent: () => import('./pages/admin/admin-audit-logs.component').then(m => m.AdminAuditLogsComponent) },
       // SystemAdmin only
       { path: 'users', canActivate: [systemAdminGuard], loadComponent: () => import('./pages/admin/admin-users.component').then(m => m.AdminUsersComponent) },
       // SystemAdmin + ClinicAdmin only

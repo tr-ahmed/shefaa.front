@@ -65,7 +65,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
             <mat-icon class="text-surface-400 dark:text-surface-500 text-xl">unfold_more</mat-icon>
           </button>
           <mat-menu #userMenu="matMenu" class="!rounded-xl">
-            <button mat-menu-item (click)="goProfile()" class="!rounded-lg">
+            <button *ngIf="auth.hasAnyRole('Patient', 'Doctor')" mat-menu-item (click)="goProfile()" class="!rounded-lg">
               <mat-icon>person_outline</mat-icon><span>{{ 'NAV.PROFILE' | translate }}</span>
             </button>
             <button mat-menu-item (click)="lang.toggle()" class="!rounded-lg">
@@ -97,18 +97,21 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
             <span>{{ 'APP_NAME' | translate }}</span>
           </a>
           <div class="flex-1"></div>
-          <button mat-icon-button class="!rounded-xl !text-white lg:!text-surface-500" (click)="theme.toggle()" [matTooltip]="(theme.isDark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate">
+          <button mat-icon-button class="!rounded-xl !text-white lg:!text-surface-500" (click)="theme.toggle()"
+                  [matTooltip]="(theme.isDark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate"
+                  [attr.aria-label]="(theme.isDark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate">
             <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
           </button>
           <app-notification-bell class="text-white lg:text-inherit"></app-notification-bell>
-          <button mat-icon-button class="!rounded-xl !text-white lg:!text-surface-500" [matMenuTriggerFor]="langMenu">
+          <button mat-icon-button class="!rounded-xl !text-white lg:!text-surface-500" [matMenuTriggerFor]="langMenu"
+                  aria-label="Language">
             <mat-icon>translate</mat-icon>
           </button>
           <mat-menu #langMenu="matMenu">
             <button mat-menu-item (click)="lang.setLanguage('en')" class="!rounded-lg">English</button>
             <button mat-menu-item (click)="lang.setLanguage('ar')" class="!rounded-lg">العربية</button>
           </mat-menu>
-          <button mat-icon-button class="lg:hidden !rounded-xl" [matMenuTriggerFor]="userMenu">
+          <button mat-icon-button class="lg:hidden !rounded-xl" [matMenuTriggerFor]="userMenu" aria-label="User menu">
             <div class="w-8 h-8 rounded-lg bg-white/20 border border-white/30 text-white flex items-center justify-center text-xs font-bold">
               {{ initials() }}
             </div>
@@ -158,7 +161,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
         </main>
 
         <!-- Fixed Mobile Bottom Navigation Bar (App-like Thumb Navigation) -->
-        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border-t border-surface-200/80 dark:border-surface-800 shadow-[0_-4px_20px_rgba(10,77,104,0.08)] px-1.5 pt-1.5 pb-2">
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border-t border-surface-200/80 dark:border-surface-800 shadow-[0_-4px_20px_rgba(10,77,104,0.08)] px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <div class="grid gap-1" [style.grid-template-columns]="'repeat(' + (mobileBottomNav().length + (hasMoreMobileNav() ? 1 : 0)) + ', minmax(0, 1fr))'">
             <a *ngFor="let item of mobileBottomNav(); trackBy: trackNav"
                [routerLink]="item.route"
@@ -199,6 +202,7 @@ export class AppShellComponent {
 
     { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/doctor/dashboard', roles: ['Doctor'] },
     { label: 'NAV.APPOINTMENTS', icon: 'calendar_today', route: '/doctor/appointments', roles: ['Doctor'] },
+    { label: 'Queue', icon: 'groups', route: '/doctor/queue', roles: ['Doctor'] },
     { label: 'NAV.MY_PATIENTS', icon: 'people', route: '/doctor/patients', roles: ['Doctor'] },
     { label: 'NAV.SCHEDULE', icon: 'schedule', route: '/doctor/schedule', roles: ['Doctor'] },
     { label: 'NAV.TIME_OFF', icon: 'event_busy', route: '/doctor/time-off', roles: ['Doctor'] },
@@ -208,6 +212,7 @@ export class AppShellComponent {
     { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/admin/dashboard', roles: ['SystemAdmin', 'ClinicStaff'] },
     { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/admin/clinic-dashboard', roles: ['ClinicAdmin'] },
     { label: 'NAV.APPOINTMENTS', icon: 'calendar_today', route: '/admin/appointments', roles: ['SystemAdmin', 'ClinicAdmin', 'ClinicStaff'] },
+    { label: 'Queue', icon: 'groups', route: '/admin/queue', roles: ['SystemAdmin', 'ClinicAdmin', 'ClinicStaff'] },
     { label: 'NAV.DOCTORS', icon: 'stethoscope', route: '/admin/doctors', roles: ['SystemAdmin', 'ClinicAdmin'] },
     { label: 'NAV.CLINICS', icon: 'local_hospital', route: '/admin/clinics', roles: ['SystemAdmin', 'ClinicAdmin'] },
     { label: 'NAV.CLINIC_STAFF', icon: 'group', route: '/admin/staff', roles: ['ClinicAdmin'] },
@@ -215,6 +220,7 @@ export class AppShellComponent {
     { label: 'NAV.SPECIALTIES', icon: 'category', route: '/admin/specialties', roles: ['SystemAdmin'] },
     { label: 'NAV.APPROVALS', icon: 'fact_check', route: '/admin/approvals', roles: ['SystemAdmin'] },
     { label: 'NAV.REPORTS', icon: 'analytics', route: '/admin/reports', roles: ['SystemAdmin', 'ClinicAdmin'] },
+    { label: 'Audit Logs', icon: 'policy', route: '/admin/audit-logs', roles: ['SystemAdmin', 'ClinicAdmin'] },
     { label: 'NAV.USERS', icon: 'manage_accounts', route: '/admin/users', roles: ['SystemAdmin'] }
   ];
 
@@ -228,10 +234,12 @@ export class AppShellComponent {
   hasMoreMobileNav = computed(() => this.visibleNav().length > 4);
 
   baseRoute = computed(() => {
-    const url = this.router.url;
-    if (url.startsWith('/patient')) return '/patient/dashboard';
-    if (url.startsWith('/doctor')) return '/doctor/dashboard';
-    if (url.startsWith('/admin')) return '/admin/dashboard';
+    const roles = this.auth.roles();
+    if (roles.includes('SystemAdmin')) return '/admin/dashboard';
+    if (roles.includes('ClinicAdmin')) return '/admin/clinic-dashboard';
+    if (roles.includes('ClinicStaff')) return '/admin/appointments';
+    if (roles.includes('Doctor')) return '/doctor/dashboard';
+    if (roles.includes('Patient')) return '/patient/dashboard';
     return '/';
   });
 

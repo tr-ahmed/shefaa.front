@@ -4,8 +4,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import { DataService } from '../../core/services/data.service';
 import { MedicalRecordDto, PatientDto } from '../../core/models';
 
@@ -82,9 +80,19 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
           </div>
         </div>
 
-        <div *ngIf="r.attachments.length > 0" class="mt-4">
-          <h4 class="font-semibold text-sm mb-2">{{ 'DOCTOR_PORTAL.ATTACHMENTS' | translate }}</h4>
-          <div class="space-y-2">
+        <div class="mt-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="font-semibold text-sm">{{ 'DOCTOR_PORTAL.ATTACHMENTS' | translate }}</h4>
+            <label class="btn-secondary btn-sm cursor-pointer !py-1 !px-2.5 text-xs">
+              <mat-icon class="!text-[15px]">upload_file</mat-icon>
+              <span>{{ uploadingRecordId() === r.id ? 'Uploading...' : 'Upload Lab / X-Ray' }}</span>
+              <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+                     [disabled]="uploadingRecordId() === r.id"
+                     (change)="onPatientFileSelected(r, $event)">
+            </label>
+          </div>
+          <div *ngIf="r.attachments.length === 0" class="text-xs text-slate-400">No attachments yet.</div>
+          <div *ngIf="r.attachments.length > 0" class="space-y-2">
             <a *ngFor="let a of r.attachments" [href]="a.fileUrl" target="_blank" rel="noopener"
                class="flex items-center gap-2 p-2 rounded-lg border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition text-sm">
               <mat-icon class="text-slate-500 dark:text-slate-400">attach_file</mat-icon>
@@ -105,14 +113,42 @@ export class MedicalRecordsComponent implements OnInit {
   loading = signal(true);
   patient = signal<PatientDto | null>(null);
   records = signal<MedicalRecordDto[]>([]);
+  uploadingRecordId = signal<number | null>(null);
+
+  onPatientFileSelected(record: MedicalRecordDto, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadingRecordId.set(record.id);
+    this.data.uploadMedicalRecordAttachment(record.id, file, 'Uploaded by patient').subscribe({
+      next: res => {
+        this.uploadingRecordId.set(null);
+        input.value = '';
+        if (res.success && res.data) {
+          this.records.update(list => list.map(r => r.id === record.id
+            ? { ...r, attachments: [...r.attachments, res.data!] }
+            : r));
+          this.snack.open('File uploaded successfully.', 'OK', { duration: 2500 });
+        }
+      },
+      error: err => {
+        this.uploadingRecordId.set(null);
+        input.value = '';
+        this.snack.open(err?.error?.message || 'Upload failed.', 'OK', { duration: 3500 });
+      }
+    });
+  }
 
   ngOnInit() {
-    this.data.getPatientMe().subscribe(p => {
-      this.patient.set(p);
-      this.data.getMedicalRecords(p.id).subscribe({
-        next: r => { this.records.set(r); this.loading.set(false); },
-        error: () => this.loading.set(false)
-      });
+    this.data.getPatientMe().subscribe({
+      next: p => {
+        this.patient.set(p);
+        this.data.getMedicalRecords(p.id).subscribe({
+          next: r => { this.records.set(r); this.loading.set(false); },
+          error: () => this.loading.set(false)
+        });
+      },
+      error: () => this.loading.set(false)
     });
   }
 
@@ -185,40 +221,37 @@ export class MedicalRecordsComponent implements OnInit {
          </div>`
       : '';
 
-    // Full self-contained HTML page styled with clean medical-typography.
-    // All decorative colors come from the same `primary-*` palette used in the app.
-    const html = `<!DOCTYPE html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8">
+    // Scoped HTML fragment (never injects global `*` or `html, body` CSS into the live page).
+    const html = `
       <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { background: #ffffff; color: #0f172a; font-family: ${isArabic ? "'Cairo', 'Tajawal', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" : "'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"}; font-size: 13px; line-height: 1.5; }
-        body { padding: 0; }
-        .sheet { width: 794px; padding: 40px 48px 56px; background: #ffffff; }
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: linear-gradient(90deg, #145391 0%, #1d6fb8 100%); color: #ffffff; border-radius: 10px; margin-bottom: 24px; }
-        .header .brand { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
-        .header .tagline { font-size: 12px; opacity: 0.85; ${isArabic ? 'text-align: left;' : 'text-align: right;'} }
-        .title { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #145391; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #145391; }
-        .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; background: #f1f5f9; border-radius: 10px; padding: 14px 18px; margin-bottom: 22px; }
-        .summary .row { display: flex; gap: 8px; }
-        .summary .key { font-weight: 600; color: #475569; min-width: 110px; }
-        .summary .val { color: #0f172a; }
-        .section { margin-bottom: 18px; }
-        .section-title { font-size: 14px; font-weight: 700; color: #145391; margin-bottom: 6px; padding-${isArabic ? 'right' : 'left'}: 10px; border-${isArabic ? 'right' : 'left'}: 3px solid #145391; }
-        .rx-title { font-size: 16px; margin-top: 8px; }
-        .section-body { background: #f8fafc; border-radius: 8px; padding: 10px 14px; color: #1e293b; white-space: pre-wrap; }
-        .rx { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
-        .rx-name { font-weight: 700; color: #047857; font-size: 14px; margin-bottom: 6px; }
-        .rx-idx { color: #145391; margin-${isArabic ? 'left' : 'right'}: 6px; }
-        .rx-meta { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
-        .rx-meta li { display: flex; gap: 6px; font-size: 12px; }
-        .meta-key { color: #64748b; min-width: 80px; font-weight: 600; }
-        .meta-val { color: #1e293b; }
-        .rx-instructions { margin-top: 8px; font-size: 12px; color: #065f46; background: #d1fae5; border-radius: 6px; padding: 8px 12px; }
-        .followup { margin-top: 18px; padding: 12px 16px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; color: #9a3412; font-weight: 600; display: flex; gap: 8px; align-items: center; }
-        .followup-icon { font-size: 18px; }
-        .footer { margin-top: 28px; padding-top: 12px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; }
-        .footer .mrn { font-family: 'Courier New', monospace; }
+        #rxSheet, #rxSheet * { box-sizing: border-box; margin: 0; padding: 0; }
+        #rxSheet { width: 794px; padding: 40px 48px 56px; background: #ffffff; color: #0f172a; font-family: ${isArabic ? "'Cairo', 'Tajawal', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" : "'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"}; font-size: 13px; line-height: 1.5; }
+        #rxSheet .header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: linear-gradient(90deg, #145391 0%, #1d6fb8 100%); color: #ffffff; border-radius: 10px; margin-bottom: 24px; }
+        #rxSheet .header .brand { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+        #rxSheet .header .tagline { font-size: 12px; opacity: 0.85; ${isArabic ? 'text-align: left;' : 'text-align: right;'} }
+        #rxSheet .title { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #145391; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #145391; }
+        #rxSheet .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; background: #f1f5f9; border-radius: 10px; padding: 14px 18px; margin-bottom: 22px; }
+        #rxSheet .summary .row { display: flex; gap: 8px; }
+        #rxSheet .summary .key { font-weight: 600; color: #475569; min-width: 110px; }
+        #rxSheet .summary .val { color: #0f172a; }
+        #rxSheet .section { margin-bottom: 18px; }
+        #rxSheet .section-title { font-size: 14px; font-weight: 700; color: #145391; margin-bottom: 6px; padding-${isArabic ? 'right' : 'left'}: 10px; border-${isArabic ? 'right' : 'left'}: 3px solid #145391; }
+        #rxSheet .rx-title { font-size: 16px; margin-top: 8px; }
+        #rxSheet .section-body { background: #f8fafc; border-radius: 8px; padding: 10px 14px; color: #1e293b; white-space: pre-wrap; }
+        #rxSheet .rx { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
+        #rxSheet .rx-name { font-weight: 700; color: #047857; font-size: 14px; margin-bottom: 6px; }
+        #rxSheet .rx-idx { color: #145391; margin-${isArabic ? 'left' : 'right'}: 6px; }
+        #rxSheet .rx-meta { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+        #rxSheet .rx-meta li { display: flex; gap: 6px; font-size: 12px; }
+        #rxSheet .meta-key { color: #64748b; min-width: 80px; font-weight: 600; }
+        #rxSheet .meta-val { color: #1e293b; }
+        #rxSheet .rx-instructions { margin-top: 8px; font-size: 12px; color: #065f46; background: #d1fae5; border-radius: 6px; padding: 8px 12px; }
+        #rxSheet .followup { margin-top: 18px; padding: 12px 16px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; color: #9a3412; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+        #rxSheet .followup-icon { font-size: 18px; }
+        #rxSheet .footer { margin-top: 28px; padding-top: 12px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; }
+        #rxSheet .footer .mrn { font-family: 'Courier New', monospace; }
       </style>
-    </head><body><div class="sheet" id="rxSheet">
+      <div class="sheet" id="rxSheet" dir="${dir}" lang="${lang}">
       <div class="header">
         <div>
           <div class="brand">Shefaa</div>
@@ -244,7 +277,13 @@ export class MedicalRecordsComponent implements OnInit {
         <span>Shefaa · ${escape(t('NAV.APPOINTMENTS') || 'Appointments')} · ${escape(p?.medicalRecordNumber || '')}</span>
         <span>${isArabic ? 'صفحة' : 'Page'} <span class="pagenum"></span></span>
       </div>
-    </div></body></html>`;
+    </div>`;
+
+    // Lazy-load heavy PDF dependencies only when the user clicks Download.
+    const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
+      import('jspdf'),
+      import('html2canvas'),
+    ]);
 
     // Mount the rendered sheet off-screen.
     const container = document.createElement('div');
@@ -270,7 +309,6 @@ export class MedicalRecordsComponent implements OnInit {
         windowHeight: target.scrollHeight,
       });
 
-      const imgData = canvas.toDataURL('image/png');
       const imgWidth = canvas.width;
       const imgHeight = canvas.height;
       const a4WidthMm = 210;
@@ -279,21 +317,16 @@ export class MedicalRecordsComponent implements OnInit {
       const pageHeightMm = imgHeight * ratio;
 
       const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-      pdf.addImage(imgData, 'PNG', 0, 0, a4WidthMm, pageHeightMm, undefined, 'FAST');
 
-      // Multi-page support: if the rendered image is taller than a single A4 page, slice it.
-      if (pageHeightMm > a4HeightMm) {
-        // Re-create the PDF with sliced image across pages.
-        pdf.internal.pages = pdf.internal.pages.slice(0, 1); // remove the full image
+      if (pageHeightMm <= a4HeightMm) {
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, a4WidthMm, pageHeightMm, undefined, 'FAST');
+      } else {
+        // Multi-page support: slice the rendered canvas cleanly across A4 pages.
         let yOffset = 0;
         let pageIndex = 1;
         while (yOffset < imgHeight) {
           if (pageIndex > 1) pdf.addPage();
-          const sliceHeightPx = Math.min(
-            imgHeight - yOffset,
-            a4HeightMm / ratio
-          );
-          // Create a temporary canvas for the slice
+          const sliceHeightPx = Math.min(imgHeight - yOffset, a4HeightMm / ratio);
           const slice = document.createElement('canvas');
           slice.width = imgWidth;
           slice.height = sliceHeightPx;

@@ -1,18 +1,21 @@
 import { Injectable } from '@angular/core';
-import * as XLSX from 'xlsx';
+import type * as XLSXType from 'xlsx';
 
 export interface SheetData {
   name: string;
-  rows: Record<string, any>[];
+  rows: Record<string, unknown>[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class ExcelExportService {
 
-  exportMultiSheet(fileName: string, sheets: SheetData[]) {
+  async exportMultiSheet(fileName: string, sheets: SheetData[]): Promise<void> {
+    const validSheets = sheets.filter(s => s.rows && s.rows.length > 0);
+    if (validSheets.length === 0) return;
+
+    const XLSX = await import('xlsx');
     const wb = XLSX.utils.book_new();
-    sheets.forEach(s => {
-      if (!s.rows || s.rows.length === 0) return;
+    validSheets.forEach(s => {
       const ws = XLSX.utils.json_to_sheet(s.rows);
       this.autoWidth(ws, s.rows);
       XLSX.utils.book_append_sheet(wb, ws, this.truncateSheetName(s.name));
@@ -21,11 +24,11 @@ export class ExcelExportService {
     XLSX.writeFile(wb, `${fileName}.xlsx`);
   }
 
-  exportSingleSheet(fileName: string, sheetName: string, rows: Record<string, any>[]) {
-    this.exportMultiSheet(fileName, [{ name: sheetName, rows }]);
+  exportSingleSheet(fileName: string, sheetName: string, rows: Record<string, unknown>[]): Promise<void> {
+    return this.exportMultiSheet(fileName, [{ name: sheetName, rows }]);
   }
 
-  private autoWidth(ws: XLSX.WorkSheet, rows: Record<string, any>[]) {
+  private autoWidth(ws: XLSXType.WorkSheet, rows: Record<string, unknown>[]) {
     if (rows.length === 0) return;
     const keys = Object.keys(rows[0]);
     const colWidths = keys.map(k => {

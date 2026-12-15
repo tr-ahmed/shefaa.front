@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,11 +12,12 @@ import { AppointmentDto, PaymentMethod } from '../../core/models';
 import { CancelAppointmentDialogComponent } from '../../shared/components/cancel-dialog.component';
 import { RescheduleDialogComponent } from '../../shared/components/reschedule-dialog.component';
 import { ReviewDialogComponent } from '../../shared/components/review-dialog.component';
+import { AppointmentChatDialogComponent } from '../../shared/components/appointment-chat-dialog.component';
 
 @Component({
   selector: 'app-patient-appointments',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, MatIconModule, MatButtonModule, MatDialogModule, TranslateModule],
+  imports: [CommonModule, RouterLink, FormsModule, DecimalPipe, MatIconModule, MatButtonModule, MatDialogModule, TranslateModule],
   template: `
     <!-- Page Header -->
     <div class="page-header">
@@ -23,7 +25,7 @@ import { ReviewDialogComponent } from '../../shared/components/review-dialog.com
         <h1 class="page-title">{{ 'APPOINTMENT.TITLE' | translate }}</h1>
         <p class="page-subtitle">{{ 'APPOINTMENT.SUBTITLE' | translate }}</p>
       </div>
-      <a href="/patient/book" class="btn-primary">
+      <a routerLink="/patient/book" class="btn-primary">
         <mat-icon>add</mat-icon>
         {{ 'APPOINTMENT.BOOK_TITLE' | translate }}
       </a>
@@ -108,6 +110,10 @@ import { ReviewDialogComponent } from '../../shared/components/review-dialog.com
               <span class="font-semibold text-surface-900 dark:text-surface-50">{{ a.doctorName }}</span>
               <span class="badge badge-info">{{ a.doctorSpecialty }}</span>
               <span class="badge" [ngClass]="badge(a.status)">{{ ('STATUS.' + a.status) | translate }}</span>
+              <span *ngIf="a.queueNumber" class="badge badge-info font-mono">Queue #{{ a.queueNumber }}</span>
+              <span *ngIf="a.isTelemedicine" class="badge bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+                <mat-icon class="!text-[12px] leading-none">videocam</mat-icon> Telemedicine
+              </span>
               <span *ngIf="a.isPaid && a.paymentMethod" class="badge badge-success">
                 <mat-icon class="!text-[12px] leading-none">verified</mat-icon>
                 {{ ('APPOINTMENT.PAYMENT_METHOD_' + paymentKey(a.paymentMethod)) | translate }}
@@ -142,6 +148,16 @@ import { ReviewDialogComponent } from '../../shared/components/review-dialog.com
 
           <!-- Actions -->
           <div class="flex flex-wrap items-center gap-2">
+            <a *ngIf="a.isTelemedicine && a.telemedicineUrl && a.status !== 'Cancelled' && a.status !== 'Completed'"
+               [href]="a.telemedicineUrl" target="_blank" rel="noopener"
+               class="btn-primary btn-sm">
+              <mat-icon class="!text-[16px]">videocam</mat-icon>
+              Join Video
+            </a>
+            <button *ngIf="a.status !== 'Cancelled'" (click)="openChat(a)" class="btn-secondary btn-sm">
+              <mat-icon class="!text-[16px]">chat</mat-icon>
+              Chat
+            </button>
             <button *ngIf="canReschedule(a.status)" (click)="reschedule(a)" class="btn-secondary btn-sm">
               <mat-icon class="!text-[16px]">event_repeat</mat-icon>
               {{ 'APPOINTMENT.RESCHEDULE_TITLE' | translate }}
@@ -192,11 +208,11 @@ export class PatientAppointmentsComponent implements OnInit {
   }
 
   canCancel(s: string) {
-    return ['Pending', 'Confirmed'].includes(s);
+    return ['Pending', 'Confirmed', 'Rescheduled'].includes(s);
   }
 
   canReschedule(s: string) {
-    return ['Pending', 'Confirmed'].includes(s);
+    return ['Pending', 'Confirmed', 'Rescheduled'].includes(s);
   }
 
   cancel(a: AppointmentDto) {
@@ -212,8 +228,9 @@ export class PatientAppointmentsComponent implements OnInit {
 
   reschedule(a: AppointmentDto) {
     const ref = this.dialog.open(RescheduleDialogComponent, {
-      width: '480px',
-      data: { doctorId: a.doctorId, clinicId: a.clinicId }
+      width: '520px',
+      maxWidth: '95vw',
+      data: { doctorId: a.doctorId, clinicId: a.clinicId, doctorName: a.doctorName, currentStart: a.scheduledStart }
     });
     ref.afterClosed().subscribe((newStart: string | undefined) => {
       if (!newStart) return;
@@ -226,6 +243,15 @@ export class PatientAppointmentsComponent implements OnInit {
           this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 4000 });
         }
       });
+    });
+  }
+
+  openChat(a: AppointmentDto) {
+    this.dialog.open(AppointmentChatDialogComponent, {
+      data: { appointment: a },
+      width: '520px',
+      maxWidth: '95vw',
+      panelClass: '!p-0'
     });
   }
 

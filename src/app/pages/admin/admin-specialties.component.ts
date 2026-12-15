@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,6 +8,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { SpecialtyDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
@@ -28,14 +30,14 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
     <div class="card p-4 mb-5">
       <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
         <div class="relative flex-1 max-w-md w-full">
-          <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</mat-icon>
+          <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</mat-icon>
           <input
             #searchInput
             (input)="onSearch(searchInput.value)"
-            class="input pl-10"
+            class="input ps-10 pe-9"
             [placeholder]="'COMMON.SEARCH' | translate"
           >
-          <button *ngIf="searchQuery()" (click)="clearSearch(searchInput)" class="absolute right-2 top-1/2 -translate-y-1/2 btn-ghost btn-xs rounded-full text-slate-400 hover:text-slate-600">
+          <button *ngIf="searchQuery()" (click)="clearSearch(searchInput)" class="absolute end-2 top-1/2 -translate-y-1/2 btn-ghost btn-xs rounded-full text-slate-400 hover:text-slate-600">
             <mat-icon class="text-[18px]">close</mat-icon>
           </button>
         </div>
@@ -179,6 +181,7 @@ export class AdminSpecialtiesComponent implements OnInit {
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   loading = signal(true);
   items = signal<SpecialtyDto[]>([]);
@@ -192,6 +195,7 @@ export class AdminSpecialtiesComponent implements OnInit {
   isAr = signal(false);
 
   private search$ = new Subject<string>();
+  private destroyRef = inject(DestroyRef);
   private pageSize = 50;
 
   form = this.fb.nonNullable.group({
@@ -217,11 +221,11 @@ export class AdminSpecialtiesComponent implements OnInit {
   ngOnInit() {
     this.isAr.set(this.translate.currentLang === 'ar');
     this.updateValidators(this.isAr());
-    this.translate.onLangChange.subscribe(event => {
+    this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
       this.isAr.set(event.lang === 'ar');
       this.updateValidators(event.lang === 'ar');
     });
-    this.search$.pipe(debounceTime(300), distinctUntilChanged()).subscribe(q => {
+    this.search$.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe(q => {
       this.searchQuery.set(q);
       this.currentPage.set(1);
       this.load();
@@ -325,7 +329,12 @@ export class AdminSpecialtiesComponent implements OnInit {
   }
 
   remove(s: SpecialtyDto) {
-    if (!confirm(this.translate.instant('ADMIN.DELETE_CONFIRM', { name: s.name }))) return;
-    this.data.deleteSpecialty(s.id).subscribe(() => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); });
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.DELETE_CONFIRM', { name: s.name }),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.deleteSpecialty(s.id).subscribe(() => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); });
+    });
   }
 }

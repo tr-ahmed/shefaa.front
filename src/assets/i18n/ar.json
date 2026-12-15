@@ -90,7 +90,15 @@
     "TOO_MANY_ATTEMPTS": "محاولات كثيرة جداً. يرجى المحاولة مرة أخرى لاحقاً.",
     "REGISTRATION_PENDING_TITLE": "تم استلام طلبك",
     "REGISTRATION_PENDING_MSG": "تم تسجيل حسابك بنجاح. سيتم مراجعته واعتماده من قِبَل مشرف النظام. يمكنك تسجيل الدخول بعد الاعتماد.",
-    "REGISTRATION_PENDING_HINT": "حسابك بانتظار الاعتماد من مشرف النظام."
+    "REGISTRATION_PENDING_HINT": "حسابك بانتظار الاعتماد من مشرف النظام.",
+    "PWD_WEAK": "ضعيفة",
+    "PWD_FAIR": "متوسطة",
+    "PWD_GOOD": "جيدة",
+    "PWD_STRONG": "قوية",
+    "PWD_RULE_LEN": "8 أحرف على الأقل",
+    "PWD_RULE_UPPER": "حرف كبير (A-Z)",
+    "PWD_RULE_LOWER": "حرف صغير (a-z)",
+    "PWD_RULE_DIGIT": "رقم واحد على الأقل"
   },
 
   "COMMON": {

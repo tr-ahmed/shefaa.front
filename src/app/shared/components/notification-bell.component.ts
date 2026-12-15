@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,13 +11,15 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { NotificationDto, PagedResult } from '../../core/models';
 import { AuthService } from '../../core/services/auth.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule, MatBadgeModule, MatMenuModule, MatDividerModule, MatTooltipModule, TranslateModule],
   template: `
-    <button mat-icon-button [matMenuTriggerFor]="notifMenu" matTooltip="{{ 'NOTIFICATIONS.TITLE' | translate }}">
+    <button mat-icon-button [matMenuTriggerFor]="notifMenu" matTooltip="{{ 'NOTIFICATIONS.TITLE' | translate }}"
+            [attr.aria-label]="'NOTIFICATIONS.TITLE' | translate">
       <mat-icon [matBadge]="unreadCount() > 0 ? unreadCount() : null"
                 [matBadgeHidden]="unreadCount() === 0"
                 matBadgeColor="warn" matBadgeSize="small">notifications</mat-icon>
@@ -37,13 +39,13 @@ import { AuthService } from '../../core/services/auth.service';
             <p>{{ 'NOTIFICATIONS.NO_NOTIFICATIONS' | translate }}</p>
           </div>
         </ng-container>
-        <button mat-menu-item *ngFor="let n of notifications()" class="!flex !items-start !gap-3 !p-3 !h-auto"
+        <button mat-menu-item *ngFor="let n of notifications(); trackBy: trackById" class="!flex !items-start !gap-3 !p-3 !h-auto"
                 (click)="markRead(n.id)">
           <div class="w-9 h-9 rounded-full flex items-center justify-center"
                [class]="!n.isRead ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400'">
             <mat-icon class="text-[18px]">{{ iconFor(n.type) }}</mat-icon>
           </div>
-          <div class="flex-1 text-left">
+          <div class="flex-1 text-start">
             <div class="text-sm font-medium text-slate-900 dark:text-white">{{ n.title }}</div>
             <div class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{{ n.message }}</div>
             <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">{{ formatTime(n.createdAt) }}</div>
@@ -57,32 +59,48 @@ import { AuthService } from '../../core/services/auth.service';
 export class NotificationBellComponent implements OnInit {
   private http = inject(HttpClient);
   private translate = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  private realtime = inject(RealtimeService);
   auth = inject(AuthService);
 
   notifications = signal<NotificationDto[]>([]);
   unreadCount = signal(0);
 
+  trackById = (_: number, n: NotificationDto) => n.id;
+
   ngOnInit() {
     if (this.auth.isAuthenticated()) {
       this.load();
-      // refresh every minute
-      setInterval(() => this.load(true), 60_000);
+      this.realtime.connect();
+      const sub = this.realtime.notification$.subscribe(n => {
+        this.notifications.update(list => [n, ...list.filter(x => x.id !== n.id)].slice(0, 20));
+        this.unreadCount.update(c => c + 1);
+      });
+      const timerId = setInterval(() => {
+        if (this.auth.isAuthenticated()) this.load(true);
+      }, 60_000);
+      this.destroyRef.onDestroy(() => {
+        sub.unsubscribe();
+        clearInterval(timerId);
+      });
     }
   }
 
   load(silent = false) {
     if (!silent) this.unreadCount.set(0);
     this.http.get<PagedResult<NotificationDto>>(`${environment.apiBaseUrl}/notifications?pageSize=10`)
-      .subscribe(res => {
-        if (res?.items) {
-          this.notifications.set(res.items);
-          const unread = res.items.filter(n => !n.isRead).length;
-          this.unreadCount.set(unread);
-        }
+      .subscribe({
+        next: res => {
+          if (res?.items) this.notifications.set(res.items);
+        },
+        error: () => {}
       });
-    // Also fetch true unread count
+    // Fetch true unread count without racing against the paged list response
     this.http.get<{count: number}>(`${environment.apiBaseUrl}/notifications/unread-count`)
-      .subscribe(r => this.unreadCount.set(r.count));
+      .subscribe({
+        next: r => this.unreadCount.set(r?.count ?? 0),
+        error: () => {}
+      });
   }
 
   markRead(id: number) {
@@ -108,6 +126,8 @@ export class NotificationBellComponent implements OnInit {
       case 'AppointmentReminder': return 'alarm';
       case 'PrescriptionReady': return 'medication';
       case 'MedicalRecordUpdated': return 'folder_shared';
+      case 'NewMessage': return 'chat';
+      case 'QueueCalled': return 'campaign';
       default: return 'notifications';
     }
   }

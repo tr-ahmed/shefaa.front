@@ -133,7 +133,7 @@ import { LanguageService } from '../../core/services/language.service';
               </div>
             </div>
             <div>
-              <h4 class="font-semibold text-surface-900 dark:text-white mb-3 text-sm">Platform</h4>
+              <h4 class="font-semibold text-surface-900 dark:text-white mb-3 text-sm">{{ 'APP_NAME' | translate }}</h4>
               <div class="space-y-2">
                 <a class="block text-sm text-surface-500 hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400 transition-colors cursor-pointer">{{ 'FOOTER.PRIVACY' | translate }}</a>
                 <a class="block text-sm text-surface-500 hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400 transition-colors cursor-pointer">{{ 'FOOTER.TERMS' | translate }}</a>

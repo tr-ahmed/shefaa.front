@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { BillingCycle, ClinicPlanId, FacilityType, SubscriptionService } from '../../core/services/subscription.service';
+import { PasswordStrengthComponent } from '../../shared/components/password-strength.component';
 
 const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: string }[] = [
   { key: 'Patient',     icon: 'person',          labelKey: 'AUTH.PATIENT',         descKey: 'AUTH.PATIENT_DESC' },
@@ -15,7 +16,7 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule, PasswordStrengthComponent],
   template: `
     <div class="w-full max-w-5xl mx-auto py-4">
 
@@ -247,17 +248,17 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                 <label class="label">{{ 'AUTH.EMAIL' | translate }} <span class="text-red-500">*</span></label>
                 <div class="relative">
                   <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">mail_outline</mat-icon>
-                  <input formControlName="email" type="email" class="input ps-11 py-2.5" [class.input-error]="fieldError('email')" placeholder="name&#64;example.com" autocomplete="email">
+                  <input formControlName="email" type="email" inputmode="email" dir="ltr" class="input ps-11 py-2.5" [class.input-error]="fieldError('email')" placeholder="name&#64;example.com" autocomplete="email">
                 </div>
-                <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
+                <small class="field-error" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
               </div>
               <div>
                 <label class="label">{{ 'AUTH.PHONE' | translate }}</label>
                 <div class="relative">
                   <mat-icon class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-surface-400 !text-xl !w-5 !h-5">phone</mat-icon>
-                  <input formControlName="phoneNumber" type="tel" dir="ltr" class="input ps-11 py-2.5" [class.input-error]="fieldError('phoneNumber')" placeholder="+20 100 000 0000" autocomplete="tel">
+                  <input formControlName="phoneNumber" type="tel" inputmode="tel" dir="ltr" class="input ps-11 py-2.5" [class.input-error]="fieldError('phoneNumber')" placeholder="+20 100 000 0000" autocomplete="tel">
                 </div>
-                <small class="text-red-600 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
+                <small class="field-error" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
               </div>
             </div>
 
@@ -271,12 +272,13 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                        [class.input-error]="fieldError('password')"
                        autocomplete="new-password">
                 <button type="button" (click)="showPwd.set(!showPwd())"
+                        [attr.aria-label]="showPwd() ? 'Hide password' : 'Show password'"
                         class="absolute end-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-700 dark:hover:text-surface-200 transition-colors p-1">
                   <mat-icon class="!text-xl !w-5 !h-5">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
               </div>
-              <p class="text-xs text-surface-400 dark:text-surface-500 mt-1">{{ 'AUTH.WEAK_PASSWORD' | translate }}</p>
-              <small class="text-red-600 dark:text-red-400 text-xs mt-0.5 block" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
+              <app-password-strength [password]="form.controls.password.value"></app-password-strength>
+              <small class="field-error" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
             </div>
 
             <div *ngIf="error()" class="error-box flex items-center gap-2">

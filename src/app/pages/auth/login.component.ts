@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
@@ -9,7 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule],
   template: `
     <div class="w-full max-w-4xl mx-auto py-4">
 
@@ -26,8 +26,32 @@ import { AuthService } from '../../core/services/auth.service';
         </button>
       </div>
 
+      <!-- Two-Factor Authentication Step -->
+      <div *ngIf="twoFactorEmail()" class="max-w-md mx-auto bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl p-8 sm:p-10">
+        <div class="w-14 h-14 rounded-2xl bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-400 mx-auto flex items-center justify-center mb-4">
+          <mat-icon class="!text-3xl">verified_user</mat-icon>
+        </div>
+        <h2 class="text-xl font-extrabold text-center text-surface-900 dark:text-white mb-2">Two-Factor Verification</h2>
+        <p class="text-sm text-center text-surface-500 dark:text-surface-400 mb-6">
+          Enter the verification code sent to <strong>{{ twoFactorEmail() }}</strong>
+        </p>
+        <div class="space-y-4">
+          <input [(ngModel)]="twoFactorCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" class="input text-center font-mono text-lg tracking-widest py-3" placeholder="000000">
+          <div *ngIf="error()" class="error-box flex items-center gap-2">
+            <mat-icon class="!text-lg shrink-0">error_outline</mat-icon>
+            <span>{{ error() }}</span>
+          </div>
+          <button type="button" (click)="submitTwoFactor()" [disabled]="loading() || !twoFactorCode.trim()" class="btn-primary w-full !py-3">
+            Verify &amp; Sign In
+          </button>
+          <button type="button" (click)="twoFactorEmail.set(null); error.set(null)" class="btn-secondary w-full !py-2.5 text-sm">
+            Back to Login
+          </button>
+        </div>
+      </div>
+
       <!-- Modern Split Auth Card -->
-      <div *ngIf="!pendingApproval()" class="grid lg:grid-cols-12 bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl overflow-hidden">
+      <div *ngIf="!pendingApproval() && !twoFactorEmail()" class="grid lg:grid-cols-12 bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl overflow-hidden">
 
         <!-- Visual Brand Side (Desktop) -->
         <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#0A4D68] overflow-hidden">
@@ -151,12 +175,15 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private translate = inject(TranslateService);
 
   loading = signal(false);
   error = signal<string | null>(null);
   showPwd = signal(false);
   pendingApproval = signal(false);
+  twoFactorEmail = signal<string | null>(null);
+  twoFactorCode = '';
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -179,9 +206,20 @@ export class LoginComponent {
     this.auth.login(this.form.getRawValue()).subscribe({
       next: (res) => {
         this.loading.set(false);
-        if (res.success) this.auth.redirectByRole();
-        else {
-          if (res.message?.includes('pending approval')) {
+        if (res.success) {
+          if (res.data?.requiresTwoFactor) {
+            this.twoFactorEmail.set(res.data.twoFactorEmail || this.form.getRawValue().email);
+            this.twoFactorCode = '';
+            return;
+          }
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')) {
+            this.router.navigateByUrl(returnUrl);
+          } else {
+            this.auth.redirectByRole();
+          }
+        } else {
+          if (res.errors?.includes('ACCOUNT_PENDING_APPROVAL') || res.message?.includes('pending approval')) {
             this.pendingApproval.set(true);
           } else {
             this.error.set(res.message || this.translate.instant('AUTH.INVALID_CREDENTIALS'));
@@ -190,10 +228,33 @@ export class LoginComponent {
       },
       error: (err) => {
         this.loading.set(false);
-        if (err.status === 429) this.error.set(this.translate.instant('AUTH.TOO_MANY_ATTEMPTS'));
+        if (err.error?.errors?.includes('ACCOUNT_PENDING_APPROVAL') || err.error?.message?.includes('pending approval')) {
+          this.pendingApproval.set(true);
+        } else if (err.status === 429) this.error.set(this.translate.instant('AUTH.TOO_MANY_ATTEMPTS'));
         else if (err.error?.message) this.error.set(err.error.message);
         else if (err.status === 401) this.error.set(this.translate.instant('AUTH.INVALID_CREDENTIALS'));
         else this.error.set(this.translate.instant('COMMON.ERROR_OCCURRED'));
+      }
+    });
+  }
+
+  submitTwoFactor() {
+    const email = this.twoFactorEmail();
+    if (!email || !this.twoFactorCode.trim()) return;
+    this.loading.set(true);
+    this.error.set(null);
+    this.auth.verifyTwoFactorLogin(email, this.twoFactorCode.trim()).subscribe({
+      next: res => {
+        this.loading.set(false);
+        if (res.success) {
+          this.auth.redirectByRole();
+        } else {
+          this.error.set(res.message || 'Invalid verification code.');
+        }
+      },
+      error: err => {
+        this.loading.set(false);
+        this.error.set(err?.error?.message || 'Invalid or expired verification code.');
       }
     });
   }

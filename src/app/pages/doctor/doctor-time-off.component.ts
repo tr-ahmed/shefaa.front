@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { DoctorDto } from '../../core/models';
+import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
 
 @Component({
   selector: 'app-doctor-time-off',
@@ -122,6 +123,7 @@ export class DoctorTimeOffComponent implements OnInit {
   private data = inject(DataService);
   private snack = inject(MatSnackBar);
   private translate = inject(TranslateService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   doctor = signal<DoctorDto | null>(null);
   items = signal<any[]>([]);
@@ -213,12 +215,17 @@ export class DoctorTimeOffComponent implements OnInit {
     const docId = this.doctor()?.id;
     if (!docId) return;
     const timeDesc = `${new Date(t.startAt).toLocaleDateString()} ${t.reason ? `(${t.reason})` : ''}`;
-    if (!confirm(this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_CONFIRM', { name: timeDesc }))) return;
-    this.data.deleteTimeOff(docId, t.id).subscribe({
-      next: () => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); },
-      error: err => {
-        this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
-      }
+    this.confirmDialog.confirm({
+      message: this.translate.instant('ADMIN.CLINIC_STAFF.DELETE_CONFIRM', { name: timeDesc }),
+      variant: 'danger'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
+      this.data.deleteTimeOff(docId, t.id).subscribe({
+        next: () => { this.snack.open(this.translate.instant('COMMON.DELETED'), this.translate.instant('COMMON.OK'), { duration: 2000 }); this.load(); },
+        error: err => {
+          this.snack.open(err.error?.message || this.translate.instant('COMMON.SAVE_FAILED'), this.translate.instant('COMMON.OK'), { duration: 3000 });
+        }
+      });
     });
   }
 }
