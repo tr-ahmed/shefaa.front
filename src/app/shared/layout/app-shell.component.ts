@@ -22,7 +22,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
     TranslateModule, NotificationBellComponent
   ],
   template: `
-    <div class="min-h-screen flex bg-[#F4F7FA] dark:bg-surface-950 transition-colors">
+    <div class="min-h-screen flex bg-[#F5F8FB] dark:bg-[#080E1A] transition-colors">
       <!-- Sidebar -->
       <aside class="hidden lg:flex flex-col w-[264px] bg-white dark:bg-surface-900 border-e border-surface-200/80 dark:border-surface-800 sticky top-0 h-screen z-30 shadow-soft">
         <!-- Branded Logo Header -->

@@ -18,161 +18,154 @@ import {
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule, MatSelectModule, FormsModule, TranslateModule],
   template: `
-    <!-- Mobile-First Admin Header -->
-    <div class="rounded-2xl bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D9488] text-white p-5 sm:p-6 mb-5 sm:mb-6 shadow-soft-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">{{ 'ADMIN.DASHBOARD_TITLE' | translate }}</h1>
-        <p class="text-xs sm:text-sm text-teal-100/90 mt-1">{{ today() }}</p>
-      </div>
-      <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
-        <select [(ngModel)]="selectedMonths" (change)="reload()"
-                class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs sm:text-sm font-semibold focus:outline-none backdrop-blur-sm cursor-pointer">
-          <option [value]="3" class="text-surface-900">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
-          <option [value]="6" class="text-surface-900">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
-          <option [value]="12" class="text-surface-900">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
-          <option [value]="24" class="text-surface-900">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
-        </select>
-        <button (click)="exportExcel()" [disabled]="!report()"
-                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#0A4D68] font-bold text-xs sm:text-sm shadow-sm hover:bg-teal-50 disabled:opacity-50 transition-all">
-          <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
-          <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- ═══════════════ KPI Row 1: Core Counts ═══════════════ -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300">
-          <mat-icon>people</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.TOTAL_PATIENTS' | translate }}</div>
-          <div class="stat-value">{{ s()?.totalPatients ?? '—' }}</div>
-          <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">+{{ s()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
-          <mat-icon>medical_information</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.TOTAL_DOCTORS' | translate }}</div>
-          <div class="stat-value">{{ s()?.totalDoctors ?? '—' }}</div>
-          <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">+{{ s()?.newDoctorsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
-          <mat-icon>local_hospital</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.TOTAL_CLINICS' | translate }}</div>
-          <div class="stat-value">{{ s()?.totalClinics ?? '—' }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-          <mat-icon>event</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.TOTAL_APPOINTMENTS' | translate }}</div>
-          <div class="stat-value">{{ s()?.totalAppointments ?? '—' }}</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════ KPI Row 2: Time-Based + Revenue ═══════════════ -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-primary-100 text-primary-600 dark:bg-primary-900/40 dark:text-primary-400">
-          <mat-icon>wb_sunny</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.TODAY' | translate }}</div>
-          <div class="stat-value">{{ s()?.appointmentsToday ?? 0 }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400">
-          <mat-icon>date_range</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.THIS_WEEK' | translate }}</div>
-          <div class="stat-value">{{ s()?.appointmentsThisWeek ?? 0 }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400">
-          <mat-icon>calendar_month</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.THIS_MONTH' | translate }}</div>
-          <div class="stat-value">{{ s()?.appointmentsThisMonth ?? 0 }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400">
-          <mat-icon>payments</mat-icon>
-        </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.REVENUE_MONTH' | translate }}</div>
-          <div class="stat-value text-emerald-600 dark:text-emerald-400">
-            {{ s()?.estimatedRevenueThisMonth ?? 0 | number }} <span class="text-xs font-normal text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span>
+    <!-- Executive System Admin Hero Banner -->
+    <section class="dash-hero animate-fade-in">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-xs font-semibold text-teal-100 backdrop-blur-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span>{{ 'ROLES.SystemAdmin' | translate }}</span>
           </div>
-          <div class="text-xs mt-0.5" [class]="(s()?.revenueGrowthPercent ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'">
-            <mat-icon class="text-[13px] align-middle">{{ (s()?.revenueGrowthPercent ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
-            {{ s()?.revenueGrowthPercent ?? 0 }}% {{ 'ADMIN.VS_LAST_MONTH' | translate }}
-          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ 'ADMIN.DASHBOARD_TITLE' | translate }}</h1>
+          <p class="text-xs sm:text-sm text-teal-50/85">{{ today() }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
+          <select [(ngModel)]="selectedMonths" (change)="reload()"
+                  class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white/12 border border-white/25 text-white text-xs sm:text-sm font-semibold focus:outline-none backdrop-blur-sm cursor-pointer">
+            <option [value]="3" class="text-surface-900">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
+            <option [value]="6" class="text-surface-900">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
+            <option [value]="12" class="text-surface-900">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
+            <option [value]="24" class="text-surface-900">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
+          </select>
+          <button (click)="exportExcel()" [disabled]="!report()"
+                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#0A4D68] font-extrabold text-xs sm:text-sm shadow-lg hover:bg-teal-50 disabled:opacity-50 transition-all">
+            <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
+            <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ Bento KPI Row 1: Core Platform Metrics ═══════════════ -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-4">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.TOTAL_PATIENTS' | translate }}</span>
+          <div class="kpi-icon-brand"><mat-icon class="!text-[20px]">people</mat-icon></div>
+        </div>
+        <div class="kpi-value">{{ s()?.totalPatients ?? '—' }}</div>
+        <div class="kpi-meta text-[#0D9488] dark:text-teal-400">+{{ s()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.TOTAL_DOCTORS' | translate }}</span>
+          <div class="kpi-icon-teal"><mat-icon class="!text-[20px]">medical_information</mat-icon></div>
+        </div>
+        <div class="kpi-value">{{ s()?.totalDoctors ?? '—' }}</div>
+        <div class="kpi-meta text-[#0D9488] dark:text-teal-400">+{{ s()?.newDoctorsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.TOTAL_CLINICS' | translate }}</span>
+          <div class="kpi-icon-brand"><mat-icon class="!text-[20px]">local_hospital</mat-icon></div>
+        </div>
+        <div class="kpi-value">{{ s()?.totalClinics ?? '—' }}</div>
+        <div class="kpi-meta">{{ 'NAV.CLINICS' | translate }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.REVENUE_MONTH' | translate }}</span>
+          <div class="kpi-icon-emerald"><mat-icon class="!text-[20px]">payments</mat-icon></div>
+        </div>
+        <div class="kpi-value text-emerald-700 dark:text-emerald-400">
+          {{ s()?.estimatedRevenueThisMonth ?? 0 | number }}
+          <span class="text-xs font-semibold text-surface-400">{{ 'COMMON.CURRENCY' | translate }}</span>
+        </div>
+        <div class="kpi-meta" [ngClass]="(s()?.revenueGrowthPercent ?? 0) >= 0 ? '!text-emerald-600 dark:!text-emerald-400' : '!text-red-500'">
+          <mat-icon class="!text-[14px] !w-3.5 !h-3.5">{{ (s()?.revenueGrowthPercent ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+          <span>{{ s()?.revenueGrowthPercent ?? 0 }}% {{ 'ADMIN.VS_LAST_MONTH' | translate }}</span>
         </div>
       </div>
     </div>
 
-    <!-- ═══════════════ KPI Row 3: Rates ═══════════════ -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div class="stat-card card-hover">
-        <div class="stat-icon bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-400">
-          <mat-icon>monetization_on</mat-icon>
+    <!-- ═══════════════ Bento KPI Row 2: Activity & Volume ═══════════════ -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.TODAY' | translate }}</span>
+          <div class="kpi-icon-teal"><mat-icon class="!text-[20px]">wb_sunny</mat-icon></div>
         </div>
-        <div>
-          <div class="stat-label">{{ 'ADMIN.AVG_FEE' | translate }}</div>
-          <div class="stat-value">{{ s()?.avgConsultationFee ?? 0 | number:'1.0-0' }} <span class="text-xs font-normal text-slate-400">{{ 'COMMON.CURRENCY' | translate }}</span></div>
+        <div class="kpi-value">{{ s()?.appointmentsToday ?? 0 }}</div>
+        <div class="kpi-meta">{{ 'NAV.APPOINTMENTS' | translate }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.THIS_WEEK' | translate }}</span>
+          <div class="kpi-icon-brand"><mat-icon class="!text-[20px]">date_range</mat-icon></div>
+        </div>
+        <div class="kpi-value">{{ s()?.appointmentsThisWeek ?? 0 }}</div>
+        <div class="kpi-meta">{{ s()?.totalAppointments ?? 0 }} {{ 'ADMIN.TOTAL_APPTS_LOWER' | translate }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.THIS_MONTH' | translate }}</span>
+          <div class="kpi-icon-teal"><mat-icon class="!text-[20px]">calendar_month</mat-icon></div>
+        </div>
+        <div class="kpi-value">{{ s()?.appointmentsThisMonth ?? 0 }}</div>
+        <div class="kpi-meta">{{ 'ADMIN.TOTAL_APPOINTMENTS' | translate }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.AVG_FEE' | translate }}</span>
+          <div class="kpi-icon-emerald"><mat-icon class="!text-[20px]">monetization_on</mat-icon></div>
+        </div>
+        <div class="kpi-value">
+          {{ s()?.avgConsultationFee ?? 0 | number:'1.0-0' }}
+          <span class="text-xs font-semibold text-surface-400">{{ 'COMMON.CURRENCY' | translate }}</span>
+        </div>
+        <div class="kpi-meta">{{ 'ADMIN.AVG_FEE' | translate }}</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ Bento KPI Row 3: Quality Rates ═══════════════ -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.COMPLETION_RATE' | translate }}</span>
+          <div class="kpi-icon-emerald"><mat-icon class="!text-[20px]">task_alt</mat-icon></div>
+        </div>
+        <div class="kpi-value text-emerald-700 dark:text-emerald-400">{{ s()?.completionRate ?? 0 }}%</div>
+        <div class="mt-3 h-2 bg-surface-100 dark:bg-surface-800 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-[#0D9488] to-emerald-500 rounded-full transition-all duration-500" [style.width.%]="s()?.completionRate ?? 0"></div>
         </div>
       </div>
 
-      <div class="stat-card card-hover">
-        <div>
-          <div class="stat-label">{{ 'ADMIN.COMPLETION_RATE' | translate }}</div>
-          <div class="stat-value text-emerald-600 dark:text-emerald-400">{{ s()?.completionRate ?? 0 }}%</div>
-          <div class="mt-2 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-            <div class="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all duration-500" [style.width.%]="s()?.completionRate ?? 0"></div>
-          </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.NOSHOW_RATE' | translate }}</span>
+          <div class="kpi-icon-red"><mat-icon class="!text-[20px]">person_off</mat-icon></div>
+        </div>
+        <div class="kpi-value text-red-600 dark:text-red-400">{{ s()?.noShowRate ?? 0 }}%</div>
+        <div class="mt-3 h-2 bg-surface-100 dark:bg-surface-800 rounded-full overflow-hidden">
+          <div class="h-full bg-red-500 rounded-full transition-all duration-500" [style.width.%]="s()?.noShowRate ?? 0"></div>
         </div>
       </div>
 
-      <div class="stat-card card-hover">
-        <div>
-          <div class="stat-label">{{ 'ADMIN.NOSHOW_RATE' | translate }}</div>
-          <div class="stat-value text-red-600 dark:text-red-400">{{ s()?.noShowRate ?? 0 }}%</div>
-          <div class="mt-2 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-            <div class="h-full bg-red-500 dark:bg-red-400 rounded-full transition-all duration-500" [style.width.%]="s()?.noShowRate ?? 0"></div>
-          </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">{{ 'ADMIN.CANCEL_RATE' | translate }}</span>
+          <div class="kpi-icon-amber"><mat-icon class="!text-[20px]">event_busy</mat-icon></div>
         </div>
-      </div>
-
-      <div class="stat-card card-hover">
-        <div>
-          <div class="stat-label">{{ 'ADMIN.CANCEL_RATE' | translate }}</div>
-          <div class="stat-value text-amber-600 dark:text-amber-400">{{ s()?.cancellationRate ?? 0 }}%</div>
-          <div class="mt-2 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-            <div class="h-full bg-amber-500 dark:bg-amber-400 rounded-full transition-all duration-500" [style.width.%]="s()?.cancellationRate ?? 0"></div>
-          </div>
+        <div class="kpi-value text-amber-600 dark:text-amber-400">{{ s()?.cancellationRate ?? 0 }}%</div>
+        <div class="mt-3 h-2 bg-surface-100 dark:bg-surface-800 rounded-full overflow-hidden">
+          <div class="h-full bg-amber-500 rounded-full transition-all duration-500" [style.width.%]="s()?.cancellationRate ?? 0"></div>
         </div>
       </div>
     </div>
