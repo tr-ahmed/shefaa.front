@@ -1,119 +1,266 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
+import { LanguageService } from '../../core/services/language.service';
+import { ToastService } from '../../core/services/toast.service';
 import { MedicalRecordDto, PatientDto } from '../../core/models';
 
 @Component({
   selector: 'app-medical-records',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, TranslateModule, DatePipe],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, TranslateModule, DatePipe],
   template: `
-    <div class="page-header">
-      <div>
-        <h1 class="page-title">{{ 'PATIENT.RX_TITLE' | translate }}</h1>
-        <p class="page-subtitle">{{ 'PATIENT.RX_SUBTITLE' | translate }}</p>
-      </div>
-      <div *ngIf="patient()?.medicalRecordNumber" class="text-xs text-slate-500 dark:text-slate-400">
-        <span class="font-medium">{{ 'PATIENT.MEDICAL_RECORD_NUMBER' | translate }}:</span>
-        <span class="font-mono ms-1">{{ patient()?.medicalRecordNumber }}</span>
-      </div>
-    </div>
+    <div class="space-y-6 pb-4 animate-fade-in">
 
-    <div *ngIf="loading()" class="card p-6">{{ 'COMMON.LOADING' | translate }}...</div>
-
-    <div *ngIf="!loading() && records().length === 0" class="empty-state card">
-      <mat-icon class="icon">receipt_long</mat-icon>
-      <p>{{ 'COMMON.NO_DATA' | translate }}</p>
-    </div>
-
-    <div *ngIf="!loading() && records().length > 0" class="space-y-4">
-      <article *ngFor="let r of records()" class="card p-5">
-        <header class="flex items-start justify-between gap-3 mb-4">
-          <div>
-            <div class="text-xs uppercase tracking-wider text-primary-600 dark:text-primary-400 font-semibold">
-              {{ r.recordDate | date:'mediumDate' }}
-            </div>
-            <h2 class="text-lg font-semibold text-slate-900 dark:text-white mt-0.5">
-              {{ r.recordDate | date:'mediumDate' }} · {{ r.doctorName }}
-            </h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 justify-end">
-            <span *ngIf="r.followUpRequired" class="badge badge-warning">
-              {{ 'DOCTOR_PORTAL.FOLLOW_UP_REQUIRED' | translate }}
+      <!-- Editorial Header -->
+      <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0D9488] dark:text-teal-400 mb-1">
+            <span>{{ isAr() ? 'السجل الطبي الإلكتروني' : 'Electronic Health Record' }}</span>
+            <span *ngIf="patient()?.medicalRecordNumber" class="text-surface-300 dark:text-surface-600">•</span>
+            <span *ngIf="patient()?.medicalRecordNumber"
+                  class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300">
+              {{ patient()?.medicalRecordNumber }}
             </span>
-            <button (click)="downloadRx(r)" type="button"
-                    class="btn-primary !py-2 !px-3 text-sm">
-              <mat-icon class="text-base">download</mat-icon>
-              <span class="ms-1">{{ 'PATIENT.RX_DOWNLOAD_PDF' | translate }}</span>
-            </button>
           </div>
-        </header>
-
-        <div class="grid md:grid-cols-2 gap-4 text-sm">
-          <div *ngIf="r.chiefComplaint"><strong>{{ 'DOCTOR_PORTAL.CHIEF_COMPLAINT' | translate }}:</strong> {{ r.chiefComplaint }}</div>
-          <div *ngIf="r.diagnosis"><strong>{{ 'DOCTOR_PORTAL.DIAGNOSIS' | translate }}:</strong> {{ r.diagnosis }}</div>
-          <div *ngIf="r.symptoms"><strong>{{ 'DOCTOR_PORTAL.SYMPTOMS' | translate }}:</strong> {{ r.symptoms }}</div>
-          <div *ngIf="r.treatmentPlan"><strong>{{ 'DOCTOR_PORTAL.TREATMENT_PLAN' | translate }}:</strong> {{ r.treatmentPlan }}</div>
-          <div *ngIf="r.investigations"><strong>{{ 'DOCTOR_PORTAL.INVESTIGATIONS' | translate }}:</strong> {{ r.investigations }}</div>
-          <div *ngIf="r.notes"><strong>{{ 'DOCTOR_PORTAL.NOTES' | translate }}:</strong> {{ r.notes }}</div>
+          <h1 class="text-2xl sm:text-3xl font-black text-surface-900 dark:text-white tracking-tight">
+            {{ 'PATIENT.RX_TITLE' | translate }}
+          </h1>
+          <p class="text-xs sm:text-sm text-surface-500 dark:text-surface-400 mt-1">
+            {{ 'PATIENT.RX_SUBTITLE' | translate }}
+          </p>
         </div>
 
-        <div *ngIf="r.prescriptions.length > 0" class="mt-4">
-          <h4 class="font-semibold text-sm mb-2 flex items-center gap-1">
-            <mat-icon class="text-base text-emerald-600 dark:text-emerald-400">medication</mat-icon>
-            {{ 'DOCTOR_PORTAL.PRESCRIPTIONS' | translate }}
-          </h4>
-          <div class="space-y-2">
-            <div *ngFor="let p of r.prescriptions" class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800">
-              <div class="font-semibold text-sm">{{ p.medicationName }}</div>
-              <div class="text-xs text-slate-600 dark:text-slate-400">
-                <span *ngIf="p.dosage">{{ p.dosage }}</span>
-                <span *ngIf="p.frequency"> · {{ p.frequency }}</span>
-                <span *ngIf="p.duration"> · {{ p.duration }}</span>
-                <span *ngIf="p.instructions"> — {{ p.instructions }}</span>
+        <!-- Instant Search -->
+        <div *ngIf="!loading() && records().length > 0" class="relative w-full sm:w-72">
+          <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-surface-400 !text-[18px] !w-[18px] !h-[18px]">search</mat-icon>
+          <input type="search"
+                 [ngModel]="search()"
+                 (ngModelChange)="search.set($event)"
+                 [placeholder]="isAr() ? 'ابحث بالطبيب، التشخيص، أو اسم الدواء...' : 'Search doctor, diagnosis, or medication...'"
+                 class="input ps-9 pe-8 !rounded-full">
+          <button *ngIf="search()" type="button" (click)="search.set('')"
+                  class="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-surface-400 hover:text-surface-600">
+            <mat-icon class="!text-[16px] !w-4 !h-4">close</mat-icon>
+          </button>
+        </div>
+      </header>
+
+      <!-- Loading Skeletons -->
+      <div *ngIf="loading()" class="space-y-4">
+        <div *ngFor="let i of [1,2]" class="rounded-[24px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="skeleton w-12 h-12 rounded-2xl"></div>
+              <div class="space-y-2">
+                <div class="skeleton h-4 w-40 rounded-lg"></div>
+                <div class="skeleton h-3 w-24 rounded-lg"></div>
+              </div>
+            </div>
+            <div class="skeleton h-9 w-28 rounded-full"></div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-3">
+            <div class="skeleton h-16 rounded-2xl"></div>
+            <div class="skeleton h-16 rounded-2xl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading() && filteredRecords().length === 0"
+           class="rounded-[28px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 py-16 px-6 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-[#eef9fa] dark:bg-teal-950/50 text-[#0D9488] mx-auto flex items-center justify-center mb-4">
+          <mat-icon class="!text-4xl !w-9 !h-9">receipt_long</mat-icon>
+        </div>
+        <h3 class="text-base font-extrabold text-surface-900 dark:text-white mb-1">{{ 'COMMON.NO_DATA' | translate }}</h3>
+        <p class="text-xs text-surface-500">
+          {{ isAr() ? 'ستظهر هنا كل الروشتات والتشخيصات الطبية بعد إتمام زياراتك' : 'Your prescriptions and visit diagnoses will appear here after completed visits' }}
+        </p>
+      </div>
+
+      <!-- Modern Medical Visit & Rx Cards -->
+      <div *ngIf="!loading() && filteredRecords().length > 0" class="space-y-5">
+        <article *ngFor="let r of filteredRecords(); let i = index"
+                 class="rounded-[26px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 shadow-[0_6px_26px_-10px_rgba(15,23,42,0.08)] overflow-hidden animate-slide-up"
+                 [style.animation-delay]="(i * 40) + 'ms'">
+
+          <!-- Top Dark-Tinted Visit Header -->
+          <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-[#0B1F2E] via-[#0A4D68] to-[#0D8A82] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-sm shrink-0">
+                {{ initials(r.doctorName) }}
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-base sm:text-lg font-extrabold truncate">{{ r.doctorName }}</h2>
+                <div class="text-xs text-teal-100/90 flex items-center gap-1.5 mt-0.5">
+                  <mat-icon class="!text-[14px] !w-3.5 !h-3.5">calendar_today</mat-icon>
+                  <span>{{ formatRecordDate(r.recordDate) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span *ngIf="r.followUpRequired"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-100 text-xs font-bold">
+                <mat-icon class="!text-[15px] !w-4 !h-4">event_repeat</mat-icon>
+                <span>{{ 'DOCTOR_PORTAL.FOLLOW_UP_REQUIRED' | translate }}</span>
+                <span *ngIf="r.followUpDate">· {{ r.followUpDate | date:'shortDate' }}</span>
+              </span>
+              <button (click)="downloadRx(r)" type="button"
+                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#0A4D68] hover:bg-teal-50 text-xs font-extrabold shadow-md transition-all">
+                <mat-icon class="!text-[16px] !w-4 !h-4">download</mat-icon>
+                <span>{{ 'PATIENT.RX_DOWNLOAD_PDF' | translate }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Clinical Notes Bento Grid -->
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div *ngIf="r.diagnosis"
+                   class="sm:col-span-2 rounded-2xl bg-[#eef9fa]/80 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0A4D68] dark:text-teal-300 mb-1 flex items-center gap-1.5">
+                  <mat-icon class="!text-[15px] !w-4 !h-4">clinical_notes</mat-icon>
+                  <span>{{ 'DOCTOR_PORTAL.DIAGNOSIS' | translate }}</span>
+                </div>
+                <div class="text-sm font-bold text-surface-900 dark:text-white leading-relaxed">{{ r.diagnosis }}</div>
+              </div>
+
+              <div *ngIf="r.chiefComplaint"
+                   class="rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800 p-3.5">
+                <div class="text-[11px] font-bold text-surface-400 mb-1">{{ 'DOCTOR_PORTAL.CHIEF_COMPLAINT' | translate }}</div>
+                <div class="text-xs sm:text-sm text-surface-700 dark:text-surface-200 leading-relaxed">{{ r.chiefComplaint }}</div>
+              </div>
+
+              <div *ngIf="r.symptoms"
+                   class="rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800 p-3.5">
+                <div class="text-[11px] font-bold text-surface-400 mb-1">{{ 'DOCTOR_PORTAL.SYMPTOMS' | translate }}</div>
+                <div class="text-xs sm:text-sm text-surface-700 dark:text-surface-200 leading-relaxed">{{ r.symptoms }}</div>
+              </div>
+
+              <div *ngIf="r.treatmentPlan"
+                   class="rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800 p-3.5">
+                <div class="text-[11px] font-bold text-surface-400 mb-1">{{ 'DOCTOR_PORTAL.TREATMENT_PLAN' | translate }}</div>
+                <div class="text-xs sm:text-sm text-surface-700 dark:text-surface-200 leading-relaxed">{{ r.treatmentPlan }}</div>
+              </div>
+
+              <div *ngIf="r.investigations"
+                   class="rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800 p-3.5">
+                <div class="text-[11px] font-bold text-surface-400 mb-1">{{ 'DOCTOR_PORTAL.INVESTIGATIONS' | translate }}</div>
+                <div class="text-xs sm:text-sm text-surface-700 dark:text-surface-200 leading-relaxed">{{ r.investigations }}</div>
+              </div>
+
+              <div *ngIf="r.notes"
+                   class="sm:col-span-2 rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800 p-3.5">
+                <div class="text-[11px] font-bold text-surface-400 mb-1">{{ 'DOCTOR_PORTAL.NOTES' | translate }}</div>
+                <div class="text-xs sm:text-sm text-surface-700 dark:text-surface-200 leading-relaxed">{{ r.notes }}</div>
+              </div>
+            </div>
+
+            <!-- Prescriptions Section -->
+            <div *ngIf="r.prescriptions.length > 0">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <mat-icon class="!text-[16px]">medication</mat-icon>
+                </span>
+                <h4 class="font-extrabold text-sm text-surface-900 dark:text-white">{{ 'DOCTOR_PORTAL.PRESCRIPTIONS' | translate }}</h4>
+                <span class="badge badge-success">{{ r.prescriptions.length }}</span>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div *ngFor="let p of r.prescriptions"
+                     class="rounded-2xl p-4 bg-emerald-50/50 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-800/50 flex flex-col justify-between gap-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-extrabold text-sm text-emerald-900 dark:text-emerald-200">{{ p.medicationName }}</div>
+                    <span *ngIf="p.dosage" class="px-2 py-0.5 rounded-lg bg-white dark:bg-surface-900 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                      {{ p.dosage }}
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-surface-600 dark:text-surface-300">
+                    <span *ngIf="p.frequency" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-surface-900/60 font-semibold">{{ p.frequency }}</span>
+                    <span *ngIf="p.duration" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-surface-900/60 font-semibold">{{ p.duration }}</span>
+                  </div>
+                  <div *ngIf="p.instructions" class="text-xs text-emerald-800/80 dark:text-emerald-300/80 pt-1 border-t border-emerald-200/50 dark:border-emerald-800/40">
+                    {{ p.instructions }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Attachments Section -->
+            <div class="pt-4 border-t border-surface-100 dark:border-surface-800">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h4 class="font-extrabold text-sm text-surface-900 dark:text-white flex items-center gap-2">
+                  <mat-icon class="!text-[18px] text-surface-400">attach_file</mat-icon>
+                  <span>{{ 'DOCTOR_PORTAL.ATTACHMENTS' | translate }}</span>
+                </h4>
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 hover:border-[#0D9488] text-xs font-bold text-surface-700 dark:text-surface-200 cursor-pointer transition-colors">
+                  <mat-icon class="!text-[16px] text-[#0D9488]">upload_file</mat-icon>
+                  <span>{{ uploadingRecordId() === r.id ? (isAr() ? 'جاري الرفع...' : 'Uploading...') : (isAr() ? 'رفع تحليل أو أشعة' : 'Upload Lab / X-Ray') }}</span>
+                  <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+                         [disabled]="uploadingRecordId() === r.id"
+                         (change)="onPatientFileSelected(r, $event)">
+                </label>
+              </div>
+
+              <div *ngIf="r.attachments.length === 0" class="text-xs text-surface-400">
+                {{ isAr() ? 'لا توجد مرفقات أو تحاليل مرفوعة بعد' : 'No lab results or attachments uploaded yet.' }}
+              </div>
+              <div *ngIf="r.attachments.length > 0" class="grid sm:grid-cols-2 gap-2">
+                <a *ngFor="let a of r.attachments" [href]="a.fileUrl" target="_blank" rel="noopener"
+                   class="flex items-center gap-2.5 p-2.5 rounded-xl border border-surface-200/70 dark:border-surface-700 hover:border-[#0D9488] hover:bg-[#eef9fa]/50 dark:hover:bg-surface-800 transition text-xs">
+                  <span class="w-8 h-8 rounded-lg bg-surface-100 dark:bg-surface-800 text-[#0A4D68] dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <mat-icon class="!text-[18px]">description</mat-icon>
+                  </span>
+                  <span class="flex-1 font-semibold text-surface-800 dark:text-surface-100 truncate">{{ a.fileName }}</span>
+                  <span class="text-[11px] text-surface-400 shrink-0">{{ (a.fileSize / 1024).toFixed(1) }} KB</span>
+                </a>
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="mt-4">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <h4 class="font-semibold text-sm">{{ 'DOCTOR_PORTAL.ATTACHMENTS' | translate }}</h4>
-            <label class="btn-secondary btn-sm cursor-pointer !py-1 !px-2.5 text-xs">
-              <mat-icon class="!text-[15px]">upload_file</mat-icon>
-              <span>{{ uploadingRecordId() === r.id ? 'Uploading...' : 'Upload Lab / X-Ray' }}</span>
-              <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                     [disabled]="uploadingRecordId() === r.id"
-                     (change)="onPatientFileSelected(r, $event)">
-            </label>
-          </div>
-          <div *ngIf="r.attachments.length === 0" class="text-xs text-slate-400">No attachments yet.</div>
-          <div *ngIf="r.attachments.length > 0" class="space-y-2">
-            <a *ngFor="let a of r.attachments" [href]="a.fileUrl" target="_blank" rel="noopener"
-               class="flex items-center gap-2 p-2 rounded-lg border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition text-sm">
-              <mat-icon class="text-slate-500 dark:text-slate-400">attach_file</mat-icon>
-              <span class="flex-1 truncate">{{ a.fileName }}</span>
-              <span class="text-xs text-slate-500 dark:text-slate-400">{{ (a.fileSize / 1024).toFixed(1) }} KB</span>
-            </a>
-          </div>
-        </div>
-      </article>
+        </article>
+      </div>
     </div>
   `
 })
 export class MedicalRecordsComponent implements OnInit {
   private data = inject(DataService);
-  private snack = inject(MatSnackBar);
+  private toast = inject(ToastService);
+  private lang = inject(LanguageService);
   private translate = inject(TranslateService);
 
   loading = signal(true);
   patient = signal<PatientDto | null>(null);
   records = signal<MedicalRecordDto[]>([]);
   uploadingRecordId = signal<number | null>(null);
+  search = signal('');
+
+  isAr = computed(() => this.lang.currentLang() === 'ar');
+
+  filteredRecords = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) return this.records();
+    return this.records().filter(r =>
+      (r.doctorName || '').toLowerCase().includes(q) ||
+      (r.diagnosis || '').toLowerCase().includes(q) ||
+      (r.chiefComplaint || '').toLowerCase().includes(q) ||
+      (r.prescriptions || []).some(p => (p.medicationName || '').toLowerCase().includes(q))
+    );
+  });
+
+  initials(name: string): string {
+    return (name || '?').split(' ').filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  }
+
+  formatRecordDate(iso: string): string {
+    return new Date(iso).toLocaleDateString(this.isAr() ? 'ar-EG' : 'en-US', {
+      weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
+    });
+  }
 
   onPatientFileSelected(record: MedicalRecordDto, event: Event) {
     const input = event.target as HTMLInputElement;
@@ -128,13 +275,13 @@ export class MedicalRecordsComponent implements OnInit {
           this.records.update(list => list.map(r => r.id === record.id
             ? { ...r, attachments: [...r.attachments, res.data!] }
             : r));
-          this.snack.open('File uploaded successfully.', 'OK', { duration: 2500 });
+          this.toast.success(this.isAr() ? 'تم رفع الملف بنجاح' : 'File uploaded successfully.');
         }
       },
       error: err => {
         this.uploadingRecordId.set(null);
         input.value = '';
-        this.snack.open(err?.error?.message || 'Upload failed.', 'OK', { duration: 3500 });
+        this.toast.error(err?.error?.message || (this.isAr() ? 'فشل رفع الملف' : 'Upload failed.'));
       }
     });
   }
@@ -353,7 +500,7 @@ export class MedicalRecordsComponent implements OnInit {
       const stamp = new Date(r.recordDate).toISOString().slice(0, 10);
       pdf.save(`RX_${mrn}_${stamp}.pdf`);
 
-      this.snack.open(this.translate.instant('PATIENT.RX_DOWNLOADED'), this.translate.instant('COMMON.OK'), { duration: 2500 });
+      this.toast.success(this.translate.instant('PATIENT.RX_DOWNLOADED'));
     } finally {
       // Clean up the off-screen DOM.
       document.body.removeChild(container);
