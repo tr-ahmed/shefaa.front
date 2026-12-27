@@ -135,10 +135,42 @@ import {
     <!-- ═══════════════ Row: Doctor Performance + Status Breakdown ═══════════════ -->
     <div class="grid lg:grid-cols-3 gap-6 mb-6">
       <!-- Doctor Performance -->
-      <div class="lg:col-span-2 card p-6">
-        <h3 class="font-semibold text-lg text-slate-900 dark:text-white mb-5">{{ 'ADMIN.DOCTOR_PERFORMANCE' | translate }}</h3>
+      <div class="lg:col-span-2 card p-4 sm:p-6">
+        <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white mb-4 sm:mb-5">{{ 'ADMIN.DOCTOR_PERFORMANCE' | translate }}</h3>
         <div *ngIf="report()?.doctorPerformance?.length === 0" class="empty-state">{{ 'ADMIN.NO_DOCTOR_DATA' | translate }}</div>
-        <div *ngIf="report()?.doctorPerformance?.length" class="overflow-x-auto">
+
+        <!-- Mobile Doctor Performance Cards -->
+        <div *ngIf="report()?.doctorPerformance?.length" class="md:hidden space-y-3">
+          <div *ngFor="let d of report()!.doctorPerformance" class="rounded-2xl border border-surface-200/80 dark:border-surface-800 bg-surface-50/60 dark:bg-surface-800/40 p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-surface-900 dark:text-white truncate">{{ d.doctorName }}</div>
+                <div class="text-[11px] text-surface-500 truncate">{{ d.specialtyName }}</div>
+              </div>
+              <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-bold shrink-0"
+                    [class]="d.completionRate >= 80 ? 'badge-success' : d.completionRate >= 50 ? 'badge-warning' : 'badge-danger'">
+                {{ d.completionRate }}%
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-surface-200/60 dark:border-surface-700/60">
+              <div>
+                <div class="text-[10px] text-surface-400">{{ 'ADMIN.TOTAL' | translate }}</div>
+                <div class="text-sm font-extrabold text-surface-900 dark:text-white">{{ d.totalAppointments }}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-surface-400">{{ 'ADMIN.COMPLETED' | translate }}</div>
+                <div class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">{{ d.completedAppointments }}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-surface-400">{{ 'ADMIN.REVENUE' | translate }}</div>
+                <div class="text-sm font-extrabold text-[#0A4D68] dark:text-teal-300">{{ d.revenue | number:'1.0-0' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div *ngIf="report()?.doctorPerformance?.length" class="hidden md:block overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
               <tr class="text-start text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">

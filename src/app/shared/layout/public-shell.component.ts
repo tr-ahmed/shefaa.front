@@ -108,9 +108,45 @@ import { LanguageService } from '../../core/services/language.service';
       </header>
 
       <!-- Content -->
-      <main class="flex-1">
+      <main class="flex-1 pb-20 md:pb-0">
         <router-outlet></router-outlet>
       </main>
+
+      <!-- Mobile Floating Bottom Navigation (Public Portal) -->
+      <nav class="md:hidden fixed bottom-2.5 inset-x-3 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border border-surface-200/80 dark:border-surface-800 rounded-[22px] shadow-[0_12px_30px_-8px_rgba(11,31,46,0.25)] p-1.5">
+        <div class="grid grid-cols-5 gap-0.5">
+          <a routerLink="/" routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold" [routerLinkActiveOptions]="{exact:true}"
+             class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
+            <mat-icon class="!text-[20px] !w-5 !h-5">home</mat-icon>
+            <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.HOME' | translate }}</span>
+          </a>
+          <a routerLink="/doctors" routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold"
+             class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
+            <mat-icon class="!text-[20px] !w-5 !h-5">medical_services</mat-icon>
+            <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.DOCTORS' | translate }}</span>
+          </a>
+          <a routerLink="/clinics" routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold"
+             class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
+            <mat-icon class="!text-[20px] !w-5 !h-5">local_hospital</mat-icon>
+            <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.CLINICS' | translate }}</span>
+          </a>
+          <a routerLink="/pricing" routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold"
+             class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
+            <mat-icon class="!text-[20px] !w-5 !h-5">workspace_premium</mat-icon>
+            <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.PRICING' | translate }}</span>
+          </a>
+          <a *ngIf="!auth.isAuthenticated()" routerLink="/auth/login"
+             class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
+            <mat-icon class="!text-[20px] !w-5 !h-5">login</mat-icon>
+            <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.LOGIN' | translate }}</span>
+          </a>
+          <button *ngIf="auth.isAuthenticated()" type="button" (click)="goDashboard()"
+                  class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[#0A4D68] dark:text-teal-300 font-bold">
+            <mat-icon class="!text-[20px] !w-5 !h-5">space_dashboard</mat-icon>
+            <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.DASHBOARD' | translate }}</span>
+          </button>
+        </div>
+      </nav>
 
       <!-- Footer -->
       <footer class="border-t border-surface-100 dark:border-surface-800 bg-surface-50 dark:bg-surface-900 mt-16">

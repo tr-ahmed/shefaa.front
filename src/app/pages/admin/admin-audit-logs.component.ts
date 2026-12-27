@@ -49,7 +49,23 @@ import { AuditLogDto } from '../../core/models';
         <mat-icon class="icon">policy</mat-icon>
         <p>No audit log entries match your filter.</p>
       </div>
-      <div *ngIf="!loading() && logs().length > 0" class="overflow-x-auto">
+      <!-- Mobile Audit Log Cards -->
+      <div *ngIf="!loading() && logs().length > 0" class="md:hidden divide-y divide-surface-100 dark:divide-surface-800">
+        <div *ngFor="let log of logs()" class="p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-surface-900 dark:text-white truncate">{{ log.userEmail || log.userId || 'System' }}</div>
+              <div class="text-[11px] text-surface-400">{{ log.userRole }} · {{ log.createdAt | date:'short' }}</div>
+            </div>
+            <span class="badge badge-info shrink-0">{{ log.action }}</span>
+          </div>
+          <div class="text-xs font-mono text-[#0A4D68] dark:text-teal-300">{{ log.entityName }} #{{ log.entityId }}</div>
+          <p *ngIf="log.details" class="text-xs text-surface-600 dark:text-surface-300 leading-relaxed">{{ log.details }}</p>
+        </div>
+      </div>
+
+      <!-- Desktop Table -->
+      <div *ngIf="!loading() && logs().length > 0" class="hidden md:block overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-surface-50 dark:bg-surface-800 text-surface-600 dark:text-surface-300 text-xs uppercase">
             <tr>

@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -16,7 +17,7 @@ interface NavItem {
   icon: string;
   route: string;
   roles?: string[];
-  group?: 'main' | 'manage' | 'account';
+  group?: 'main' | 'manage';
 }
 
 @Component({
@@ -60,7 +61,6 @@ interface NavItem {
 
         <!-- Grouped Navigation Links -->
         <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-5">
-          <!-- Main Group -->
           <div class="space-y-1">
             <a *ngFor="let item of mainNav(); trackBy: trackNav"
                [routerLink]="item.route"
@@ -72,7 +72,6 @@ interface NavItem {
             </a>
           </div>
 
-          <!-- Management Group -->
           <div *ngIf="manageNav().length > 0" class="space-y-1">
             <div class="px-3.5 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-surface-400 dark:text-surface-500">
               {{ lang.currentLang() === 'ar' ? 'الإدارة والأدوات' : 'Management' }}
@@ -124,23 +123,24 @@ interface NavItem {
       <!-- ══════════════════════ MAIN WORKSPACE ══════════════════════ -->
       <div class="flex-1 min-w-0 flex flex-col">
 
-        <!-- Calm Frosted Top Header (Unified Light/Dark on Mobile & Desktop) -->
-        <header class="sticky top-0 z-20 h-16 bg-white/85 dark:bg-surface-900/85 backdrop-blur-xl border-b border-surface-200/70 dark:border-surface-800/80 px-3 sm:px-5 lg:px-8 flex items-center justify-between gap-3">
-          <!-- Start: Mobile Menu + Brand / Desktop Active Context -->
+        <!-- Native Mobile App Bar (<lg) / Calm Frosted Topbar (lg+) -->
+        <header class="sticky top-0 z-20 h-14 lg:h-16 bg-white/90 dark:bg-surface-900/90 backdrop-blur-xl border-b border-surface-200/70 dark:border-surface-800/80 px-3.5 sm:px-5 lg:px-8 flex items-center justify-between gap-3">
+
+          <!-- Start: Mobile Active Page Context / Desktop Role Pill -->
           <div class="flex items-center gap-2.5 min-w-0">
-            <button type="button" (click)="mobileOpen.set(!mobileOpen())" aria-label="Menu"
-                    class="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors">
-              <mat-icon>menu</mat-icon>
-            </button>
-
-            <a routerLink="/" class="lg:hidden flex items-center gap-2 min-w-0">
-              <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center shrink-0">
-                <mat-icon class="!text-[17px] !w-[17px] !h-[17px]">medical_services</mat-icon>
-              </div>
-              <span class="font-black text-surface-900 dark:text-white text-base tracking-tight truncate">{{ 'APP_NAME' | translate }}</span>
+            <a routerLink="/" class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center shadow-sm shrink-0">
+              <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">medical_services</mat-icon>
             </a>
+            <div class="lg:hidden min-w-0 leading-tight">
+              <div class="font-extrabold text-surface-900 dark:text-white text-sm truncate">
+                {{ activeNavLabel() | translate }}
+              </div>
+              <div class="text-[10px] font-semibold text-[#0D9488] dark:text-teal-400 truncate">
+                {{ roleLabel() | translate }}
+              </div>
+            </div>
 
-            <!-- Desktop Subtle Workspace Indicator -->
+            <!-- Desktop Workspace Indicator -->
             <div class="hidden lg:flex items-center gap-2.5">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-100 dark:bg-surface-800 text-xs font-bold text-surface-600 dark:text-surface-300">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -150,103 +150,152 @@ interface NavItem {
             </div>
           </div>
 
-          <!-- End: Calm Utility Pills -->
+          <!-- End: Utility Actions -->
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <!-- Language Pill -->
+            <!-- Language Pill (Desktop) -->
             <button type="button" (click)="lang.toggle()"
                     [matTooltip]="lang.currentLang() === 'en' ? 'العربية' : 'English'"
-                    class="h-9 px-3 rounded-xl bg-surface-100/80 dark:bg-surface-800 hover:bg-surface-200/70 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                    class="hidden sm:inline-flex h-9 px-3 rounded-xl bg-surface-100/80 dark:bg-surface-800 hover:bg-surface-200/70 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-200 text-xs font-bold items-center gap-1.5 transition-colors">
               <mat-icon class="!text-[16px] !w-4 !h-4 text-[#0D9488]">translate</mat-icon>
               <span>{{ lang.currentLang() === 'en' ? 'عربي' : 'EN' }}</span>
             </button>
 
-            <!-- Theme Toggle -->
+            <!-- Theme Toggle (Desktop) -->
             <button type="button" (click)="theme.toggle()"
                     [matTooltip]="(theme.isDark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate"
-                    class="w-9 h-9 rounded-xl bg-surface-100/80 dark:bg-surface-800 hover:bg-surface-200/70 dark:hover:bg-surface-700 text-surface-600 dark:text-surface-300 inline-flex items-center justify-center transition-colors">
+                    class="hidden sm:inline-flex w-9 h-9 rounded-xl bg-surface-100/80 dark:bg-surface-800 hover:bg-surface-200/70 dark:hover:bg-surface-700 text-surface-600 dark:text-surface-300 items-center justify-center transition-colors">
               <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
             </button>
 
             <!-- Notifications -->
             <app-notification-bell></app-notification-bell>
 
-            <!-- Mobile User Avatar -->
-            <button type="button" [matMenuTriggerFor]="userMenu" aria-label="User menu"
-                    class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center text-xs font-extrabold shadow-sm">
+            <!-- Mobile Quick Account Sheet Trigger -->
+            <button type="button" (click)="mobileSheetOpen.set(true)" aria-label="Account & Menu"
+                    class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center text-xs font-extrabold shadow-sm active:scale-95 transition-transform">
               {{ initials() }}
             </button>
           </div>
         </header>
 
-        <!-- ══════════════════════ MOBILE SLIDE DRAWER ══════════════════════ -->
-        <div *ngIf="mobileOpen()" class="lg:hidden fixed inset-0 z-50">
-          <div class="absolute inset-0 bg-[#0B1F2E]/40 backdrop-blur-sm" (click)="mobileOpen.set(false)"></div>
-          <aside class="absolute inset-y-0 start-0 w-[290px] max-w-[85vw] bg-white dark:bg-surface-900 shadow-2xl flex flex-col animate-slide-in"
-                 (click)="$event.stopPropagation()">
-            <div class="p-4 flex items-center justify-between border-b border-surface-100 dark:border-surface-800">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center">
-                  <mat-icon class="!text-[18px]">medical_services</mat-icon>
+        <!-- ══════════════════════ PAGE CONTENT ══════════════════════ -->
+        <main class="flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 pb-28 lg:py-7 max-w-[1440px] w-full mx-auto animate-fade-in">
+          <router-outlet></router-outlet>
+        </main>
+
+        <!-- ══════════════════════ NATIVE MOBILE BOTTOM DOCK (WITH CENTER FAB) ══════════════════════ -->
+        <nav class="lg:hidden fixed bottom-2.5 inset-x-3 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border border-surface-200/80 dark:border-surface-800 rounded-[22px] shadow-[0_12px_32px_-8px_rgba(11,31,46,0.28)] px-1.5 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))]">
+          <div class="grid grid-cols-5 items-end gap-0.5">
+            <!-- First 2 Tabs -->
+            <a *ngFor="let item of dockLeft(); trackBy: trackNav"
+               [routerLink]="item.route"
+               routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold"
+               [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 transition-colors min-w-0">
+              <mat-icon class="!text-[21px] !w-[21px] !h-[21px]">{{ item.icon }}</mat-icon>
+              <span class="text-[10px] leading-tight truncate max-w-full">{{ item.label | translate }}</span>
+            </a>
+
+            <!-- Elevated Center Primary Action FAB -->
+            <div class="flex flex-col items-center justify-center -mt-6">
+              <a *ngIf="quickAction() as qa"
+                 [routerLink]="qa.route"
+                 class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-[#0B1F2E] via-[#0A4D68] to-[#0D9488] text-white shadow-[0_10px_24px_-6px_rgba(13,148,136,0.65)] ring-4 ring-white dark:ring-surface-900 flex items-center justify-center active:scale-90 transition-transform">
+                <mat-icon class="!text-[24px] !w-6 !h-6">{{ qa.icon }}</mat-icon>
+              </a>
+              <span *ngIf="quickAction() as qa" class="text-[10px] font-bold text-[#0A4D68] dark:text-teal-300 mt-1 truncate max-w-full">
+                {{ qa.label | translate }}
+              </span>
+            </div>
+
+            <!-- 3rd Tab -->
+            <a *ngIf="dockRight() as rightItem"
+               [routerLink]="rightItem.route"
+               routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold"
+               [routerLinkActiveOptions]="{exact: rightItem.route === baseRoute()}"
+               class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 transition-colors min-w-0">
+              <mat-icon class="!text-[21px] !w-[21px] !h-[21px]">{{ rightItem.icon }}</mat-icon>
+              <span class="text-[10px] leading-tight truncate max-w-full">{{ rightItem.label | translate }}</span>
+            </a>
+            <div *ngIf="!dockRight()"></div>
+
+            <!-- More / App Launcher Bottom Sheet Trigger -->
+            <button type="button"
+                    (click)="mobileSheetOpen.set(true)"
+                    class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-colors min-w-0"
+                    [ngClass]="mobileSheetOpen() ? 'text-[#0D9488] font-bold' : 'text-surface-500 dark:text-surface-400'">
+              <mat-icon class="!text-[21px] !w-[21px] !h-[21px]">grid_view</mat-icon>
+              <span class="text-[10px] leading-tight truncate max-w-full">{{ lang.currentLang() === 'ar' ? 'القائمة' : 'Menu' }}</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- ══════════════════════ NATIVE MOBILE BOTTOM SHEET (ALL ROLE TOOLS) ══════════════════════ -->
+        <div *ngIf="mobileSheetOpen()" class="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
+          <div class="absolute inset-0 bg-[#0B1F2E]/50 backdrop-blur-sm" (click)="mobileSheetOpen.set(false)"></div>
+
+          <div class="relative z-10 bg-white dark:bg-surface-900 rounded-t-[28px] shadow-2xl border-t border-surface-200/80 dark:border-surface-800 max-h-[85vh] flex flex-col animate-sheet-up"
+               (click)="$event.stopPropagation()">
+            <!-- Tactile Drag Handle -->
+            <div class="pt-3 pb-1 flex justify-center" (click)="mobileSheetOpen.set(false)">
+              <div class="w-11 h-1.5 rounded-full bg-surface-200 dark:bg-surface-700"></div>
+            </div>
+
+            <!-- User Profile Banner -->
+            <div class="px-5 py-3 flex items-center justify-between gap-3 border-b border-surface-100 dark:border-surface-800">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+                  {{ initials() }}
                 </div>
-                <div>
-                  <div class="font-black text-surface-900 dark:text-white text-sm">{{ 'APP_NAME' | translate }}</div>
-                  <div class="text-[11px] text-[#0D9488] font-semibold">{{ roleLabel() | translate }}</div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm text-surface-900 dark:text-white truncate">{{ auth.user()?.fullName }}</div>
+                  <div class="text-xs text-[#0D9488] dark:text-teal-400 font-semibold truncate">{{ roleLabel() | translate }}</div>
                 </div>
               </div>
-              <button type="button" (click)="mobileOpen.set(false)"
-                      class="w-8 h-8 rounded-xl bg-surface-100 dark:bg-surface-800 text-surface-500 flex items-center justify-center">
+              <button type="button" (click)="mobileSheetOpen.set(false)"
+                      class="w-9 h-9 rounded-xl bg-surface-100 dark:bg-surface-800 text-surface-500 flex items-center justify-center shrink-0">
                 <mat-icon class="!text-lg">close</mat-icon>
               </button>
             </div>
 
-            <div class="p-3 space-y-1 flex-1 overflow-y-auto">
-              <a *ngFor="let item of visibleNav(); trackBy: trackNav"
-                 [routerLink]="item.route"
-                 routerLinkActive="nav-active"
-                 [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
-                 (click)="mobileOpen.set(false)"
-                 class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-all">
-                <mat-icon class="nav-icon !text-[20px] !w-5 !h-5 text-surface-400">{{ item.icon }}</mat-icon>
-                <span>{{ item.label | translate }}</span>
-              </a>
-            </div>
+            <!-- 3-Column App Launcher Grid (One-Thumb Reachable) -->
+            <div class="p-4 overflow-y-auto space-y-4">
+              <div class="grid grid-cols-3 gap-2.5">
+                <a *ngFor="let item of visibleNav(); trackBy: trackNav"
+                   [routerLink]="item.route"
+                   routerLinkActive="!bg-[#eef9fa] !border-[#0D9488]/40 !text-[#0A4D68] dark:!bg-teal-950/60 dark:!text-teal-300"
+                   [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
+                   (click)="mobileSheetOpen.set(false)"
+                   class="flex flex-col items-center justify-center text-center gap-2 p-3.5 rounded-2xl bg-surface-50/90 dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-700/70 text-surface-700 dark:text-surface-200 active:scale-95 transition-all">
+                  <div class="w-10 h-10 rounded-xl bg-white dark:bg-surface-900 shadow-sm border border-surface-100 dark:border-surface-700 flex items-center justify-center text-[#0D9488]">
+                    <mat-icon class="!text-[20px]">{{ item.icon }}</mat-icon>
+                  </div>
+                  <span class="text-[11px] font-bold leading-tight line-clamp-2">{{ item.label | translate }}</span>
+                </a>
+              </div>
 
-            <div class="p-3 border-t border-surface-100 dark:border-surface-800 space-y-1.5">
-              <button type="button" (click)="auth.logout()"
-                      class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-bold text-sm">
-                <mat-icon class="!text-[18px]">logout</mat-icon>
-                <span>{{ 'NAV.LOGOUT' | translate }}</span>
-              </button>
+              <!-- Quick Preferences & Logout Row -->
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-100 dark:border-surface-800">
+                <button type="button" (click)="lang.toggle()"
+                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 text-xs font-bold active:scale-95 transition-all">
+                  <mat-icon class="!text-[17px] text-[#0D9488]">translate</mat-icon>
+                  <span>{{ lang.currentLang() === 'en' ? 'العربية' : 'English' }}</span>
+                </button>
+                <button type="button" (click)="theme.toggle()"
+                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 text-xs font-bold active:scale-95 transition-all">
+                  <mat-icon class="!text-[17px] text-amber-500">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+                  <span>{{ (theme.isDark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate }}</span>
+                </button>
+                <button type="button" (click)="mobileSheetOpen.set(false); auth.logout()"
+                        class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-bold active:scale-95 transition-all">
+                  <mat-icon class="!text-[17px]">logout</mat-icon>
+                  <span>{{ 'NAV.LOGOUT' | translate }}</span>
+                </button>
+              </div>
             </div>
-          </aside>
+          </div>
         </div>
 
-        <!-- ══════════════════════ PAGE CONTENT ══════════════════════ -->
-        <main class="flex-1 px-3.5 sm:px-6 lg:px-8 pt-5 pb-28 lg:py-7 max-w-[1440px] w-full mx-auto animate-fade-in">
-          <router-outlet></router-outlet>
-        </main>
-
-        <!-- ══════════════════════ FLOATING MOBILE BOTTOM NAV ══════════════════════ -->
-        <nav class="lg:hidden fixed bottom-2.5 inset-x-3 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border border-surface-200/80 dark:border-surface-800 rounded-2xl shadow-[0_10px_30px_-8px_rgba(11,31,46,0.22)] p-1.5">
-          <div class="grid gap-1" [style.grid-template-columns]="'repeat(' + (mobileBottomNav().length + (hasMoreMobileNav() ? 1 : 0)) + ', minmax(0, 1fr))'">
-            <a *ngFor="let item of mobileBottomNav(); trackBy: trackNav"
-               [routerLink]="item.route"
-               routerLinkActive="!text-[#0D9488] dark:!text-teal-300 !bg-[#eef9fa] dark:!bg-teal-950/60 font-bold"
-               [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
-               class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 transition-all min-w-0">
-              <mat-icon class="!text-[20px] !w-5 !h-5">{{ item.icon }}</mat-icon>
-              <span class="text-[10px] leading-tight truncate max-w-full">{{ item.label | translate }}</span>
-            </a>
-
-            <button *ngIf="hasMoreMobileNav()"
-                    type="button"
-                    (click)="mobileOpen.set(true)"
-                    class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors min-w-0">
-              <mat-icon class="!text-[20px] !w-5 !h-5">apps</mat-icon>
-              <span class="text-[10px] leading-tight truncate max-w-full">{{ 'COMMON.ALL' | translate }}</span>
-            </button>
-          </div>
-        </nav>
       </div>
     </div>
   `,
@@ -274,7 +323,14 @@ export class AppShellComponent {
   theme = inject(ThemeService);
   router = inject(Router);
 
-  mobileOpen = signal(false);
+  mobileSheetOpen = signal(false);
+  currentUrl = signal(this.router.url);
+
+  constructor() {
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe(e => this.currentUrl.set(e.urlAfterRedirects));
+  }
 
   private allNav: NavItem[] = [
     { label: 'NAV.DASHBOARD', icon: 'space_dashboard', route: '/patient/dashboard', roles: ['Patient'], group: 'main' },
@@ -324,15 +380,29 @@ export class AppShellComponent {
 
   mainNav = computed(() => this.visibleNav().filter(n => n.group === 'main'));
   manageNav = computed(() => this.visibleNav().filter(n => n.group !== 'main'));
-  mobileBottomNav = computed(() => this.visibleNav().slice(0, 4));
-  hasMoreMobileNav = computed(() => this.visibleNav().length > 4);
 
   quickAction = computed(() => {
     const roles = this.auth.roles();
-    if (roles.includes('Patient')) return { label: 'PATIENT.QUICK_BOOK', icon: 'add', route: '/patient/book' };
+    if (roles.includes('Patient')) return { label: 'NAV.BOOK_NOW', icon: 'add', route: '/patient/book' };
     if (roles.includes('Doctor')) return { label: 'NAV.QUEUE', icon: 'groups', route: '/doctor/queue' };
-    if (roles.includes('ClinicAdmin') || roles.includes('SystemAdmin')) return { label: 'NAV.REPORTS', icon: 'analytics', route: '/admin/reports' };
+    if (roles.includes('ClinicStaff')) return { label: 'NAV.QUEUE', icon: 'groups', route: '/admin/queue' };
+    if (roles.includes('ClinicAdmin') || roles.includes('SystemAdmin')) return { label: 'NAV.APPOINTMENTS', icon: 'calendar_today', route: '/admin/appointments' };
     return null;
+  });
+
+  // Dock tabs excluding the elevated center quickAction route so no tab is duplicated
+  private dockCandidates = computed(() => {
+    const qaRoute = this.quickAction()?.route;
+    return this.visibleNav().filter(n => n.route !== qaRoute);
+  });
+
+  dockLeft = computed(() => this.dockCandidates().slice(0, 2));
+  dockRight = computed(() => this.dockCandidates()[2] ?? null);
+
+  activeNavLabel = computed(() => {
+    const url = this.currentUrl().split('?')[0];
+    const match = this.visibleNav().find(n => url === n.route || url.startsWith(n.route + '/'));
+    return match?.label ?? 'NAV.DASHBOARD';
   });
 
   baseRoute = computed(() => {

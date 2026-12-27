@@ -423,8 +423,31 @@ html.dark .mat-mdc-tab-group { background-color: transparent; }
 html.dark .mat-mdc-tab { color: #94a3b8; }
 html.dark .mat-mdc-tab.mdc-tab--active { color: #2dd4bf; }
 
-/* Mobile-safe touch scroll for all tables inside cards */
+/* Mobile-safe touch scroll, anti-zoom, and native dialog sizing */
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-sheet-up {
+  animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (max-width: 767px) {
+  html, body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a, button {
+    touch-action: manipulation;
+  }
+  input.input, select.input, textarea.input {
+    font-size: 16px !important;
+  }
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    border-radius: 24px !important;
+    max-width: 94vw !important;
+  }
   .overflow-x-auto {
     -webkit-overflow-scrolling: touch;
   }
