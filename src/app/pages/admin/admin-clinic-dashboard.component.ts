@@ -17,115 +17,120 @@ import {
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule, MatSelectModule, FormsModule, TranslateModule],
   template: `
-    <!-- Executive Clinic Hero Banner -->
-    <section class="dash-hero animate-fade-in">
-      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div class="space-y-1.5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-xs font-semibold text-teal-100 backdrop-blur-sm">
-            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
-            <span>{{ 'ADMIN.DASHBOARD_TITLE' | translate }}</span>
+    <!-- ══════════════ 1. Airy Editorial Facility Header ══════════════ -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pt-1 animate-fade-in">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold text-surface-500 dark:text-surface-400 mb-1">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eef9fa] dark:bg-teal-950/60 text-[#0A4D68] dark:text-teal-300 font-bold text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488]"></span>
+            {{ 'ROLES.ClinicAdmin' | translate }}
+          </span>
+          <span class="text-surface-300 dark:text-surface-600">•</span>
+          <span>{{ today() }}</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-surface-900 dark:text-white tracking-tight">
+          {{ report()?.summary?.clinicName || ('ADMIN.MY_CLINIC' | translate) }}
+        </h1>
+      </div>
+
+      <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
+        <select [(ngModel)]="selectedMonths" (change)="reload()"
+                class="w-full sm:w-auto px-4 py-2.5 rounded-full bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-[#0D9488] cursor-pointer shadow-sm">
+          <option [value]="3">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
+          <option [value]="6">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
+          <option [value]="12">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
+          <option [value]="24">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
+        </select>
+        <button (click)="exportExcel()" [disabled]="!report()"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0B1F2E] hover:bg-[#0A4D68] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] text-white font-bold text-xs sm:text-sm shadow-[0_8px_20px_-6px_rgba(11,31,46,0.45)] disabled:opacity-50 transition-all">
+          <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
+          <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════ 2. Hero Bento Row: Facility Revenue Spotlight + 2x2 Metrics ══════════════ -->
+    <section class="grid lg:grid-cols-12 gap-5 mb-6 animate-fade-in">
+
+      <!-- Obsidian Revenue & Rates Spotlight (5 cols) -->
+      <div class="lg:col-span-5 bento-dark flex flex-col justify-between gap-5">
+        <div class="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -start-12 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl"></div>
+
+        <div class="relative z-10">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-teal-200/85">{{ 'ADMIN.REVENUE_MONTH' | translate }}</div>
+          <div class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1.5 tabular-nums">
+            {{ cs()?.revenueThisMonth ?? 0 | number:'1.0-0' }}
+            <span class="text-sm font-semibold text-teal-200/80">{{ 'COMMON.CURRENCY' | translate }}</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            {{ report()?.summary?.clinicName || ('ADMIN.MY_CLINIC' | translate) }}
-          </h1>
-          <p class="text-xs sm:text-sm text-teal-50/85">{{ today() }}</p>
+          <div class="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold"
+               [ngClass]="(cs()?.revenueGrowthPercent ?? 0) >= 0 ? 'bg-emerald-400/20 text-emerald-200' : 'bg-red-400/20 text-red-200'">
+            <mat-icon class="!text-[14px] !w-3.5 !h-3.5">{{ (cs()?.revenueGrowthPercent ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            <span>{{ cs()?.revenueGrowthPercent ?? 0 }}% {{ 'ADMIN.VS_LAST_MONTH' | translate }}</span>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
-          <select [(ngModel)]="selectedMonths" (change)="reload()"
-                  class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-white/12 border border-white/25 text-white text-xs sm:text-sm font-semibold focus:outline-none backdrop-blur-sm cursor-pointer">
-            <option [value]="3" class="text-surface-900">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
-            <option [value]="6" class="text-surface-900">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
-            <option [value]="12" class="text-surface-900">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
-            <option [value]="24" class="text-surface-900">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
-          </select>
-          <button (click)="exportExcel()" [disabled]="!report()"
-                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#0A4D68] font-extrabold text-xs sm:text-sm shadow-lg hover:bg-teal-50 disabled:opacity-50 transition-all">
-            <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
-            <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
-          </button>
+        <div class="relative z-10 space-y-3 pt-4 border-t border-white/15">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-white/75 font-medium">{{ 'ADMIN.COMPLETION_RATE' | translate }}</span>
+              <span class="font-extrabold text-emerald-300 tabular-nums">{{ cs()?.completionRate ?? 0 }}%</span>
+            </div>
+            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#14B8A6] to-emerald-400 rounded-full transition-all duration-500" [style.width.%]="cs()?.completionRate ?? 0"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-white/75 font-medium">{{ 'ADMIN.NOSHOW_RATE' | translate }}</span>
+              <span class="font-extrabold text-rose-300 tabular-nums">{{ cs()?.noShowRate ?? 0 }}%</span>
+            </div>
+            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-rose-400 rounded-full transition-all duration-500" [style.width.%]="cs()?.noShowRate ?? 0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2x2 Facility Metrics Bento Grid (7 cols) -->
+      <div class="lg:col-span-7 grid grid-cols-2 gap-3.5 sm:gap-4">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">{{ 'ADMIN.TODAY' | translate }}</span>
+            <div class="kpi-icon-brand"><mat-icon class="!text-[20px]">wb_sunny</mat-icon></div>
+          </div>
+          <div class="kpi-value">{{ cs()?.appointmentsToday ?? 0 }}</div>
+          <div class="kpi-meta">{{ 'NAV.APPOINTMENTS' | translate }}</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">{{ 'ADMIN.THIS_WEEK' | translate }}</span>
+            <div class="kpi-icon-teal"><mat-icon class="!text-[20px]">date_range</mat-icon></div>
+          </div>
+          <div class="kpi-value">{{ cs()?.appointmentsThisWeek ?? 0 }}</div>
+          <div class="kpi-meta">{{ cs()?.totalAppointments ?? 0 }} {{ 'ADMIN.TOTAL_APPTS_LOWER' | translate }}</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">{{ 'ADMIN.TOTAL_PATIENTS' | translate }}</span>
+            <div class="kpi-icon-emerald"><mat-icon class="!text-[20px]">people</mat-icon></div>
+          </div>
+          <div class="kpi-value">{{ cs()?.totalPatients ?? 0 }}</div>
+          <div class="kpi-meta text-[#0D9488] dark:text-teal-400">+{{ cs()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">{{ 'ADMIN.TOTAL_DOCTORS' | translate }}</span>
+            <div class="kpi-icon-amber"><mat-icon class="!text-[20px]">medical_information</mat-icon></div>
+          </div>
+          <div class="kpi-value">{{ cs()?.totalDoctors ?? 0 }}</div>
+          <div class="kpi-meta">{{ cs()?.totalAppointments ?? 0 }} {{ 'ADMIN.TOTAL_APPTS_LOWER' | translate }}</div>
         </div>
       </div>
     </section>
-
-    <!-- ═══════════════ Bento KPI Row 1: Core Metrics ═══════════════ -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-5">
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ 'ADMIN.TODAY' | translate }}</span>
-          <div class="kpi-icon-brand"><mat-icon class="!text-[20px]">wb_sunny</mat-icon></div>
-        </div>
-        <div class="kpi-value">{{ cs()?.appointmentsToday ?? 0 }}</div>
-        <div class="kpi-meta">{{ 'NAV.APPOINTMENTS' | translate }}</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ 'ADMIN.THIS_WEEK' | translate }}</span>
-          <div class="kpi-icon-teal"><mat-icon class="!text-[20px]">date_range</mat-icon></div>
-        </div>
-        <div class="kpi-value">{{ cs()?.appointmentsThisWeek ?? 0 }}</div>
-        <div class="kpi-meta">{{ cs()?.totalAppointments ?? 0 }} {{ 'ADMIN.TOTAL_APPTS_LOWER' | translate }}</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ 'ADMIN.REVENUE_MONTH' | translate }}</span>
-          <div class="kpi-icon-emerald"><mat-icon class="!text-[20px]">payments</mat-icon></div>
-        </div>
-        <div class="kpi-value text-emerald-700 dark:text-emerald-400">
-          {{ cs()?.revenueThisMonth ?? 0 | number:'1.0-0' }}
-          <span class="text-xs font-semibold text-surface-400">{{ 'COMMON.CURRENCY' | translate }}</span>
-        </div>
-        <div class="kpi-meta" [ngClass]="(cs()?.revenueGrowthPercent ?? 0) >= 0 ? '!text-emerald-600 dark:!text-emerald-400' : '!text-red-500'">
-          <mat-icon class="!text-[14px] !w-3.5 !h-3.5">{{ (cs()?.revenueGrowthPercent ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
-          <span>{{ cs()?.revenueGrowthPercent ?? 0 }}% {{ 'ADMIN.VS_LAST_MONTH' | translate }}</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ 'ADMIN.TOTAL_PATIENTS' | translate }}</span>
-          <div class="kpi-icon-brand"><mat-icon class="!text-[20px]">people</mat-icon></div>
-        </div>
-        <div class="kpi-value">{{ cs()?.totalPatients ?? 0 }}</div>
-        <div class="kpi-meta">+{{ cs()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
-      </div>
-    </div>
-
-    <!-- ═══════════════ Bento KPI Row 2: Rates & Doctors ═══════════════ -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ 'ADMIN.COMPLETION_RATE' | translate }}</span>
-          <div class="kpi-icon-emerald"><mat-icon class="!text-[20px]">task_alt</mat-icon></div>
-        </div>
-        <div class="kpi-value text-emerald-700 dark:text-emerald-400">{{ cs()?.completionRate ?? 0 }}%</div>
-        <div class="mt-3 h-2 bg-surface-100 dark:bg-surface-800 rounded-full overflow-hidden">
-          <div class="h-full bg-gradient-to-r from-[#0D9488] to-emerald-500 rounded-full transition-all duration-500" [style.width.%]="cs()?.completionRate ?? 0"></div>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ 'ADMIN.NOSHOW_RATE' | translate }}</span>
-          <div class="kpi-icon-red"><mat-icon class="!text-[20px]">person_off</mat-icon></div>
-        </div>
-        <div class="kpi-value text-red-600 dark:text-red-400">{{ cs()?.noShowRate ?? 0 }}%</div>
-        <div class="mt-3 h-2 bg-surface-100 dark:bg-surface-800 rounded-full overflow-hidden">
-          <div class="h-full bg-red-500 rounded-full transition-all duration-500" [style.width.%]="cs()?.noShowRate ?? 0"></div>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ 'ADMIN.TOTAL_DOCTORS' | translate }}</span>
-          <div class="kpi-icon-teal"><mat-icon class="!text-[20px]">medical_information</mat-icon></div>
-        </div>
-        <div class="kpi-value">{{ cs()?.totalDoctors ?? 0 }}</div>
-        <div class="kpi-meta">{{ cs()?.totalAppointments ?? 0 }} {{ 'ADMIN.TOTAL_APPTS_LOWER' | translate }}</div>
-      </div>
-    </div>
 
     <!-- ═══════════════ Row: Doctor Performance + Status Breakdown ═══════════════ -->
     <div class="grid lg:grid-cols-3 gap-6 mb-6">
