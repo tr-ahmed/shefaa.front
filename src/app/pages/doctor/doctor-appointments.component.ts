@@ -100,7 +100,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
         <input type="search"
                [ngModel]="search()"
                (ngModelChange)="search.set($event)"
-               [placeholder]="isAr() ? 'ابحث باسم المريض، العيادة، أو كود الحجز...' : 'Search patient, clinic, or code...'"
+               [placeholder]="isAr() ? 'ابحث باسم المريض، المنشأة الطبية، أو كود الحجز...' : 'Search patient, facility, or code...'"
                class="input ps-9 pe-8">
         <button *ngIf="search()" type="button" (click)="search.set('')"
                 class="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-surface-400 hover:text-surface-600">
@@ -223,7 +223,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
                 <span class="font-bold text-surface-800 dark:text-surface-200">{{ a.consultationFee }} {{ 'COMMON.CURRENCY' | translate }}</span>
                 <span class="w-2 h-2 rounded-full"
                       [ngClass]="a.isPaid ? 'bg-emerald-500' : 'bg-amber-400'"
-                      [matTooltip]="a.isPaid ? (isAr() ? 'مدفوع' : 'Paid') : (isAr() ? 'الدفع بالعيادة' : 'Unpaid')"></span>
+                      [matTooltip]="a.isPaid ? (isAr() ? 'مدفوع' : 'Paid') : (isAr() ? 'الدفع بالمنشأة' : 'Unpaid')"></span>
               </div>
             </div>
           </div>

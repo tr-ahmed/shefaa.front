@@ -55,7 +55,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           <input type="search"
                  [ngModel]="search()"
                  (ngModelChange)="search.set($event)"
-                 [placeholder]="isAr() ? 'ابحث باسم الطبيب، العيادة، أو كود الحجز...' : 'Search doctor, clinic, or code...'"
+                 [placeholder]="isAr() ? 'ابحث باسم الطبيب، المنشأة الطبية، أو كود الحجز...' : 'Search doctor, facility, or code...'"
                  class="input ps-9 pe-8 !rounded-full">
           <button *ngIf="search()" type="button" (click)="search.set('')"
                   class="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-surface-400 hover:text-surface-600">

@@ -18,7 +18,7 @@ import { ClinicDto, ClinicQueueSummaryDto, DoctorDto } from '../../core/models';
   template: `
     <div class="page-header">
       <div>
-        <h1 class="page-title">{{ isAr() ? 'قائمة الانتظار والحضور الفوري' : 'Clinic Queue & Walk-In' }}</h1>
+        <h1 class="page-title">{{ isAr() ? 'قائمة الانتظار والحضور الفوري' : 'Facility Queue & Walk-In' }}</h1>
         <p class="page-subtitle">{{ isAr() ? 'إدارة غرفة الانتظار اليومية، تسجيل الحضور، ونداء المريض التالي' : "Manage today's live waiting room, check-ins, and walk-in patients" }}</p>
       </div>
       <div class="flex flex-wrap gap-2">

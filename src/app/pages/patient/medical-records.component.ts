@@ -402,7 +402,7 @@ export class MedicalRecordsComponent implements OnInit {
       <div class="header">
         <div>
           <div class="brand">Shefaa</div>
-          <div style="font-size:11px;opacity:0.85;">${isArabic ? 'نظام إدارة العيادات الذكي' : 'Smart Clinic Management'}</div>
+          <div style="font-size:11px;opacity:0.85;">${isArabic ? 'منصة إدارة المنشآت الطبية الذكية' : 'Smart Medical Facilities Platform'}</div>
         </div>
         <div class="tagline">${isArabic ? 'روشتة طبية' : 'Medical Prescription'}</div>
       </div>
