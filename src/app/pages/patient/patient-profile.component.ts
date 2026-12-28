@@ -9,6 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
 import { ToastService } from '../../core/services/toast.service';
 import { PatientDto } from '../../core/models';
+import { normalizeArabicDigits, smartPhoneValidator } from '../../core/validators/smart-validators';
 
 const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
   { id: 1, label: 'A+', enumName: 'APositive' },
@@ -162,7 +163,9 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
               <div class="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label class="label">{{ 'PATIENT.PHONE_NUMBER' | translate }}</label>
-                  <input formControlName="phoneNumber" type="tel" inputmode="tel" dir="ltr" class="input" [placeholder]="'PATIENT.PHONE_NUMBER' | translate" autocomplete="tel">
+                  <input formControlName="phoneNumber" type="tel" inputmode="tel" dir="ltr" placeholder="01012345678"
+                         (input)="normalizeField('phoneNumber')" class="input" [class.input-error]="phoneError('phoneNumber')" autocomplete="tel">
+                  <small class="field-error" *ngIf="phoneError('phoneNumber')">{{ phoneError('phoneNumber') }}</small>
                 </div>
                 <div>
                   <label class="label">{{ 'PATIENT.EMERGENCY_CONTACT_NAME' | translate }}</label>
@@ -170,7 +173,9 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
                 </div>
                 <div class="sm:col-span-2">
                   <label class="label">{{ 'PATIENT.EMERGENCY_CONTACT_PHONE' | translate }}</label>
-                  <input formControlName="emergencyContactPhone" type="tel" inputmode="tel" dir="ltr" class="input sm:max-w-sm" [placeholder]="'PATIENT.PHONE_NUMBER' | translate" autocomplete="tel">
+                  <input formControlName="emergencyContactPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01012345678"
+                         (input)="normalizeField('emergencyContactPhone')" class="input sm:max-w-sm" [class.input-error]="phoneError('emergencyContactPhone')" autocomplete="tel">
+                  <small class="field-error" *ngIf="phoneError('emergencyContactPhone')">{{ phoneError('emergencyContactPhone') }}</small>
                 </div>
               </div>
             </div>
@@ -190,10 +195,20 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
                 <div>
                   <label class="label">{{ 'PATIENT.ALLERGIES' | translate }}</label>
                   <textarea formControlName="allergies" rows="2" class="input" [placeholder]="'PATIENT.ALLERGIES_PLACEHOLDER' | translate"></textarea>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button *ngFor="let chip of allergyChips()" type="button" (click)="appendChip('allergies', chip)" class="quick-chip">
+                      <mat-icon class="!text-[13px] !w-3.5 !h-3.5">add</mat-icon>{{ chip }}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label class="label">{{ 'PATIENT.CHRONIC_DISEASES' | translate }}</label>
                   <textarea formControlName="chronicDiseases" rows="2" class="input" [placeholder]="'PATIENT.CHRONIC_DISEASES_PLACEHOLDER' | translate"></textarea>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button *ngFor="let chip of conditionChips()" type="button" (click)="appendChip('chronicDiseases', chip)" class="quick-chip">
+                      <mat-icon class="!text-[13px] !w-3.5 !h-3.5">add</mat-icon>{{ chip }}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label class="label">{{ 'PATIENT.CURRENT_MEDICATIONS' | translate }}</label>
@@ -255,17 +270,53 @@ export class PatientProfileComponent implements OnInit {
 
   isAr = computed(() => this.lang.currentLang() === 'ar');
 
+  allergyChips = computed(() => this.isAr()
+    ? ['البنسلين', 'الأسبرين', 'حساسية موسمية', 'اللاكتوز', 'المكسرات']
+    : ['Penicillin', 'Aspirin', 'Seasonal Pollen', 'Lactose', 'Peanuts']);
+
+  conditionChips = computed(() => this.isAr()
+    ? ['السكري', 'ارتفاع ضغط الدم', 'الربو', 'أمراض القلب', 'الغدة الدرقية']
+    : ['Diabetes', 'Hypertension', 'Asthma', 'Heart Condition', 'Thyroid']);
+
   form = this.fb.nonNullable.group({
     bloodType: [0],
     allergies: [''],
     chronicDiseases: [''],
     currentMedications: [''],
     emergencyContactName: [''],
-    emergencyContactPhone: [''],
+    emergencyContactPhone: ['', [smartPhoneValidator()]],
     insuranceProvider: [''],
     insurancePolicyNumber: [''],
-    phoneNumber: ['']
-  });
+    phoneNumber: ['', [smartPhoneValidator()]]
+  }, { updateOn: 'change' });
+
+  normalizeField(field: 'phoneNumber' | 'emergencyContactPhone') {
+    const ctrl = this.form.controls[field];
+    const norm = normalizeArabicDigits(ctrl.value);
+    if (norm !== ctrl.value) {
+      ctrl.setValue(norm, { emitEvent: false });
+      ctrl.updateValueAndValidity();
+    }
+  }
+
+  phoneError(field: 'phoneNumber' | 'emergencyContactPhone'): string | null {
+    const c = this.form.controls[field];
+    if (!(c.dirty || c.touched) || c.valid) return null;
+    return this.isAr() ? 'أدخل رقم هاتف صحيح (مثل 01012345678)' : 'Enter a valid phone number (e.g. 01012345678)';
+  }
+
+  appendChip(field: 'allergies' | 'chronicDiseases', value: string) {
+    const ctrl = this.form.controls[field];
+    const current = (ctrl.value || '').trim();
+    if (!current) {
+      ctrl.setValue(value);
+      return;
+    }
+    const parts = current.split(/[،,]/).map(p => p.trim()).filter(Boolean);
+    if (!parts.includes(value)) {
+      ctrl.setValue([...parts, value].join(this.isAr() ? '، ' : ', '));
+    }
+  }
 
   ngOnInit() {
     this.data.getPatientMe().subscribe(p => {

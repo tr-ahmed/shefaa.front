@@ -9,11 +9,13 @@ import { DataService } from '../../core/services/data.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ClinicDto, ClinicStaffDto, CreateClinicStaffRequest, StaffRole } from '../../core/models';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
+import { PasswordStrengthComponent } from '../../shared/components/password-strength.component';
+import { normalizeArabicDigits, smartEmailValidator, smartPhoneValidator } from '../../core/validators/smart-validators';
 
 @Component({
   selector: 'app-admin-clinic-staff',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatButtonModule, TranslateModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatButtonModule, TranslateModule, PasswordStrengthComponent],
   template: `
     <div class="page-header">
       <div>
@@ -26,13 +28,13 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
       <!-- Left: Clinic selector + create form -->
       <div class="lg:col-span-1">
         <div class="card p-0 overflow-hidden">
-          <div class="relative h-1.5 bg-gradient-to-r from-violet-500 to-purple-400"></div>
+          <div class="card-accent-top"></div>
           <div class="p-5">
             <div class="flex items-center gap-2.5 mb-4">
-              <div class="w-9 h-9 rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300 flex items-center justify-center">
-                <mat-icon class="text-xl">local_hospital</mat-icon>
+              <div class="form-section-icon">
+                <mat-icon class="!text-[19px]">local_hospital</mat-icon>
               </div>
-              <span class="font-semibold text-slate-900 dark:text-white">{{ 'ADMIN.CLINIC_STAFF.SELECT_CLINIC' | translate }}</span>
+              <span class="font-bold text-slate-900 dark:text-white">{{ 'ADMIN.CLINIC_STAFF.SELECT_CLINIC' | translate }}</span>
             </div>
             <label class="label">{{ 'ADMIN.CLINIC_STAFF.CLINIC_LABEL' | translate }}</label>
             <select class="input" [ngModel]="clinicId()" (ngModelChange)="onClinicChange($event)" name="clinicId">
@@ -58,13 +60,20 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
               </div>
               <div>
                 <label class="label">{{ 'ADMIN.CLINIC_STAFF.EMAIL' | translate }} <span class="text-red-500">*</span></label>
-                <input class="input" formControlName="email" type="email" [class.input-error]="fieldError('email')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
+                <input class="input" formControlName="email" type="email" inputmode="email" dir="ltr" placeholder="staff&#64;facility.com" [class.input-error]="fieldError('email')">
+                <small class="field-error" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
               </div>
               <div>
                 <label class="label">{{ 'ADMIN.CLINIC_STAFF.PASSWORD' | translate }} <span class="text-red-500">*</span></label>
-                <input class="input" formControlName="password" type="password" [class.input-error]="fieldError('password')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
+                <div class="relative">
+                  <input class="input pe-11" formControlName="password" [type]="showPwd() ? 'text' : 'password'" [class.input-error]="fieldError('password')" autocomplete="new-password">
+                  <button type="button" (click)="showPwd.set(!showPwd())"
+                          class="absolute end-3 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-700 dark:hover:text-surface-200 p-1">
+                    <mat-icon class="!text-xl !w-5 !h-5">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                </div>
+                <app-password-strength [password]="form.controls.password.value"></app-password-strength>
+                <small class="field-error" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -77,7 +86,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
                 </div>
                 <div>
                   <label class="label">{{ 'ADMIN.CLINIC_STAFF.ROLE' | translate }} <span class="text-red-500">*</span></label>
-                  <select class="input" formControlName="role">
+                  <select class="input" formControlName="role" (change)="onRoleChange()">
                     <option [ngValue]="1">{{ 'ROLES.Receptionist' | translate }}</option>
                     <option [ngValue]="2">{{ 'ROLES.Nurse' | translate }}</option>
                     <option [ngValue]="3">{{ 'ROLES.Manager' | translate }}</option>
@@ -88,11 +97,12 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
               <div>
                 <label class="label">{{ 'ADMIN.CLINIC_STAFF.POSITION' | translate }} <span class="text-red-500">*</span></label>
                 <input class="input" formControlName="position" [placeholder]="'ADMIN.CLINIC_STAFF.POSITION_PLACEHOLDER' | translate" [class.input-error]="fieldError('position')">
-                <small class="text-red-500 dark:text-red-400 text-xs mt-1 block" *ngIf="fieldError('position')">{{ fieldError('position') }}</small>
+                <small class="field-error" *ngIf="fieldError('position')">{{ fieldError('position') }}</small>
               </div>
               <div>
                 <label class="label">{{ 'ADMIN.CLINIC_STAFF.PHONE' | translate }}</label>
-                <input class="input" type="tel" inputmode="tel" dir="ltr" formControlName="phoneNumber" [class.input-error]="fieldError('phoneNumber')" autocomplete="tel">
+                <input class="input" type="tel" inputmode="tel" dir="ltr" placeholder="01012345678"
+                       (input)="normalizePhone()" formControlName="phoneNumber" [class.input-error]="fieldError('phoneNumber')" autocomplete="tel">
                 <small class="field-error" *ngIf="fieldError('phoneNumber')">{{ fieldError('phoneNumber') }}</small>
               </div>
               <label class="toggle-card">
@@ -188,19 +198,37 @@ export class AdminClinicStaffComponent implements OnInit {
   clinicName = signal('');
   loadingStaff = signal(false);
   saving = signal(false);
+  showPwd = signal(false);
   isClinicAdmin = false;
 
   form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.minLength(2)]],
     lastName: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, smartEmailValidator()]],
     password: ['', [Validators.required, Validators.minLength(8)]],
-    phoneNumber: ['', [Validators.pattern(/^[+\d\s()-]{6,20}$/)]],
+    phoneNumber: ['', [smartPhoneValidator()]],
     gender: [1, Validators.required],
     position: ['', [Validators.required, Validators.minLength(2)]],
     role: [1, Validators.required],
     isActive: [true]
   }, { updateOn: 'change' });
+
+  normalizePhone() {
+    const ctrl = this.form.controls.phoneNumber;
+    const norm = normalizeArabicDigits(ctrl.value);
+    if (norm !== ctrl.value) {
+      ctrl.setValue(norm, { emitEvent: false });
+      ctrl.updateValueAndValidity();
+    }
+  }
+
+  onRoleChange() {
+    const posCtrl = this.form.controls.position;
+    if (!posCtrl.value || !posCtrl.dirty) {
+      const key = this.roleLabel(this.form.controls.role.value);
+      posCtrl.setValue(this.translate.instant(key));
+    }
+  }
 
   ngOnInit() {
     this.isClinicAdmin = this.auth.hasRole('ClinicAdmin');

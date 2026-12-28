@@ -76,11 +76,11 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
     <!-- Specialty Cards Grid -->
     <div *ngIf="!loading() && filteredItems().length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <div *ngFor="let s of filteredItems()" class="card card-hover group p-0 overflow-hidden">
-        <div class="relative h-2 bg-gradient-to-r from-violet-500 to-purple-400"></div>
+        <div class="card-accent-top"></div>
         <div class="p-5">
           <div class="flex items-start justify-between mb-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300 flex items-center justify-center shadow-sm shrink-0">
+              <div class="w-11 h-11 rounded-xl bg-[#eef9fa] text-[#0A4D68] border border-[#0D9488]/20 dark:bg-teal-950/60 dark:text-teal-300 flex items-center justify-center shadow-sm shrink-0">
                 <mat-icon>category</mat-icon>
               </div>
               <div class="min-w-0">
@@ -132,18 +132,21 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
       </button>
     </div>
 
-    <!-- Create/Edit Modal -->
-    <div *ngIf="editing" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" (click)="$event.target === $event.currentTarget && (editing = false)">
-      <div class="card w-full max-w-md my-8 animate-in">
-        <div class="flex items-center justify-between p-6 pb-0">
-          <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+    <!-- Create/Edit Modal (Bottom Sheet on Mobile, Centered on Desktop) -->
+    <div *ngIf="editing" class="modal-backdrop" (click)="$event.target === $event.currentTarget && (editing = false)">
+      <div class="modal-sheet !max-w-lg">
+        <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+          <div class="w-10 h-1 rounded-full bg-surface-300 dark:bg-surface-600"></div>
+        </div>
+        <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-surface-100 dark:border-surface-700/80 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
             {{ editingItem?.id ? ('COMMON.EDIT' | translate) : ('COMMON.CREATE' | translate) }} {{ 'NAV.SPECIALTIES' | translate }}
           </h2>
-          <button (click)="editing = false" class="btn-ghost btn-sm rounded-full">
+          <button type="button" (click)="editing = false" class="btn-ghost btn-sm rounded-full">
             <mat-icon>close</mat-icon>
           </button>
         </div>
-        <form [formGroup]="form" class="p-6 pt-4">
+        <form [formGroup]="form" (ngSubmit)="save()" class="p-5 sm:p-6 overflow-y-auto flex-1">
           <div class="flex flex-col gap-4">
             <div [class.order-2]="isAr()" [class.order-1]="!isAr()">
               <label class="label">{{ 'ADMIN.SPECIALTIES.NAME_EN' | translate }} <span *ngIf="!isAr()" class="text-red-500">*</span></label>

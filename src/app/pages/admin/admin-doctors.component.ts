@@ -11,6 +11,8 @@ import { LanguageService } from '../../core/services/language.service';
 import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog.component';
 import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/components/searchable-select.component';
+import { PasswordStrengthComponent } from '../../shared/components/password-strength.component';
+import { smartEmailValidator } from '../../core/validators/smart-validators';
 
 @Component({
   selector: 'app-admin-doctors',
@@ -18,7 +20,7 @@ import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/
   imports: [
     CommonModule, FormsModule, ReactiveFormsModule,
     MatIconModule, MatButtonModule, TranslateModule, MatSnackBarModule,
-    SearchableSelectComponent
+    SearchableSelectComponent, PasswordStrengthComponent
   ],
   template: `
     <div class="page-header">
@@ -155,24 +157,47 @@ import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/
           </button>
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="p-5 sm:p-6 overflow-y-auto flex-1">
-          <div class="grid sm:grid-cols-2 gap-4">
-            <!-- Facility / Clinic Assignment (Always prominent!) -->
-            <div class="sm:col-span-2">
-              <label class="label">
-                {{ 'ADMIN.CLINIC' | translate }}
-                <span *ngIf="isClinicAdmin()" class="text-red-500">*</span>
-              </label>
-              <app-searchable-select
-                formControlName="clinicId"
-                [options]="clinicOptions()"
-                [clearable]="!isClinicAdmin()"
-                [placeholder]="'ADMIN.CLINIC_DOCTORS.SELECT_CLINIC' | translate">
-              </app-searchable-select>
-              <small class="field-error" *ngIf="fieldError('clinicId')">{{ fieldError('clinicId') }}</small>
-            </div>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
 
-            <ng-container *ngIf="!editingItem()">
+          <!-- Section 1: Facility & Specialty -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <div class="form-section-icon"><mat-icon class="!text-[18px]">local_hospital</mat-icon></div>
+              <h3 class="form-section-title">{{ isAr() ? 'المنشأة الطبية والتخصص' : 'Medical Facility & Specialty' }}</h3>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="label">
+                  {{ 'ADMIN.CLINIC' | translate }}
+                  <span *ngIf="isClinicAdmin()" class="text-red-500">*</span>
+                </label>
+                <app-searchable-select
+                  formControlName="clinicId"
+                  [options]="clinicOptions()"
+                  [clearable]="!isClinicAdmin()"
+                  [placeholder]="'ADMIN.CLINIC_DOCTORS.SELECT_CLINIC' | translate">
+                </app-searchable-select>
+                <small class="field-error" *ngIf="fieldError('clinicId')">{{ fieldError('clinicId') }}</small>
+              </div>
+              <div>
+                <label class="label">{{ 'NAV.SPECIALTIES' | translate }} <span class="text-red-500">*</span></label>
+                <app-searchable-select
+                  formControlName="specialtyId"
+                  [options]="specialtyOptions()"
+                  [clearable]="false"
+                  [placeholder]="'ADMIN.SELECT_OPTION' | translate">
+                </app-searchable-select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Account Credentials (Create only) -->
+          <div class="form-section" *ngIf="!editingItem()">
+            <div class="form-section-header">
+              <div class="form-section-icon"><mat-icon class="!text-[18px]">person</mat-icon></div>
+              <h3 class="form-section-title">{{ isAr() ? 'بيانات حساب الطبيب' : 'Doctor Account' }}</h3>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
               <div>
                 <label class="label">{{ 'AUTH.FIRST_NAME' | translate }} <span class="text-red-500">*</span></label>
                 <input formControlName="firstName" class="input" [class.input-error]="fieldError('firstName')" autocomplete="given-name">
@@ -185,7 +210,7 @@ import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/
               </div>
               <div>
                 <label class="label">{{ 'AUTH.EMAIL' | translate }} <span class="text-red-500">*</span></label>
-                <input type="email" inputmode="email" dir="ltr" formControlName="email" class="input" [class.input-error]="fieldError('email')" placeholder="doctor&#64;clinic.com" autocomplete="email">
+                <input type="email" inputmode="email" dir="ltr" formControlName="email" class="input" [class.input-error]="fieldError('email')" placeholder="doctor&#64;facility.com" autocomplete="email">
                 <small class="field-error" *ngIf="fieldError('email')">{{ fieldError('email') }}</small>
               </div>
               <div>
@@ -197,58 +222,74 @@ import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/
                     <mat-icon class="!text-xl !w-5 !h-5">{{ showPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
                   </button>
                 </div>
+                <app-password-strength [password]="form.controls.password.value || ''"></app-password-strength>
                 <small class="field-error" *ngIf="fieldError('password')">{{ fieldError('password') }}</small>
               </div>
-            </ng-container>
+            </div>
+          </div>
 
-            <div>
-              <label class="label">{{ 'NAV.SPECIALTIES' | translate }} <span class="text-red-500">*</span></label>
-              <app-searchable-select
-                formControlName="specialtyId"
-                [options]="specialtyOptions()"
-                [clearable]="false"
-                [placeholder]="'ADMIN.SELECT_OPTION' | translate">
-              </app-searchable-select>
+          <!-- Section 3: Clinical Details & Smart Presets -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <div class="form-section-icon"><mat-icon class="!text-[18px]">medical_information</mat-icon></div>
+              <h3 class="form-section-title">{{ isAr() ? 'البيانات المهنية والكشف' : 'Clinical Profile & Consultation' }}</h3>
             </div>
-            <div>
-              <label class="label">{{ 'ADMIN.DOCTORS.LICENSE' | translate }} <span class="text-red-500">*</span></label>
-              <input formControlName="licenseNumber" dir="ltr" class="input" [class.input-error]="fieldError('licenseNumber')">
-              <small class="field-error" *ngIf="fieldError('licenseNumber')">{{ fieldError('licenseNumber') }}</small>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="label">{{ 'ADMIN.DOCTORS.LICENSE' | translate }} <span class="text-red-500">*</span></label>
+                <input formControlName="licenseNumber" dir="ltr" placeholder="MED-12345" class="input" [class.input-error]="fieldError('licenseNumber')">
+                <small class="field-error" *ngIf="fieldError('licenseNumber')">{{ fieldError('licenseNumber') }}</small>
+              </div>
+              <div>
+                <label class="label">{{ 'ADMIN.DOCTORS.EXPERIENCE' | translate }} <span class="text-red-500">*</span></label>
+                <input type="number" min="0" max="70" inputmode="numeric" formControlName="yearsOfExperience" class="input" [class.input-error]="fieldError('yearsOfExperience')">
+                <small class="field-error" *ngIf="fieldError('yearsOfExperience')">{{ fieldError('yearsOfExperience') }}</small>
+              </div>
+              <div>
+                <label class="label">{{ 'ADMIN.DOCTORS.FEE' | translate }} ({{ 'COMMON.CURRENCY' | translate }}) <span class="text-red-500">*</span></label>
+                <input type="number" min="0" inputmode="decimal" formControlName="defaultConsultationFee" class="input" [class.input-error]="fieldError('defaultConsultationFee')">
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button *ngFor="let fee of feePresets" type="button"
+                          (click)="form.controls.defaultConsultationFee.setValue(fee)"
+                          class="quick-chip"
+                          [class.quick-chip-active]="form.controls.defaultConsultationFee.value === fee">
+                    {{ fee }}
+                  </button>
+                </div>
+                <small class="field-error" *ngIf="fieldError('defaultConsultationFee')">{{ fieldError('defaultConsultationFee') }}</small>
+              </div>
+              <div>
+                <label class="label">{{ 'ADMIN.DOCTORS.SLOT' | translate }} <span class="text-red-500">*</span></label>
+                <input type="number" min="5" max="240" step="5" inputmode="numeric" formControlName="defaultAppointmentDurationMinutes" class="input" [class.input-error]="fieldError('defaultAppointmentDurationMinutes')">
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button *ngFor="let slot of slotPresets" type="button"
+                          (click)="form.controls.defaultAppointmentDurationMinutes.setValue(slot)"
+                          class="quick-chip"
+                          [class.quick-chip-active]="form.controls.defaultAppointmentDurationMinutes.value === slot">
+                    {{ slot }} {{ isAr() ? 'د' : 'm' }}
+                  </button>
+                </div>
+                <small class="field-error" *ngIf="fieldError('defaultAppointmentDurationMinutes')">{{ fieldError('defaultAppointmentDurationMinutes') }}</small>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="label">{{ 'ADMIN.DOCTORS.BIOGRAPHY' | translate }}</label>
+                <textarea formControlName="biography" rows="2" class="input !min-h-[68px]" [placeholder]="isAr() ? 'نبذة مختصرة عن المؤهلات والخبرة الطبية...' : 'Brief overview of qualifications & clinical experience...'"></textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="toggle-card">
+                  <span class="text-sm font-semibold text-surface-700 dark:text-surface-200">{{ 'COMMON.ACTIVE' | translate }}</span>
+                  <input type="checkbox" formControlName="isActive" class="w-5 h-5 rounded">
+                </label>
+              </div>
             </div>
-            <div>
-              <label class="label">{{ 'ADMIN.DOCTORS.EXPERIENCE' | translate }} <span class="text-red-500">*</span></label>
-              <input type="number" min="0" max="70" inputmode="numeric" formControlName="yearsOfExperience" class="input" [class.input-error]="fieldError('yearsOfExperience')">
-              <small class="field-error" *ngIf="fieldError('yearsOfExperience')">{{ fieldError('yearsOfExperience') }}</small>
-            </div>
-            <div>
-              <label class="label">{{ 'ADMIN.DOCTORS.FEE' | translate }} ({{ 'COMMON.CURRENCY' | translate }}) <span class="text-red-500">*</span></label>
-              <input type="number" min="0" inputmode="decimal" formControlName="defaultConsultationFee" class="input" [class.input-error]="fieldError('defaultConsultationFee')">
-              <small class="field-error" *ngIf="fieldError('defaultConsultationFee')">{{ fieldError('defaultConsultationFee') }}</small>
-            </div>
-            <div>
-              <label class="label">{{ 'ADMIN.DOCTORS.SLOT' | translate }} <span class="text-red-500">*</span></label>
-              <input type="number" min="5" max="240" step="5" inputmode="numeric" formControlName="defaultAppointmentDurationMinutes" class="input" [class.input-error]="fieldError('defaultAppointmentDurationMinutes')">
-              <small class="field-error" *ngIf="fieldError('defaultAppointmentDurationMinutes')">{{ fieldError('defaultAppointmentDurationMinutes') }}</small>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="label">{{ 'ADMIN.DOCTORS.BIOGRAPHY' | translate }}</label>
-              <textarea formControlName="biography" rows="3" class="input resize-none"></textarea>
-            </div>
+          </div>
 
-            <div class="sm:col-span-2">
-              <label class="toggle-card">
-                <span class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ 'COMMON.ACTIVE' | translate }}</span>
-                <input type="checkbox" formControlName="isActive" class="w-5 h-5 rounded">
-              </label>
-            </div>
-
-            <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-surface-200 dark:border-surface-700">
-              <button type="button" (click)="editing.set(false)" class="btn-secondary w-full sm:w-auto">{{ 'COMMON.CANCEL' | translate }}</button>
-              <button type="submit" [disabled]="form.invalid || saving()" class="btn-primary w-full sm:w-auto">
-                <mat-icon *ngIf="saving()" class="animate-spin">refresh</mat-icon>
-                {{ 'COMMON.SAVE' | translate }}
-              </button>
-            </div>
+          <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
+            <button type="button" (click)="editing.set(false)" class="btn-secondary w-full sm:w-auto">{{ 'COMMON.CANCEL' | translate }}</button>
+            <button type="submit" [disabled]="form.invalid || saving()" class="btn-primary w-full sm:w-auto">
+              <mat-icon *ngIf="saving()" class="animate-spin">refresh</mat-icon>
+              {{ 'COMMON.SAVE' | translate }}
+            </button>
           </div>
         </form>
       </div>
@@ -274,6 +315,8 @@ export class AdminDoctorsComponent implements OnInit {
   editingItem = signal<DoctorDto | null>(null);
   saving = signal(false);
   showPwd = signal(false);
+  readonly feePresets = [150, 250, 350, 500, 750];
+  readonly slotPresets = [15, 20, 30, 45, 60];
 
   isAr = computed(() => this.lang.currentLang() === 'ar');
   isClinicAdmin = computed(() => this.auth.hasRole('ClinicAdmin') && !this.auth.hasRole('SystemAdmin'));
@@ -310,7 +353,7 @@ export class AdminDoctorsComponent implements OnInit {
     clinicId: [null as number | null],
     firstName: ['', [Validators.required, Validators.minLength(2)]],
     lastName: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, smartEmailValidator()]],
     password: ['', [Validators.minLength(8)]],
     specialtyId: [1 as number | null, Validators.required],
     licenseNumber: ['', [Validators.required, Validators.minLength(2)]],

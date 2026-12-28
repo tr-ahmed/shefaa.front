@@ -88,15 +88,55 @@ html.dark {
 
   /* ── Cards ── */
   .card {
-    @apply bg-white rounded-[22px] border border-surface-200/70 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.06)] transition-all duration-200;
+    @apply bg-white rounded-[22px] border border-surface-200/75 shadow-[0_6px_24px_-10px_rgba(11,31,46,0.07)] transition-all duration-200;
   }
   html.dark .card { @apply bg-surface-900/95 border-surface-800; }
   .card-hover {
-    @apply card hover:shadow-[0_14px_32px_-12px_rgba(10,77,104,0.13)] hover:border-[#0D9488]/30 hover:-translate-y-0.5;
+    @apply card hover:shadow-[0_16px_36px_-12px_rgba(10,77,104,0.16)] hover:border-[#0D9488]/35 hover:-translate-y-0.5;
   }
-  html.dark .card-hover { @apply hover:border-teal-500/35; }
+  html.dark .card-hover { @apply hover:border-teal-500/40; }
   .card-interactive {
     @apply card-hover cursor-pointer;
+  }
+  .card-accent-top {
+    @apply h-1.5 w-full bg-gradient-to-r from-[#0B1F2E] via-[#0A4D68] to-[#0D9488];
+  }
+
+  /* ── Smart Grouped Form Sections ── */
+  .form-section {
+    @apply rounded-2xl border border-surface-200/80 bg-surface-50/55 p-4 sm:p-5 space-y-4;
+  }
+  html.dark .form-section {
+    @apply border-surface-800 bg-surface-800/35;
+  }
+  .form-section-header {
+    @apply flex items-center gap-2.5 pb-2.5 border-b border-surface-200/70;
+  }
+  html.dark .form-section-header {
+    @apply border-surface-700/70;
+  }
+  .form-section-icon {
+    @apply w-8 h-8 rounded-xl bg-[#eef9fa] text-[#0A4D68] border border-[#0D9488]/20 flex items-center justify-center shrink-0;
+  }
+  html.dark .form-section-icon {
+    @apply bg-teal-950/60 text-teal-300 border-teal-800/60;
+  }
+  .form-section-title {
+    @apply text-sm font-extrabold text-surface-900 tracking-tight;
+  }
+  html.dark .form-section-title {
+    @apply text-white;
+  }
+  .quick-chip {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-surface-200/90
+           bg-white text-surface-600 hover:border-[#0D9488] hover:text-[#0A4D68] hover:bg-[#eef9fa]
+           active:scale-95 transition-all cursor-pointer select-none;
+  }
+  html.dark .quick-chip {
+    @apply border-surface-700 bg-surface-900 text-surface-300 hover:border-teal-500 hover:text-teal-300 hover:bg-teal-950/40;
+  }
+  .quick-chip-active {
+    @apply bg-[#0D9488] text-white border-[#0D9488] shadow-sm hover:bg-[#0F766E] hover:text-white;
   }
 
   /* ── Inputs & Form Controls ── */
@@ -139,17 +179,24 @@ html.dark {
     @apply min-h-[88px] py-3 leading-relaxed resize-y;
   }
 
-  /* Validation states (manual .input-error OR automatic Angular touched invalid) */
+  /* Validation states (instant feedback on dirty OR touched!) */
   .input-error,
+  .input.ng-invalid.ng-dirty,
   .input.ng-invalid.ng-touched:not(:focus) {
     @apply border-red-400 bg-red-50/40 focus:ring-red-500/15 focus:border-red-500;
   }
   html.dark .input-error,
+  html.dark .input.ng-invalid.ng-dirty,
   html.dark .input.ng-invalid.ng-touched:not(:focus) {
     @apply border-red-500/70 bg-red-950/20 focus:ring-red-500/20 focus:border-red-400;
   }
-  .input-success {
-    @apply border-emerald-400 focus:ring-emerald-500/15 focus:border-emerald-500;
+  .input-success,
+  .input.ng-valid.ng-dirty:not(:placeholder-shown) {
+    @apply border-emerald-400/75 focus:ring-[#0D9488]/15 focus:border-[#0D9488];
+  }
+  html.dark .input-success,
+  html.dark .input.ng-valid.ng-dirty:not(:placeholder-shown) {
+    @apply border-emerald-500/50 focus:ring-[#14B8A6]/20 focus:border-[#14B8A6];
   }
 
   /* Inline validation & helper text */
