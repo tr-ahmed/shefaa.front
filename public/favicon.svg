@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shefaa-fav-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A3F5C"/>
+      <stop offset="52%" stop-color="#0C7686"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+    <mask id="shefaa-fav-cut">
+      <rect width="64" height="64" fill="white"/>
+      <path d="M12 32.5H23.2L26.6 25.2L31 39.2L35.4 23.6L38.9 34.4L41.2 32.5H52" stroke="black" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#shefaa-fav-bg)"/>
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <g mask="url(#shefaa-fav-cut)">
+    <rect x="26.5" y="15" width="11" height="34" rx="4.2" fill="#FFFFFF"/>
+    <rect x="15" y="26.5" width="34" height="11" rx="4.2" fill="#FFFFFF"/>
+  </g>
+  <path d="M14.5 32.5H23.2L26.6 25.2L31 39.2L35.4 23.6L38.9 34.4L41.2 32.5H49.5" stroke="#99F6E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 13.5C47 15.8 48.2 17 50.5 17C48.2 17 47 18.2 47 20.5C47 18.2 45.8 17 43.5 17C45.8 17 47 15.8 47 13.5Z" fill="#99F6E4"/>
+</svg>

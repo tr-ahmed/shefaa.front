@@ -7,20 +7,19 @@ import { MatMenuModule } from '@angular/material/menu';
 import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
+import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
 
 @Component({
   selector: 'app-public-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatButtonModule, MatMenuModule, TranslateModule],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatButtonModule, MatMenuModule, TranslateModule, ShefaaLogoComponent],
   template: `
     <div class="min-h-screen flex flex-col bg-[#F4F7FA] dark:bg-surface-950">
       <!-- Branded Top Header (Shefaa Signature Deep Teal-Ocean) -->
       <header class="sticky top-0 z-40 bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] text-white shadow-md shadow-[#0A4D68]/15">
         <nav class="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a routerLink="/" class="flex items-center gap-2.5 group">
-            <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white shadow-sm group-hover:bg-white/25 transition-all duration-200">
-              <mat-icon class="text-lg">medical_services</mat-icon>
-            </div>
+            <app-shefaa-logo size="sm" variant="light" class="group-hover:scale-105 transition-transform duration-200"></app-shefaa-logo>
             <div class="leading-tight">
               <div class="font-extrabold text-white text-lg tracking-tight">{{ 'APP_NAME' | translate }}</div>
               <div class="text-[10px] tracking-wider text-teal-100/85 font-medium hidden sm:block">{{ 'APP_TAGLINE' | translate }}</div>
@@ -154,9 +153,7 @@ import { LanguageService } from '../../core/services/language.service';
           <div class="grid md:grid-cols-4 gap-8 mb-8">
             <div>
               <div class="flex items-center gap-2.5 mb-4">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white shadow-sm">
-                  <mat-icon class="text-base">medical_services</mat-icon>
-                </div>
+                <app-shefaa-logo size="xs" variant="color"></app-shefaa-logo>
                 <span class="font-bold text-surface-900 dark:text-white">{{ 'APP_NAME' | translate }}</span>
               </div>
               <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed">{{ 'HOME.HERO_SUBTITLE' | translate }}</p>

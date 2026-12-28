@@ -11,6 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { NotificationBellComponent } from '../components/notification-bell.component';
+import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
 
 interface NavItem {
   label: string;
@@ -26,7 +27,7 @@ interface NavItem {
   imports: [
     CommonModule, RouterOutlet, RouterLink, RouterLinkActive,
     MatIconModule, MatButtonModule, MatMenuModule, MatTooltipModule,
-    TranslateModule, NotificationBellComponent
+    TranslateModule, NotificationBellComponent, ShefaaLogoComponent
   ],
   template: `
     <div class="min-h-screen flex bg-[#F6F9FC] dark:bg-[#070D17] text-surface-900 dark:text-surface-50 transition-colors">
@@ -37,9 +38,7 @@ interface NavItem {
         <!-- Minimalist Brand Header -->
         <div class="px-5 pt-5 pb-4 flex items-center justify-between gap-3">
           <a routerLink="/" class="flex items-center gap-3 group min-w-0">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0B1F2E] via-[#0A4D68] to-[#0D9488] flex items-center justify-center text-white shadow-[0_6px_16px_-4px_rgba(13,148,136,0.45)] group-hover:scale-105 transition-transform shrink-0">
-              <mat-icon class="!text-[20px]">medical_services</mat-icon>
-            </div>
+            <app-shefaa-logo size="md" variant="color" class="group-hover:scale-105 transition-transform"></app-shefaa-logo>
             <div class="min-w-0 leading-tight">
               <div class="font-black text-surface-900 dark:text-white text-base tracking-tight truncate">{{ 'APP_NAME' | translate }}</div>
               <div class="inline-flex items-center gap-1.5 mt-0.5">
@@ -128,8 +127,8 @@ interface NavItem {
 
           <!-- Start: Mobile Active Page Context / Desktop Role Pill -->
           <div class="flex items-center gap-2.5 min-w-0">
-            <a routerLink="/" class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center shadow-sm shrink-0">
-              <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">medical_services</mat-icon>
+            <a routerLink="/" class="lg:hidden shrink-0">
+              <app-shefaa-logo size="sm" variant="color"></app-shefaa-logo>
             </a>
             <div class="lg:hidden min-w-0 leading-tight">
               <div class="font-extrabold text-surface-900 dark:text-white text-sm truncate">

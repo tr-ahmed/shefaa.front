@@ -5,11 +5,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
+import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, MatIconModule, TranslateModule, ShefaaLogoComponent],
   template: `
     <div class="w-full max-w-4xl mx-auto py-4">
 
@@ -97,8 +98,8 @@ import { AuthService } from '../../core/services/auth.service';
         <!-- Form Side -->
         <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
           <div class="mb-7">
-            <div class="lg:hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center mb-4 shadow-md">
-              <mat-icon>medical_services</mat-icon>
+            <div class="lg:hidden mb-4">
+              <app-shefaa-logo size="lg" variant="color"></app-shefaa-logo>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-surface-900 dark:text-white tracking-tight">
               {{ 'AUTH.LOGIN_TITLE' | translate }}
