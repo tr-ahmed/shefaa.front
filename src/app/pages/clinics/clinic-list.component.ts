@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,12 +10,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DataService } from '../../core/services/data.service';
 import { LanguageService } from '../../core/services/language.service';
 import { LocationService } from '../../core/services/location.service';
-import { ClinicDto } from '../../core/models';
+import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/models';
 
 @Component({
   selector: 'app-clinic-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslateModule],
   template: `
     <section class="max-w-7xl mx-auto px-4 lg:px-8 py-10">
 
@@ -27,16 +27,24 @@ import { ClinicDto } from '../../core/models';
         </div>
       </div>
 
-      <!-- Search Bar + Governorate + Near Me GPS + Facility Type Pills -->
+      <!-- Search Bar + Specialty + Governorate + Near Me GPS + Facility Type Pills -->
       <div class="card p-4 mb-6 space-y-3.5">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div class="md:col-span-4 relative">
+          <div class="md:col-span-3 relative">
             <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none">search</mat-icon>
             <input [(ngModel)]="search" (input)="reload()" type="search"
                    class="input ps-10 w-full"
                    placeholder="{{ 'HOME.FIELD_CLINIC_PH' | translate }}">
           </div>
           <div class="md:col-span-3 relative">
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none !text-xl">medical_services</mat-icon>
+            <select [ngModel]="selectedSpecialtyId()" (ngModelChange)="selectedSpecialtyId.set($event)"
+                    class="input ps-10 w-full cursor-pointer">
+              <option [ngValue]="null">{{ 'DOCTORS.ALL_SPECIALTIES' | translate }}</option>
+              <option *ngFor="let s of specialties()" [ngValue]="s.id">{{ localizedName(s) }}</option>
+            </select>
+          </div>
+          <div class="md:col-span-2 relative">
             <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none !text-xl">location_on</mat-icon>
             <select [ngModel]="selectedGovernorate()" (ngModelChange)="onGovernorateChange($event)"
                     class="input ps-10 w-full cursor-pointer">
@@ -44,7 +52,7 @@ import { ClinicDto } from '../../core/models';
               <option *ngFor="let g of loc.governorates" [ngValue]="g.key">{{ govName(g) }}</option>
             </select>
           </div>
-          <div class="md:col-span-3 relative">
+          <div class="md:col-span-2 relative">
             <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none !text-xl">place</mat-icon>
             <select [ngModel]="selectedArea()" (ngModelChange)="selectedArea.set($event)"
                     [disabled]="!selectedGovernorate()"
@@ -126,6 +134,17 @@ import { ClinicDto } from '../../core/models';
             </div>
           </div>
 
+          <!-- Multiple Specialties Badges -->
+          <div *ngIf="facilitySpecialties(c).length > 0" class="flex flex-wrap gap-1.5 mt-3">
+            <span *ngFor="let sp of facilitySpecialties(c).slice(0, 4)" class="badge badge-info !text-[11px]">
+              {{ localizedName(sp) }}
+            </span>
+            <span *ngIf="facilitySpecialties(c).length > 4"
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF1F2] text-[#E12D42] border border-[#E12D42]/20 dark:bg-rose-950/50 dark:text-rose-300">
+              +{{ facilitySpecialties(c).length - 4 }}
+            </span>
+          </div>
+
           <!-- Address -->
           <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 line-clamp-2 leading-relaxed">{{ c.address }}</p>
 
@@ -156,11 +175,18 @@ import { ClinicDto } from '../../core/models';
                 {{ distanceTo(c) | number:'1.1-1' }} {{ 'LOCATION.KM_AWAY' | translate }}
               </span>
             </div>
-            <a [href]="loc.mapsUrl(c)" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-1 text-xs font-bold text-[#009A66] hover:text-[#065F46] transition-colors">
-              <mat-icon class="!text-sm !w-3.5 !h-3.5">map</mat-icon>
-              <span>{{ 'LOCATION.OPEN_MAPS' | translate }}</span>
-            </a>
+            <div class="flex items-center gap-3">
+              <a [routerLink]="['/doctors']" [queryParams]="{ search: localizedName(c) }"
+                 class="inline-flex items-center gap-1 text-xs font-bold text-[#132238] dark:text-white hover:text-[#009A66] transition-colors">
+                <span>{{ 'ADMIN.CLINICS.VIEW_DOCTORS' | translate }}</span>
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 rtl-flip">arrow_forward</mat-icon>
+              </a>
+              <a [href]="loc.mapsUrl(c)" target="_blank" rel="noopener"
+                 class="inline-flex items-center gap-1 text-xs font-bold text-[#009A66] hover:text-[#065F46] transition-colors">
+                <mat-icon class="!text-sm !w-3.5 !h-3.5">map</mat-icon>
+                <span>{{ 'LOCATION.OPEN_MAPS' | translate }}</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -174,6 +200,8 @@ export class ClinicListComponent implements OnInit {
   loc = inject(LocationService);
   loading = signal(true);
   clinics = signal<ClinicDto[]>([]);
+  specialties = signal<SpecialtyDto[]>([]);
+  selectedSpecialtyId = signal<number | null>(null);
   selectedFacilityType = signal<'all' | 'clinic' | 'center' | 'hospital' | 'lab'>('all');
   selectedGovernorate = signal<string | null>(null);
   selectedArea = signal<string | null>(null);
@@ -195,6 +223,15 @@ export class ClinicListComponent implements OnInit {
     const f = this.selectedFacilityType();
     if (f !== 'all') {
       list = list.filter(c => this.detectFacilityType(c) === f);
+    }
+    const specId = this.selectedSpecialtyId();
+    if (specId) {
+      list = list.filter(c => {
+        const ids = c.specialtyIds && c.specialtyIds.length > 0
+          ? c.specialtyIds
+          : (c.specialties && c.specialties.length > 0 ? c.specialties.map(s => s.id) : (c.specialtyId ? [c.specialtyId] : []));
+        return ids.includes(specId);
+      });
     }
     const gov = this.selectedGovernorate();
     if (gov) {
@@ -248,7 +285,18 @@ export class ClinicListComponent implements OnInit {
     return this.lang.currentLang() === 'ar' ? (item.nameAr || item.name) : item.name;
   }
 
+  facilitySpecialties(c: ClinicDto): ClinicSpecialtyItemDto[] {
+    if (c.specialties && c.specialties.length > 0) return c.specialties;
+    if (c.specialtyId && (c.specialtyName || c.specialtyNameAr)) {
+      return [{ id: c.specialtyId, name: c.specialtyName || '', nameAr: c.specialtyNameAr }];
+    }
+    return [];
+  }
+
   ngOnInit() {
+    this.data.listSpecialties(1, 200, undefined, true).subscribe({
+      next: r => this.specialties.set(r.items || [])
+    });
     this.route.queryParamMap.subscribe(p => {
       this.search = p.get('search') ?? '';
       this.selectedGovernorate.set(p.get('governorate') || null);

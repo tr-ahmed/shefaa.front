@@ -611,7 +611,13 @@
       "NAME_AR": "Name (AR)",
       "GOVERNORATE": "Governorate",
       "WEBSITE": "Website",
-      "SPECIALTY": "Specialty (optional)"
+      "SPECIALTY": "Medical Specialties (select one or more)",
+      "SEARCH_SPECIALTIES": "Search to add specialties...",
+      "SELECTED_SPECIALTIES": "Selected specialties",
+      "CLEAR_ALL": "Clear all",
+      "DESCRIPTION": "Facility description (optional)",
+      "DESCRIPTION_PH": "e.g., Multi-specialty medical center offering outpatient clinics, radiology & lab...",
+      "VIEW_DOCTORS": "View Doctors"
     },
     "SPECIALTIES": {
       "NAME_EN": "Name (EN)",

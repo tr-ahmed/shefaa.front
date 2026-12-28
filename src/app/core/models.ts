@@ -73,6 +73,12 @@ export interface SpecialtyDto {
 }
 
 // ===================== CLINIC =====================
+export interface ClinicSpecialtyItemDto {
+  id: number;
+  name: string;
+  nameAr?: string | null;
+}
+
 export interface ClinicDto {
   id: number;
   name: string;
@@ -94,6 +100,8 @@ export interface ClinicDto {
   specialtyId?: number | null;
   specialtyName?: string | null;
   specialtyNameAr?: string | null;
+  specialtyIds?: number[];
+  specialties?: ClinicSpecialtyItemDto[];
 }
 
 export type StaffRole = 1 | 2 | 3 | 4 | 99;
