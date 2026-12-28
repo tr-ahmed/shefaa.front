@@ -2,6 +2,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -16,7 +17,7 @@ import { normalizeArabicDigits, smartEmailValidator, smartPhoneValidator, smartU
 @Component({
   selector: 'app-admin-clinics',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatButtonModule, TranslateModule, MatSnackBarModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, MatIconModule, MatButtonModule, TranslateModule, MatSnackBarModule],
   template: `
     <div class="page-header">
       <div>
@@ -119,6 +120,11 @@ import { normalizeArabicDigits, smartEmailValidator, smartPhoneValidator, smartU
               </span>
             </div>
             <div class="flex items-center gap-1">
+              <a [routerLink]="['/queue-display', c.id]" target="_blank"
+                 class="btn-ghost btn-sm text-[#0D9488] hover:bg-[#eef9fa] dark:hover:bg-teal-950/40"
+                 [title]="isAr() ? 'شاشة النداء الآلي للمنشأة (TV)' : 'Facility Automated Calling Screen'">
+                <mat-icon>tv</mat-icon>
+              </a>
               <button (click)="openEdit(c)" class="btn-ghost btn-sm" [title]="'COMMON.EDIT' | translate">
                 <mat-icon>edit</mat-icon>
               </button>

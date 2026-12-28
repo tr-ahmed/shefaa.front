@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,7 +15,7 @@ import { ClinicDto, ClinicQueueSummaryDto, DoctorDto } from '../../core/models';
 @Component({
   selector: 'app-clinic-queue',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, MatIconModule, MatButtonModule, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterLink, DatePipe, MatIconModule, MatButtonModule, TranslateModule],
   template: `
     <div class="page-header">
       <div>
@@ -22,6 +23,14 @@ import { ClinicDto, ClinicQueueSummaryDto, DoctorDto } from '../../core/models';
         <p class="page-subtitle">{{ isAr() ? 'إدارة غرفة الانتظار اليومية، تسجيل الحضور، ونداء المريض التالي' : "Manage today's live waiting room, check-ins, and walk-in patients" }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
+        <a *ngIf="selectedClinicId"
+           [routerLink]="['/queue-display', selectedClinicId]"
+           [queryParams]="selectedDoctorId ? { doctorId: selectedDoctorId } : {}"
+           target="_blank"
+           class="btn-secondary btn-sm !border-[#0D9488]/40 !text-[#0A4D68] dark:!text-teal-300 hover:!bg-[#eef9fa] dark:hover:!bg-teal-950/40">
+          <mat-icon class="!text-[18px]">tv</mat-icon>
+          <span>{{ isAr() ? 'شاشة النداء الآلي (TV)' : 'Calling TV Screen' }}</span>
+        </a>
         <button (click)="refresh()" class="btn-secondary btn-sm">
           <mat-icon class="!text-[18px]">refresh</mat-icon>
           <span>{{ 'COMMON.REFRESH' | translate }}</span>

@@ -79,6 +79,16 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'queue-display',
+    canActivate: [authGuard, roleGuard('SystemAdmin', 'ClinicAdmin', 'ClinicStaff', 'Doctor')],
+    loadComponent: () => import('./pages/queue-display/queue-display.component').then(m => m.QueueDisplayComponent)
+  },
+  {
+    path: 'queue-display/:clinicId',
+    canActivate: [authGuard, roleGuard('SystemAdmin', 'ClinicAdmin', 'ClinicStaff', 'Doctor')],
+    loadComponent: () => import('./pages/queue-display/queue-display.component').then(m => m.QueueDisplayComponent)
+  },
+  {
     path: 'forbidden',
     loadComponent: () => import('./pages/forbidden.component').then(m => m.ForbiddenComponent)
   },
