@@ -19,7 +19,7 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
       <!-- Editorial Header -->
       <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
         <div>
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#00A8D6] dark:text-sky-400 mb-1">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#009A66] dark:text-emerald-400 mb-1">
             <span>{{ isAr() ? 'السجل الطبي الإلكتروني' : 'Electronic Health Record' }}</span>
             <span *ngIf="patient()?.medicalRecordNumber" class="text-surface-300 dark:text-surface-600">•</span>
             <span *ngIf="patient()?.medicalRecordNumber"
@@ -73,7 +73,7 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
       <!-- Empty State -->
       <div *ngIf="!loading() && filteredRecords().length === 0"
            class="rounded-[28px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 py-16 px-6 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-[#EAF6FC] dark:bg-[#0F2544]/50 text-[#00A8D6] mx-auto flex items-center justify-center mb-4">
+        <div class="w-16 h-16 rounded-2xl bg-[#E8F8F1] dark:bg-[#132238]/50 text-[#009A66] mx-auto flex items-center justify-center mb-4">
           <mat-icon class="!text-4xl !w-9 !h-9">receipt_long</mat-icon>
         </div>
         <h3 class="text-base font-extrabold text-surface-900 dark:text-white mb-1">{{ 'COMMON.NO_DATA' | translate }}</h3>
@@ -89,14 +89,14 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
                  [style.animation-delay]="(i * 40) + 'ms'">
 
           <!-- Top Dark-Tinted Visit Header -->
-          <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-[#0F2544] via-[#0A4D82] to-[#00A8D6] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-[#132238] via-[#065F46] to-[#009A66] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-sm shrink-0">
                 {{ initials(r.doctorName) }}
               </div>
               <div class="min-w-0">
                 <h2 class="text-base sm:text-lg font-extrabold truncate">{{ r.doctorName }}</h2>
-                <div class="text-xs text-sky-100/90 flex items-center gap-1.5 mt-0.5">
+                <div class="text-xs text-emerald-100/90 flex items-center gap-1.5 mt-0.5">
                   <mat-icon class="!text-[14px] !w-3.5 !h-3.5">calendar_today</mat-icon>
                   <span>{{ formatRecordDate(r.recordDate) }}</span>
                 </div>
@@ -111,7 +111,7 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
                 <span *ngIf="r.followUpDate">· {{ r.followUpDate | date:'shortDate' }}</span>
               </span>
               <button (click)="downloadRx(r)" type="button"
-                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#0A4D82] hover:bg-[#EAF6FC] text-xs font-extrabold shadow-md transition-all">
+                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#065F46] hover:bg-[#E8F8F1] text-xs font-extrabold shadow-md transition-all">
                 <mat-icon class="!text-[16px] !w-4 !h-4">download</mat-icon>
                 <span>{{ 'PATIENT.RX_DOWNLOAD_PDF' | translate }}</span>
               </button>
@@ -122,8 +122,8 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
             <!-- Clinical Notes Bento Grid -->
             <div class="grid sm:grid-cols-2 gap-3">
               <div *ngIf="r.diagnosis"
-                   class="sm:col-span-2 rounded-2xl bg-[#EAF6FC]/80 dark:bg-[#0F2544]/30 border border-sky-200/70 dark:border-sky-800/50 p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0A4D82] dark:text-sky-300 mb-1 flex items-center gap-1.5">
+                   class="sm:col-span-2 rounded-2xl bg-[#E8F8F1]/80 dark:bg-[#132238]/30 border border-emerald-200/70 dark:border-emerald-800/50 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#065F46] dark:text-emerald-300 mb-1 flex items-center gap-1.5">
                   <mat-icon class="!text-[15px] !w-4 !h-4">clinical_notes</mat-icon>
                   <span>{{ 'DOCTOR_PORTAL.DIAGNOSIS' | translate }}</span>
                 </div>
@@ -198,8 +198,8 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
                   <mat-icon class="!text-[18px] text-surface-400">attach_file</mat-icon>
                   <span>{{ 'DOCTOR_PORTAL.ATTACHMENTS' | translate }}</span>
                 </h4>
-                <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 hover:border-[#00A8D6] text-xs font-bold text-surface-700 dark:text-surface-200 cursor-pointer transition-colors">
-                  <mat-icon class="!text-[16px] text-[#00A8D6]">upload_file</mat-icon>
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 hover:border-[#009A66] text-xs font-bold text-surface-700 dark:text-surface-200 cursor-pointer transition-colors">
+                  <mat-icon class="!text-[16px] text-[#009A66]">upload_file</mat-icon>
                   <span>{{ uploadingRecordId() === r.id ? (isAr() ? 'جاري الرفع...' : 'Uploading...') : (isAr() ? 'رفع تحليل أو أشعة' : 'Upload Lab / X-Ray') }}</span>
                   <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
                          [disabled]="uploadingRecordId() === r.id"
@@ -212,8 +212,8 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
               </div>
               <div *ngIf="r.attachments.length > 0" class="grid sm:grid-cols-2 gap-2">
                 <a *ngFor="let a of r.attachments" [href]="a.fileUrl" target="_blank" rel="noopener"
-                   class="flex items-center gap-2.5 p-2.5 rounded-xl border border-surface-200/70 dark:border-surface-700 hover:border-[#00A8D6] hover:bg-[#EAF6FC]/50 dark:hover:bg-surface-800 transition text-xs">
-                  <span class="w-8 h-8 rounded-lg bg-surface-100 dark:bg-surface-800 text-[#0A4D82] dark:text-sky-300 flex items-center justify-center shrink-0">
+                   class="flex items-center gap-2.5 p-2.5 rounded-xl border border-surface-200/70 dark:border-surface-700 hover:border-[#009A66] hover:bg-[#E8F8F1]/50 dark:hover:bg-surface-800 transition text-xs">
+                  <span class="w-8 h-8 rounded-lg bg-surface-100 dark:bg-surface-800 text-[#065F46] dark:text-emerald-300 flex items-center justify-center shrink-0">
                     <mat-icon class="!text-[18px]">description</mat-icon>
                   </span>
                   <span class="flex-1 font-semibold text-surface-800 dark:text-surface-100 truncate">{{ a.fileName }}</span>

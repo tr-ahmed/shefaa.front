@@ -58,7 +58,7 @@ export interface SearchableSelectOption {
                    (ngModelChange)="query.set($event)"
                    (click)="$event.stopPropagation()"
                    [placeholder]="searchPlaceholder || ('COMMON.SEARCH' | translate)"
-                   class="w-full ps-8 pe-3 py-2 text-sm rounded-lg bg-surface-50 dark:bg-surface-800 border border-surface-200/80 dark:border-surface-700 text-surface-900 dark:text-surface-100 focus:outline-none focus:border-[#00A8D6]"
+                   class="w-full ps-8 pe-3 py-2 text-sm rounded-lg bg-surface-50 dark:bg-surface-800 border border-surface-200/80 dark:border-surface-700 text-surface-900 dark:text-surface-100 focus:outline-none focus:border-[#009A66]"
                    autofocus>
           </div>
         </div>

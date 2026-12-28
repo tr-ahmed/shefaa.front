@@ -29,18 +29,18 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
             </span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-black text-surface-900 dark:text-white tracking-tight">
-            {{ greetingText() }}، <span class="text-[#00A8D6] dark:text-sky-400">{{ auth.user()?.firstName || ('ROLES.Patient' | translate) }}</span>
+            {{ greetingText() }}، <span class="text-[#009A66] dark:text-emerald-400">{{ auth.user()?.firstName || ('ROLES.Patient' | translate) }}</span>
           </h1>
         </div>
 
         <div class="flex items-center gap-2.5">
           <a routerLink="/doctors"
-             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold hover:border-[#00A8D6] hover:text-[#0A4D82] dark:hover:text-sky-300 transition-all">
+             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold hover:border-[#009A66] hover:text-[#065F46] dark:hover:text-emerald-300 transition-all">
             <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">search</mat-icon>
             <span>{{ 'NAV.DOCTORS' | translate }}</span>
           </a>
           <a routerLink="/patient/book"
-             class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0A4D82] hover:bg-[#0B3560] text-white text-xs sm:text-sm font-bold shadow-[0_8px_20px_-6px_rgba(10,116,184,0.55)] active:scale-[0.98] transition-all">
+             class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#065F46] hover:bg-[#044C38] text-white text-xs sm:text-sm font-bold shadow-[0_8px_20px_-6px_rgba(6,95,70,0.55)] active:scale-[0.98] transition-all">
             <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">add</mat-icon>
             <span>{{ 'PATIENT.QUICK_BOOK' | translate }}</span>
           </a>
@@ -53,8 +53,8 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
         <!-- Next Appointment Boarding Pass (7 cols) -->
         <div class="lg:col-span-7 bento-dark rounded-[28px] flex flex-col justify-between min-h-[260px]">
           <!-- Subtle ambient radial light -->
-          <div class="pointer-events-none absolute -top-20 -end-16 w-72 h-72 rounded-full bg-[#00A8D6]/30 blur-3xl"></div>
-          <div class="pointer-events-none absolute -bottom-24 -start-12 w-60 h-60 rounded-full bg-cyan-400/15 blur-3xl"></div>
+          <div class="pointer-events-none absolute -top-20 -end-16 w-72 h-72 rounded-full bg-[#009A66]/30 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -start-12 w-60 h-60 rounded-full bg-[#E12D42]/20 blur-3xl"></div>
 
           <!-- Loading state -->
           <div *ngIf="loading()" class="relative z-10 space-y-4 my-auto">
@@ -66,7 +66,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           <!-- Active Next Appointment Pass -->
           <ng-container *ngIf="!loading() && nextAppointment() as next">
             <div class="relative z-10 flex items-center justify-between gap-3 mb-5">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold text-sky-200">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold text-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>{{ isAr() ? 'موعدك القادم' : 'Next Appointment' }}</span>
                 <span class="text-white/50">·</span>
@@ -86,21 +86,21 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
 
             <!-- Doctor & Clinic Row -->
             <div class="relative z-10 flex items-center gap-4 mb-5">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#00B4D8] to-[#0A4D82] border border-white/20 flex items-center justify-center text-lg sm:text-xl font-black shadow-lg shrink-0">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#0FB87E] to-[#065F46] border border-white/20 flex items-center justify-center text-lg sm:text-xl font-black shadow-lg shrink-0">
                 {{ initials(next.doctorName) }}
               </div>
               <div class="min-w-0 flex-1">
                 <div class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">{{ next.doctorName }}</div>
-                <div class="text-xs sm:text-sm text-sky-200/90 font-medium truncate mt-0.5">
+                <div class="text-xs sm:text-sm text-emerald-200/90 font-medium truncate mt-0.5">
                   {{ next.doctorSpecialty }}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/75 mt-2">
                   <span class="inline-flex items-center gap-1">
-                    <mat-icon class="!text-[15px] !w-4 !h-4 text-sky-300">local_hospital</mat-icon>
+                    <mat-icon class="!text-[15px] !w-4 !h-4 text-emerald-300">local_hospital</mat-icon>
                     {{ next.clinicName }}
                   </span>
                   <span class="inline-flex items-center gap-1 font-semibold text-white">
-                    <mat-icon class="!text-[15px] !w-4 !h-4 text-sky-300">schedule</mat-icon>
+                    <mat-icon class="!text-[15px] !w-4 !h-4 text-emerald-300">schedule</mat-icon>
                     {{ formatFullDate(next.scheduledStart) }} · {{ formatTime(next.scheduledStart) }}
                   </span>
                 </div>
@@ -112,7 +112,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
               <div class="flex items-center gap-2.5">
                 <div *ngIf="next.confirmationCode" class="px-3 py-1.5 rounded-xl bg-white/8 border border-white/10">
                   <div class="text-[9px] uppercase tracking-wider text-white/50">{{ 'ADMIN.CODE' | translate }}</div>
-                  <div class="text-xs font-mono font-bold text-sky-200 tracking-wider">{{ next.confirmationCode }}</div>
+                  <div class="text-xs font-mono font-bold text-emerald-200 tracking-wider">{{ next.confirmationCode }}</div>
                 </div>
                 <div *ngIf="next.consultationFee" class="px-3 py-1.5 rounded-xl bg-white/8 border border-white/10">
                   <div class="text-[9px] uppercase tracking-wider text-white/50">{{ 'APPOINTMENT.PAYMENT_AMOUNT' | translate }}</div>
@@ -133,7 +133,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
                   <span>{{ isAr() ? 'مكالمة فيديو' : 'Video' }}</span>
                 </a>
                 <a routerLink="/patient/appointments"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0F2544] hover:bg-[#EAF6FC] text-xs font-extrabold shadow-md transition-all">
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#132238] hover:bg-[#E8F8F1] text-xs font-extrabold shadow-md transition-all">
                   <span>{{ isAr() ? 'التفاصيل' : 'Details' }}</span>
                   <mat-icon class="!text-[15px] !w-4 !h-4 rtl-flip">arrow_forward</mat-icon>
                 </a>
@@ -144,7 +144,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           <!-- Empty Pass State (No upcoming visit) -->
           <div *ngIf="!loading() && !nextAppointment()" class="relative z-10 flex flex-col justify-between h-full gap-5">
             <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-sky-200 mb-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-200 mb-3">
                 <mat-icon class="!text-[15px] !w-4 !h-4">verified_user</mat-icon>
                 <span>{{ isAr() ? 'رعاية صحية ذكية' : 'Smart Healthcare' }}</span>
               </div>
@@ -157,7 +157,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <a routerLink="/patient/book"
-                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00B4D8] hover:bg-[#00A8D6] text-white text-sm font-extrabold shadow-lg transition-all">
+                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0FB87E] hover:bg-[#009A66] text-white text-sm font-extrabold shadow-lg transition-all">
                 <mat-icon class="!text-[18px]">calendar_add_on</mat-icon>
                 <span>{{ 'PATIENT.BOOK_NOW' | translate }}</span>
               </a>
@@ -175,7 +175,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           <!-- Top: Title + Circular Progress Ring -->
           <div class="flex items-center justify-between gap-3 mb-4">
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#00A8D6] dark:text-sky-400">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#009A66] dark:text-emerald-400">
                 {{ isAr() ? 'الهوية الصحية' : 'Health ID' }}
               </div>
               <h2 class="text-base sm:text-lg font-extrabold text-surface-900 dark:text-white mt-0.5">
@@ -191,7 +191,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
                         class="text-surface-100 dark:text-surface-800" />
                 <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" stroke-width="4"
                         stroke-linecap="round"
-                        class="text-[#00A8D6] transition-all duration-700"
+                        class="text-[#009A66] transition-all duration-700"
                         [attr.stroke-dasharray]="113.1"
                         [attr.stroke-dashoffset]="113.1 - (113.1 * profileCompletion() / 100)" />
               </svg>
@@ -213,8 +213,8 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
               </div>
             </div>
 
-            <div class="rounded-2xl bg-[#EAF6FC]/75 dark:bg-[#0F2544]/40 border border-[#00A8D6]/25 dark:border-sky-900/50 p-3">
-              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#0A4D82] dark:text-sky-300">
+            <div class="rounded-2xl bg-[#E8F8F1]/75 dark:bg-[#132238]/40 border border-[#009A66]/25 dark:border-emerald-900/50 p-3">
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#065F46] dark:text-emerald-300">
                 <mat-icon class="!text-[15px] !w-4 !h-4">shield</mat-icon>
                 <span>{{ isAr() ? 'التأمين الطبي' : 'Insurance' }}</span>
               </div>
@@ -245,7 +245,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           </div>
 
           <a routerLink="/patient/profile"
-             class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-50 dark:bg-surface-800/80 hover:bg-[#EAF6FC] dark:hover:bg-[#0F2544]/40 text-xs font-bold text-surface-700 dark:text-surface-200 hover:text-[#0A4D82] dark:hover:text-sky-300 transition-colors">
+             class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-50 dark:bg-surface-800/80 hover:bg-[#E8F8F1] dark:hover:bg-[#132238]/40 text-xs font-bold text-surface-700 dark:text-surface-200 hover:text-[#065F46] dark:hover:text-emerald-300 transition-colors">
             <span>{{ isAr() ? 'تحديث بياناتك الصحية والطوارئ' : 'Update health & emergency info' }}</span>
             <mat-icon class="!text-[16px] !w-4 !h-4 rtl-flip">arrow_forward</mat-icon>
           </a>
@@ -297,11 +297,11 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           <div class="rounded-[24px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 p-5">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-base font-extrabold text-surface-900 dark:text-white flex items-center gap-2">
-                <mat-icon class="text-[#00A8D6] !text-[20px]">calendar_month</mat-icon>
+                <mat-icon class="text-[#009A66] !text-[20px]">calendar_month</mat-icon>
                 <span>{{ isAr() ? 'جدول مواعيدك القادمة' : 'Upcoming Schedule' }}</span>
               </h2>
               <a routerLink="/patient/appointments"
-                 class="text-xs font-bold text-[#00A8D6] hover:text-[#0A4D82] inline-flex items-center gap-1">
+                 class="text-xs font-bold text-[#009A66] hover:text-[#065F46] inline-flex items-center gap-1">
                 <span>{{ 'COMMON.VIEW_ALL' | translate }}</span>
                 <mat-icon class="!text-[15px] !w-4 !h-4 rtl-flip">arrow_forward</mat-icon>
               </a>
@@ -314,13 +314,13 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
             <div *ngIf="upcoming().length > 0" class="space-y-2.5">
               <a *ngFor="let a of upcoming().slice(0, 4)"
                  routerLink="/patient/appointments"
-                 class="flex items-center gap-3.5 p-3 rounded-2xl border border-surface-100 dark:border-surface-800 hover:border-[#00A8D6]/40 hover:bg-[#F7FBFC] dark:hover:bg-surface-800/60 transition-all group">
-                <div class="w-12 h-12 rounded-2xl bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#0A4D82] dark:text-sky-300 flex flex-col items-center justify-center shrink-0 font-extrabold">
+                 class="flex items-center gap-3.5 p-3 rounded-2xl border border-surface-100 dark:border-surface-800 hover:border-[#009A66]/40 hover:bg-[#F7FBFC] dark:hover:bg-surface-800/60 transition-all group">
+                <div class="w-12 h-12 rounded-2xl bg-[#E8F8F1] dark:bg-[#132238]/60 text-[#065F46] dark:text-emerald-300 flex flex-col items-center justify-center shrink-0 font-extrabold">
                   <span class="text-[10px] leading-none opacity-80">{{ formatMonth(a.scheduledStart) }}</span>
                   <span class="text-base leading-tight mt-0.5 tabular-nums">{{ formatDay(a.scheduledStart) }}</span>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <div class="font-bold text-sm text-surface-900 dark:text-white truncate group-hover:text-[#0A4D82] dark:group-hover:text-sky-300">
+                  <div class="font-bold text-sm text-surface-900 dark:text-white truncate group-hover:text-[#065F46] dark:group-hover:text-emerald-300">
                     {{ a.doctorName }}
                   </div>
                   <div class="text-xs text-surface-500 dark:text-surface-400 truncate mt-0.5">
@@ -339,7 +339,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
               <h2 class="text-sm font-extrabold text-surface-900 dark:text-white">
                 {{ isAr() ? 'حجز سريع حسب التخصص' : 'Quick Book by Specialty' }}
               </h2>
-              <a routerLink="/patient/book" class="text-xs font-bold text-[#00A8D6]">
+              <a routerLink="/patient/book" class="text-xs font-bold text-[#009A66]">
                 {{ 'COMMON.ALL' | translate }}
               </a>
             </div>
@@ -347,7 +347,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
               <a *ngFor="let s of specialties().slice(0, 8)"
                  [routerLink]="['/doctors']"
                  [queryParams]="{ specialtyId: s.id }"
-                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-surface-50 dark:bg-surface-800 border border-surface-200/80 dark:border-surface-700 text-surface-700 dark:text-surface-200 hover:bg-[#0A4D82] hover:text-white hover:border-[#0A4D82] transition-all">
+                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-surface-50 dark:bg-surface-800 border border-surface-200/80 dark:border-surface-700 text-surface-700 dark:text-surface-200 hover:bg-[#065F46] hover:text-white hover:border-[#065F46] transition-all">
                 <mat-icon class="!text-[15px] !w-4 !h-4 opacity-75">medical_services</mat-icon>
                 <span>{{ isAr() ? (s.nameAr || s.name) : s.name }}</span>
               </a>
@@ -360,11 +360,11 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           <div>
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-base font-extrabold text-surface-900 dark:text-white flex items-center gap-2">
-                <mat-icon class="text-[#00A8D6] !text-[20px]">receipt_long</mat-icon>
+                <mat-icon class="text-[#009A66] !text-[20px]">receipt_long</mat-icon>
                 <span>{{ isAr() ? 'آخر روشتة وكشف طبي' : 'Latest Prescription' }}</span>
               </h2>
               <a routerLink="/patient/medical-records"
-                 class="text-xs font-bold text-[#00A8D6] hover:text-[#0A4D82]">
+                 class="text-xs font-bold text-[#009A66] hover:text-[#065F46]">
                 {{ 'COMMON.VIEW_ALL' | translate }}
               </a>
             </div>
@@ -375,7 +375,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
                   <span class="font-bold text-surface-800 dark:text-surface-100">{{ rec.doctorName }}</span>
                   <span>{{ formatFullDate(rec.recordDate) }}</span>
                 </div>
-                <p *ngIf="rec.diagnosis" class="text-sm font-bold text-[#0A4D82] dark:text-sky-300 leading-snug">
+                <p *ngIf="rec.diagnosis" class="text-sm font-bold text-[#065F46] dark:text-emerald-300 leading-snug">
                   {{ rec.diagnosis }}
                 </p>
                 <p *ngIf="rec.treatmentPlan" class="text-xs text-surface-600 dark:text-surface-300 mt-1.5 line-clamp-2 leading-relaxed">
@@ -391,7 +391,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
                 <div *ngFor="let rx of rec.prescriptions.slice(0, 3)"
                      class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-surface-100 dark:border-surface-800 bg-white dark:bg-surface-900/60">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-8 h-8 rounded-lg bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#00A8D6] flex items-center justify-center shrink-0">
+                    <span class="w-8 h-8 rounded-lg bg-[#E8F8F1] dark:bg-[#132238]/60 text-[#009A66] flex items-center justify-center shrink-0">
                       <mat-icon class="!text-[16px]">medication</mat-icon>
                     </span>
                     <div class="min-w-0">
@@ -399,7 +399,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
                       <div class="text-[11px] text-surface-500 truncate">{{ rx.frequency || rx.dosage || '—' }}</div>
                     </div>
                   </div>
-                  <span *ngIf="rx.duration" class="text-[11px] font-bold text-[#0A4D82] dark:text-sky-300 bg-[#EAF6FC] dark:bg-[#0F2544]/60 px-2 py-0.5 rounded-lg shrink-0">
+                  <span *ngIf="rx.duration" class="text-[11px] font-bold text-[#065F46] dark:text-emerald-300 bg-[#E8F8F1] dark:bg-[#132238]/60 px-2 py-0.5 rounded-lg shrink-0">
                     {{ rx.duration }}
                   </span>
                 </div>
@@ -429,7 +429,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           </div>
 
           <a routerLink="/patient/medical-records"
-             class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-surface-200 dark:border-surface-700 text-xs font-bold text-surface-700 dark:text-surface-200 hover:border-[#00A8D6] hover:text-[#0A4D82] dark:hover:text-sky-300 transition-colors mt-2">
+             class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-surface-200 dark:border-surface-700 text-xs font-bold text-surface-700 dark:text-surface-200 hover:border-[#009A66] hover:text-[#065F46] dark:hover:text-emerald-300 transition-colors mt-2">
             <mat-icon class="!text-[16px]">folder_open</mat-icon>
             <span>{{ isAr() ? 'فتح سجل الروشتات الكامل' : 'Open Full Medical Records' }}</span>
           </a>

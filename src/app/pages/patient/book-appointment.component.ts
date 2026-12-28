@@ -51,7 +51,7 @@ const NOTES_MAX = 2000;
                    [ngClass]="step() > st.num
                      ? 'bg-emerald-500 text-white shadow-sm group-hover:scale-105'
                      : step() === st.num
-                       ? 'bg-gradient-to-br from-[#0A4D82] to-[#00A8D6] text-white shadow-md ring-4 ring-primary-100 dark:ring-primary-900/40'
+                       ? 'bg-gradient-to-br from-[#065F46] to-[#009A66] text-white shadow-md ring-4 ring-primary-100 dark:ring-primary-900/40'
                        : 'bg-surface-100 dark:bg-surface-800 text-surface-400'">
                 <mat-icon *ngIf="step() > st.num" class="!text-[18px]">check</mat-icon>
                 <mat-icon *ngIf="step() <= st.num" class="!text-[18px]">{{ st.icon }}</mat-icon>
@@ -177,7 +177,7 @@ const NOTES_MAX = 2000;
                 class="card-interactive p-5 text-start flex flex-col justify-between gap-4 hover:border-primary-400 hover:shadow-md transition-all"
                 [ngClass]="doctorId === d.id ? 'border-primary-500 bg-primary-50/60 dark:bg-primary-900/20' : ''">
           <div class="flex items-start gap-3.5">
-            <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#0A4D82] to-[#00A8D6] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm w-12 h-12">
+            <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#009A66] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm w-12 h-12">
               {{ initials(d.fullName) }}
             </div>
             <div class="min-w-0 flex-1">
@@ -273,7 +273,7 @@ const NOTES_MAX = 2000;
                   [disabled]="day.availableSlots === 0"
                   class="flex flex-col items-center justify-between min-w-[78px] py-3 px-2 rounded-2xl border transition-all shrink-0"
                   [ngClass]="date === day.date
-                    ? 'bg-gradient-to-b from-[#0A4D82] to-[#00A8D6] text-white border-transparent shadow-md scale-[1.02]'
+                    ? 'bg-gradient-to-b from-[#065F46] to-[#009A66] text-white border-transparent shadow-md scale-[1.02]'
                     : day.availableSlots > 0
                       ? 'bg-white dark:bg-surface-800 border-surface-200 dark:border-surface-700 hover:border-primary-400 cursor-pointer'
                       : 'bg-surface-50 dark:bg-surface-900 border-surface-100 dark:border-surface-800 opacity-45 cursor-not-allowed'">
@@ -484,12 +484,12 @@ const NOTES_MAX = 2000;
     <!-- ═══════════════ SUCCESS CONFIRMATION TICKET ═══════════════ -->
     <div *ngIf="booked() as appt" class="max-w-xl mx-auto animate-scale-in">
       <div class="card overflow-hidden shadow-soft-xl">
-        <div class="bg-gradient-to-r from-[#0A4D82] via-[#0A629E] to-[#00A8D6] p-7 text-center text-white">
+        <div class="bg-gradient-to-r from-[#065F46] via-[#047857] to-[#009A66] p-7 text-center text-white">
           <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm mx-auto flex items-center justify-center mb-3">
             <mat-icon class="!text-4xl">check_circle</mat-icon>
           </div>
           <h2 class="text-2xl font-extrabold">{{ 'APPOINTMENT.BOOKED' | translate }}</h2>
-          <p class="text-sm text-sky-100 mt-1">Your appointment request has been registered successfully</p>
+          <p class="text-sm text-emerald-100 mt-1">Your appointment request has been registered successfully</p>
 
           <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 border border-white/25">
             <span class="text-xs opacity-80">Code:</span>

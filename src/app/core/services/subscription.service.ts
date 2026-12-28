@@ -44,7 +44,7 @@ export const CLINIC_PLANS: ClinicPlan[] = [
       'PLANS.FEAT_NOTIFICATIONS',
       'PLANS.FEAT_AR_EN'
     ],
-    accentColor: '#0A4D82'
+    accentColor: '#065F46'
   },
   {
     id: 'pro',
@@ -64,7 +64,7 @@ export const CLINIC_PLANS: ClinicPlan[] = [
       'PLANS.FEAT_PRIORITY_LISTING',
       'PLANS.FEAT_TIME_OFF'
     ],
-    accentColor: '#00A8D6'
+    accentColor: '#009A66'
   },
   {
     id: 'enterprise',
