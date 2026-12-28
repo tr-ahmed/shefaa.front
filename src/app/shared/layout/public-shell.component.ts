@@ -14,9 +14,9 @@ import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, MatButtonModule, MatMenuModule, TranslateModule, ShefaaLogoComponent],
   template: `
-    <div class="min-h-screen flex flex-col bg-[#F6F9FA] dark:bg-surface-950">
+    <div class="min-h-screen flex flex-col bg-[#F6F9FC] dark:bg-surface-950">
       <!-- Branded Top Header (Shefaa Signature Deep Teal-Ocean) -->
-      <header class="sticky top-0 z-40 bg-gradient-to-r from-[#065F46] via-[#047857] to-[#009A66] text-white shadow-md shadow-[#065F46]/15">
+      <header class="sticky top-0 z-40 bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] text-white shadow-md shadow-[#0A4D68]/15">
         <nav class="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a routerLink="/" class="flex items-center gap-2.5 group">
             <app-shefaa-logo size="sm" variant="light" class="group-hover:scale-105 transition-transform duration-200"></app-shefaa-logo>
@@ -48,7 +48,7 @@ import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
 
             <ng-container *ngIf="!auth.isAuthenticated()">
               <a routerLink="/auth/login" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition-colors">{{ 'NAV.LOGIN' | translate }}</a>
-              <a routerLink="/auth/register" class="hidden sm:inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold bg-white text-[#065F46] hover:bg-[#E8F8F1] shadow-sm transition-all">{{ 'NAV.REGISTER' | translate }}</a>
+              <a routerLink="/auth/register" class="hidden sm:inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold bg-white text-[#0A4D68] hover:bg-[#eef9fa] shadow-sm transition-all">{{ 'NAV.REGISTER' | translate }}</a>
             </ng-container>
             <ng-container *ngIf="auth.isAuthenticated()">
               <button mat-button [matMenuTriggerFor]="userMenu" class="!flex items-center gap-2 !rounded-xl !normal-case !text-white hover:!bg-white/10">
@@ -78,7 +78,7 @@ import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
         </nav>
 
         <!-- Mobile Dropdown Nav -->
-        <div *ngIf="mobileMenuOpen()" class="md:hidden border-t border-white/15 bg-[#065F46] px-4 py-4 space-y-2 shadow-lg">
+        <div *ngIf="mobileMenuOpen()" class="md:hidden border-t border-white/15 bg-[#0A4D68] px-4 py-4 space-y-2 shadow-lg">
           <a routerLink="/" (click)="mobileMenuOpen.set(false)" routerLinkActive="!bg-white/15 !text-white" [routerLinkActiveOptions]="{exact:true}"
              class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-white/90 hover:bg-white/10">
             <mat-icon class="text-lg opacity-80">home</mat-icon>
@@ -101,7 +101,7 @@ import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
           </a>
           <div *ngIf="!auth.isAuthenticated()" class="pt-3 mt-2 border-t border-white/15 grid grid-cols-2 gap-2.5">
             <a routerLink="/auth/login" (click)="mobileMenuOpen.set(false)" class="inline-flex justify-center py-2.5 rounded-xl border border-white/30 text-white text-sm font-semibold">{{ 'NAV.LOGIN' | translate }}</a>
-            <a routerLink="/auth/register" (click)="mobileMenuOpen.set(false)" class="inline-flex justify-center py-2.5 rounded-xl bg-white text-[#065F46] text-sm font-bold">{{ 'NAV.REGISTER' | translate }}</a>
+            <a routerLink="/auth/register" (click)="mobileMenuOpen.set(false)" class="inline-flex justify-center py-2.5 rounded-xl bg-white text-[#0A4D68] text-sm font-bold">{{ 'NAV.REGISTER' | translate }}</a>
           </div>
         </div>
       </header>
@@ -112,24 +112,24 @@ import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
       </main>
 
       <!-- Mobile Floating Bottom Navigation (Public Portal) -->
-      <nav class="md:hidden fixed bottom-2.5 inset-x-3 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border border-surface-200/80 dark:border-surface-800 rounded-[22px] shadow-[0_12px_30px_-8px_rgba(19,34,56,0.25)] p-1.5">
+      <nav class="md:hidden fixed bottom-2.5 inset-x-3 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border border-surface-200/80 dark:border-surface-800 rounded-[22px] shadow-[0_12px_30px_-8px_rgba(11,31,46,0.25)] p-1.5">
         <div class="grid grid-cols-5 gap-0.5">
-          <a routerLink="/" routerLinkActive="!text-[#009A66] dark:!text-emerald-300 font-bold" [routerLinkActiveOptions]="{exact:true}"
+          <a routerLink="/" routerLinkActive="!text-[#0D9488] dark:!text-emerald-300 font-bold" [routerLinkActiveOptions]="{exact:true}"
              class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
             <mat-icon class="!text-[20px] !w-5 !h-5">home</mat-icon>
             <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.HOME' | translate }}</span>
           </a>
-          <a routerLink="/doctors" routerLinkActive="!text-[#009A66] dark:!text-emerald-300 font-bold"
+          <a routerLink="/doctors" routerLinkActive="!text-[#0D9488] dark:!text-emerald-300 font-bold"
              class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
             <mat-icon class="!text-[20px] !w-5 !h-5">medical_services</mat-icon>
             <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.DOCTORS' | translate }}</span>
           </a>
-          <a routerLink="/clinics" routerLinkActive="!text-[#009A66] dark:!text-emerald-300 font-bold"
+          <a routerLink="/clinics" routerLinkActive="!text-[#0D9488] dark:!text-emerald-300 font-bold"
              class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
             <mat-icon class="!text-[20px] !w-5 !h-5">local_hospital</mat-icon>
             <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.CLINICS' | translate }}</span>
           </a>
-          <a routerLink="/pricing" routerLinkActive="!text-[#009A66] dark:!text-emerald-300 font-bold"
+          <a routerLink="/pricing" routerLinkActive="!text-[#0D9488] dark:!text-emerald-300 font-bold"
              class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400">
             <mat-icon class="!text-[20px] !w-5 !h-5">workspace_premium</mat-icon>
             <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.PRICING' | translate }}</span>
@@ -140,7 +140,7 @@ import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
             <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.LOGIN' | translate }}</span>
           </a>
           <button *ngIf="auth.isAuthenticated()" type="button" (click)="goDashboard()"
-                  class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[#065F46] dark:text-emerald-300 font-bold">
+                  class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[#0A4D68] dark:text-emerald-300 font-bold">
             <mat-icon class="!text-[20px] !w-5 !h-5">space_dashboard</mat-icon>
             <span class="text-[10px] leading-tight truncate max-w-full">{{ 'NAV.DASHBOARD' | translate }}</span>
           </button>

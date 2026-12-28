@@ -29,9 +29,9 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
         <p class="text-sm text-surface-500 dark:text-surface-400 mb-5 leading-relaxed">{{ 'AUTH.REGISTRATION_PENDING_MSG' | translate }}</p>
 
         <!-- Selected Plan Summary Pill -->
-        <div class="rounded-2xl bg-[#E8F8F1] dark:bg-[#132238]/50 border border-[#009A66]/30 p-3.5 mb-6 text-sm">
+        <div class="rounded-2xl bg-[#eef9fa] dark:bg-[#0B1F2E]/50 border border-[#0D9488]/30 p-3.5 mb-6 text-sm">
           <div class="text-xs text-surface-500 dark:text-surface-400 mb-1">{{ 'PLANS.SELECTED_PLAN' | translate }}</div>
-          <div class="font-extrabold text-[#065F46] dark:text-emerald-300">
+          <div class="font-extrabold text-[#0A4D68] dark:text-emerald-300">
             {{ selectedPlanObj().nameKey | translate }} ·
             {{ sub.priceFor(selectedPlanObj(), billingCycle()) | number }} {{ 'PLANS.PER_MONTH' | translate }}
             ({{ (billingCycle() === 'yearly' ? 'PLANS.YEARLY' : 'PLANS.MONTHLY') | translate }})
@@ -51,10 +51,10 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
       <div *ngIf="!pendingApproval" class="grid lg:grid-cols-12 bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl overflow-hidden">
 
         <!-- Visual Brand Side (Desktop) -->
-        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#065F46] overflow-hidden">
+        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#0A4D68] overflow-hidden">
           <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105"
                style="background-image: url('assets/images/service-partners.jpg');"></div>
-          <div class="absolute inset-0 bg-gradient-to-br from-[#065F46]/95 via-[#047857]/90 to-[#009A66]/85"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#0A4D68]/95 via-[#0B667A]/90 to-[#0D9488]/85"></div>
 
           <div class="relative z-10">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-6">
@@ -90,7 +90,7 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
         <!-- Form Side -->
         <div class="lg:col-span-7 p-5 sm:p-8 lg:p-10">
           <div class="mb-6">
-            <div class="lg:hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#009A66] text-white flex items-center justify-center mb-4 shadow-md">
+            <div class="lg:hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center mb-4 shadow-md">
               <mat-icon>person_add</mat-icon>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-surface-900 dark:text-white tracking-tight">
@@ -113,11 +113,11 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                          (change)="selectRole(role.key)">
                   <div class="relative rounded-2xl border-2 p-3.5 transition-all duration-150 flex items-start gap-2.5 sm:gap-3"
                        [ngClass]="selectedRole() === role.key
-                         ? 'border-[#009A66] bg-[#E8F8F1] dark:bg-[#132238]/40 shadow-sm'
-                         : 'border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-800/60 hover:border-[#009A66]/40'">
+                         ? 'border-[#0D9488] bg-[#eef9fa] dark:bg-[#0B1F2E]/40 shadow-sm'
+                         : 'border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-800/60 hover:border-[#0D9488]/40'">
                     <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
                          [ngClass]="selectedRole() === role.key
-                           ? 'bg-[#009A66] text-white'
+                           ? 'bg-[#0D9488] text-white'
                            : 'bg-surface-100 dark:bg-surface-700 text-surface-500 dark:text-surface-300'">
                       <mat-icon class="!text-xl">{{ role.icon }}</mat-icon>
                     </div>
@@ -130,7 +130,7 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                       </div>
                     </div>
                     <mat-icon *ngIf="selectedRole() === role.key"
-                              class="absolute top-2 end-2 text-[#009A66] !text-base !w-4 !h-4">check_circle</mat-icon>
+                              class="absolute top-2 end-2 text-[#0D9488] !text-base !w-4 !h-4">check_circle</mat-icon>
                   </div>
                 </label>
               </div>
@@ -140,8 +140,8 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
             <div *ngIf="selectedRole() === 'ClinicAdmin'" class="rounded-2xl bg-surface-50/90 dark:bg-surface-800/50 border border-surface-200/80 dark:border-surface-700 p-4 space-y-3.5 animate-fade-in">
               <!-- Facility Type Picker -->
               <div>
-                <div class="text-xs font-bold text-[#065F46] dark:text-emerald-300 mb-2 flex items-center gap-1.5">
-                  <mat-icon class="!text-base !w-4 !h-4 text-[#009A66]">domain</mat-icon>
+                <div class="text-xs font-bold text-[#0A4D68] dark:text-emerald-300 mb-2 flex items-center gap-1.5">
+                  <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488]">domain</mat-icon>
                   <span>{{ 'PLANS.SELECT_FACILITY_TYPE' | translate }}</span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -150,8 +150,8 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                           (click)="selectedFacilityType.set(ft.id)"
                           class="px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
                           [ngClass]="selectedFacilityType() === ft.id
-                            ? 'border-[#009A66] bg-[#009A66] text-white shadow-sm'
-                            : 'border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-300 hover:border-[#009A66]/50'">
+                            ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-sm'
+                            : 'border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-300 hover:border-[#0D9488]/50'">
                     <mat-icon class="!text-base !w-4 !h-4">{{ ft.icon }}</mat-icon>
                     <span class="truncate">{{ ft.labelKey | translate }}</span>
                   </button>
@@ -162,8 +162,8 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
 
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div class="font-bold text-sm text-[#065F46] dark:text-emerald-300 flex items-center gap-1.5">
-                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#009A66]">workspace_premium</mat-icon>
+                  <div class="font-bold text-sm text-[#0A4D68] dark:text-emerald-300 flex items-center gap-1.5">
+                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#0D9488]">workspace_premium</mat-icon>
                     <span>{{ 'PLANS.SELECT_PLAN_LABEL' | translate }}</span>
                   </div>
                   <p class="text-[11px] text-surface-500 dark:text-surface-400 mt-0.5">{{ 'PLANS.SELECT_PLAN_HINT' | translate }}</p>
@@ -173,12 +173,12 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                 <div class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-xs font-bold">
                   <button type="button" (click)="billingCycle.set('monthly')"
                           class="px-2.5 py-1 rounded-lg transition-colors"
-                          [ngClass]="billingCycle() === 'monthly' ? 'bg-[#065F46] text-white' : 'text-surface-500'">
+                          [ngClass]="billingCycle() === 'monthly' ? 'bg-[#0A4D68] text-white' : 'text-surface-500'">
                     {{ 'PLANS.MONTHLY' | translate }}
                   </button>
                   <button type="button" (click)="billingCycle.set('yearly')"
                           class="px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1"
-                          [ngClass]="billingCycle() === 'yearly' ? 'bg-[#009A66] text-white' : 'text-surface-500'">
+                          [ngClass]="billingCycle() === 'yearly' ? 'bg-[#0D9488] text-white' : 'text-surface-500'">
                     <span>{{ 'PLANS.YEARLY' | translate }}</span>
                     <span class="text-[10px] opacity-90">-20%</span>
                   </button>
@@ -192,15 +192,15 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                         (click)="selectedPlanId.set(p.id)"
                         class="relative text-start rounded-xl border-2 p-3 transition-all"
                         [ngClass]="selectedPlanId() === p.id
-                          ? 'border-[#009A66] bg-white dark:bg-surface-900 shadow-md ring-2 ring-[#009A66]/15'
-                          : 'border-surface-200/80 dark:border-surface-700 bg-white/70 dark:bg-surface-900/50 hover:border-[#009A66]/40'">
+                          ? 'border-[#0D9488] bg-white dark:bg-surface-900 shadow-md ring-2 ring-[#0D9488]/15'
+                          : 'border-surface-200/80 dark:border-surface-700 bg-white/70 dark:bg-surface-900/50 hover:border-[#0D9488]/40'">
                   <div class="flex items-center justify-between gap-1 mb-1">
                     <span class="font-extrabold text-xs sm:text-sm text-surface-900 dark:text-white">{{ p.nameKey | translate }}</span>
-                    <span *ngIf="p.popular" class="px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-[#132238]/60 text-[#047857] dark:text-emerald-300 text-[9px] font-extrabold">
+                    <span *ngIf="p.popular" class="px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-[#0B1F2E]/60 text-[#0B667A] dark:text-emerald-300 text-[9px] font-extrabold">
                       {{ 'PLANS.MOST_POPULAR' | translate }}
                     </span>
                   </div>
-                  <div class="text-base font-extrabold text-[#065F46] dark:text-emerald-300">
+                  <div class="text-base font-extrabold text-[#0A4D68] dark:text-emerald-300">
                     {{ sub.priceFor(p, billingCycle()) | number }}
                     <span class="text-[10px] font-normal text-surface-500">{{ 'PLANS.PER_MONTH' | translate }}</span>
                   </div>
@@ -216,7 +216,7 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
                   <mat-icon class="!text-sm !w-3.5 !h-3.5">check_circle</mat-icon>
                   {{ 'PLANS.FREE_TRIAL_BADGE' | translate }}
                 </span>
-                <a routerLink="/pricing" class="text-[#009A66] hover:underline font-bold">
+                <a routerLink="/pricing" class="text-[#0D9488] hover:underline font-bold">
                   {{ 'PLANS.COMPARE_ALL' | translate }}
                 </a>
               </div>
@@ -297,7 +297,7 @@ const PUBLIC_ROLES: { key: string; icon: string; labelKey: string; descKey: stri
 
           <div class="mt-6 pt-5 border-t border-surface-100 dark:border-surface-800 text-center text-sm text-surface-600 dark:text-surface-400">
             {{ 'AUTH.ALREADY_HAVE_ACCOUNT' | translate }}
-            <a routerLink="/auth/login" class="text-[#009A66] hover:text-[#065F46] dark:text-emerald-300 font-bold ms-1 transition-colors">
+            <a routerLink="/auth/login" class="text-[#0D9488] hover:text-[#0A4D68] dark:text-emerald-300 font-bold ms-1 transition-colors">
               {{ 'AUTH.SIGN_IN' | translate }}
             </a>
           </div>

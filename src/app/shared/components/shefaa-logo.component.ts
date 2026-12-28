@@ -40,6 +40,6 @@ export class ShefaaLogoComponent {
     if (!this.shadow) return '';
     return this.variant === 'light'
       ? 'drop-shadow-[0_0_8px_rgba(255,255,255,0.55)]'
-      : 'drop-shadow-[0_4px_10px_rgba(19,34,56,0.14)]';
+      : 'drop-shadow-[0_4px_10px_rgba(11,31,46,0.14)]';
   }
 }

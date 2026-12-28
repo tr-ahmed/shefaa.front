@@ -70,8 +70,8 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
 
       <button type="button" (click)="setFilter('Active')"
               class="stat-card text-start transition-all hover:border-emerald-300 dark:hover:border-teal-700"
-              [ngClass]="filter() === 'Active' ? 'ring-2 ring-[#009A66]/30 border-teal-400 dark:border-teal-600' : ''">
-        <div class="stat-icon bg-[#E8F8F1] text-[#047857] dark:bg-[#132238]/60 dark:text-emerald-300">
+              [ngClass]="filter() === 'Active' ? 'ring-2 ring-[#0D9488]/30 border-teal-400 dark:border-teal-600' : ''">
+        <div class="stat-icon bg-[#eef9fa] text-[#0B667A] dark:bg-[#0B1F2E]/60 dark:text-emerald-300">
           <mat-icon>event_available</mat-icon>
         </div>
         <div>
@@ -114,7 +114,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
                 (click)="setFilter(tab.id)"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shrink-0"
                 [ngClass]="filter() === tab.id
-                  ? 'bg-[#065F46] text-white shadow-sm'
+                  ? 'bg-[#0A4D68] text-white shadow-sm'
                   : 'bg-surface-50 dark:bg-surface-800/80 text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-700'">
           <span>{{ tab.labelKey | translate }}</span>
           <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
@@ -173,7 +173,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
           <!-- Card Header: Patient + Status -->
           <div class="flex items-start justify-between gap-3 mb-4">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#009A66] text-white flex items-center justify-center text-sm font-extrabold shadow-sm shrink-0">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center text-sm font-extrabold shadow-sm shrink-0">
                 {{ initials(a.patientName) }}
               </div>
               <div class="min-w-0">
@@ -205,10 +205,10 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
           <div class="rounded-xl bg-surface-50/90 dark:bg-surface-900/60 border border-surface-100 dark:border-surface-700/70 p-3.5 mb-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-surface-800 dark:text-surface-100">
-                <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-[#009A66] shrink-0">calendar_today</mat-icon>
+                <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-[#0D9488] shrink-0">calendar_today</mat-icon>
                 <span>{{ formatDateLabel(a.scheduledStart) }}</span>
               </div>
-              <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-surface-800 border border-surface-200/80 dark:border-surface-700 text-xs font-extrabold text-[#065F46] dark:text-emerald-300 shrink-0">
+              <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-surface-800 border border-surface-200/80 dark:border-surface-700 text-xs font-extrabold text-[#0A4D68] dark:text-emerald-300 shrink-0">
                 <mat-icon class="!text-[14px] !w-3.5 !h-3.5">schedule</mat-icon>
                 <span>{{ formatTime(a.scheduledStart) }}</span>
               </div>
@@ -480,7 +480,7 @@ export class DoctorAppointmentsComponent implements OnInit {
   statusBarClass(s: string): string {
     switch (s) {
       case 'Pending': return 'bg-gradient-to-r from-amber-400 to-amber-500';
-      case 'Confirmed': return 'bg-gradient-to-r from-[#065F46] to-[#009A66]';
+      case 'Confirmed': return 'bg-gradient-to-r from-[#0A4D68] to-[#0D9488]';
       case 'CheckedIn': return 'bg-gradient-to-r from-cyan-500 to-teal-500';
       case 'InProgress': return 'bg-gradient-to-r from-indigo-500 to-violet-500';
       case 'Completed': return 'bg-gradient-to-r from-emerald-500 to-teal-500';

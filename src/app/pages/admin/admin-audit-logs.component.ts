@@ -59,7 +59,7 @@ import { AuditLogDto } from '../../core/models';
             </div>
             <span class="badge badge-info shrink-0">{{ log.action }}</span>
           </div>
-          <div class="text-xs font-mono text-[#065F46] dark:text-emerald-300">{{ log.entityName }} #{{ log.entityId }}</div>
+          <div class="text-xs font-mono text-[#0A4D68] dark:text-emerald-300">{{ log.entityName }} #{{ log.entityId }}</div>
           <p *ngIf="log.details" class="text-xs text-surface-600 dark:text-surface-300 leading-relaxed">{{ log.details }}</p>
         </div>
       </div>

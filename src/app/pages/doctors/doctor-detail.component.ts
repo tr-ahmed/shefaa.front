@@ -18,7 +18,7 @@ import { AuthService } from '../../core/services/auth.service';
 
       <!-- Hero Section -->
       <div class="card p-0 overflow-hidden mb-6">
-        <div class="relative bg-gradient-to-r from-[#065F46] via-[#047857] to-[#009A66] px-8 py-10 md:py-14">
+        <div class="relative bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] px-8 py-10 md:py-14">
           <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djZoNnYtNmgtNnptMC0zMHY2aDZ2LTZoLTZ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-40"></div>
           <div class="relative flex flex-col md:flex-row items-center gap-6">
             <div class="w-28 h-28 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-4xl font-bold ring-4 ring-white/30 shadow-xl flex-shrink-0">

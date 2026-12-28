@@ -80,10 +80,10 @@ import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/
     <!-- Doctor Cards Grid -->
     <div *ngIf="!loading() && filteredItems().length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <div *ngFor="let d of filteredItems()" class="card card-hover group p-0 overflow-hidden">
-        <div class="relative h-2 bg-gradient-to-r from-[#065F46] to-[#009A66]"></div>
+        <div class="relative h-2 bg-gradient-to-r from-[#0A4D68] to-[#0D9488]"></div>
         <div class="p-5">
           <div class="flex items-start gap-3.5 mb-3.5">
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#065F46] to-[#009A66] text-white flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0">
               {{ initials(d.fullName) }}
             </div>
             <div class="flex-1 min-w-0">

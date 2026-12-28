@@ -25,7 +25,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
     <!-- ═══════════════════════════════════════════════════════════════════ -->
     <!-- TOP SEARCH BANNER (Vezeeta-Style Segmented Search in Shefaa Theme)  -->
     <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <section class="relative overflow-hidden bg-gradient-to-r from-[#065F46] via-[#047857] to-[#009A66] text-white border-b border-white/10">
+    <section class="relative overflow-hidden bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] text-white border-b border-white/10">
       <div class="absolute inset-0 bg-cover bg-center opacity-15"
            style="background-image: url('assets/images/service-partners.jpg');"></div>
 
@@ -43,9 +43,9 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
             <div class="md:col-span-3 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
               <label class="text-[11px] font-semibold text-surface-400 ps-7 mb-0.5">{{ 'HOME.FIELD_SPECIALTY_LABEL' | translate }}</label>
               <div class="relative flex items-center">
-                <mat-icon class="text-[#009A66] !text-xl !w-5 !h-5 shrink-0 me-2">medical_services</mat-icon>
+                <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">medical_services</mat-icon>
                 <select [(ngModel)]="specialtyId" name="specialtyId" (change)="reload()"
-                        class="w-full bg-transparent text-sm font-bold text-[#065F46] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                        class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                   <option [ngValue]="null" class="text-surface-900">{{ 'DOCTORS.ALL_SPECIALTIES' | translate }}</option>
                   <option *ngFor="let s of specialties()" [ngValue]="s.id" class="text-surface-900">{{ localizedName(s) }}</option>
                 </select>
@@ -57,9 +57,9 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
             <div class="md:col-span-2 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
               <label class="text-[11px] font-semibold text-surface-400 ps-7 mb-0.5">{{ 'LOCATION.GOVERNORATE_LABEL' | translate }}</label>
               <div class="relative flex items-center">
-                <mat-icon class="text-[#009A66] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
+                <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
                 <select [ngModel]="governorateFilter()" (ngModelChange)="onGovernorateChange($event)" name="governorate"
-                        class="w-full bg-transparent text-sm font-bold text-[#065F46] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                        class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                   <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
                   <option *ngFor="let g of loc.governorates" [ngValue]="g.key" class="text-surface-900">{{ govName(g) }}</option>
                 </select>
@@ -71,10 +71,10 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
             <div class="md:col-span-2 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
               <label class="text-[11px] font-semibold text-surface-400 ps-7 mb-0.5">{{ 'LOCATION.AREA_LABEL' | translate }}</label>
               <div class="relative flex items-center">
-                <mat-icon class="text-[#009A66] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
+                <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
                 <select [ngModel]="areaFilter()" (ngModelChange)="areaFilter.set($event)" name="area"
                         [disabled]="!governorateFilter()"
-                        class="w-full bg-transparent text-sm font-bold text-[#065F46] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
                   <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_AREAS' | translate }}</option>
                   <option *ngFor="let a of availableAreas()" [ngValue]="a.key" class="text-surface-900">{{ govName(a) }}</option>
                 </select>
@@ -86,7 +86,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
             <div class="md:col-span-3 px-3 py-1.5 flex flex-col justify-center rounded-xl md:rounded-none bg-surface-50/80 md:bg-transparent dark:bg-surface-800/60 md:dark:bg-transparent">
               <label class="text-[11px] font-semibold text-surface-400 ps-7 mb-0.5">{{ 'HOME.FIELD_DOCTOR_LABEL' | translate }}</label>
               <div class="flex items-center">
-                <mat-icon class="text-[#009A66] !text-xl !w-5 !h-5 shrink-0 me-2">person_search</mat-icon>
+                <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">person_search</mat-icon>
                 <input [(ngModel)]="search" name="search" (input)="reload()" type="search"
                        [placeholder]="'HOME.FIELD_DOCTOR_PH' | translate"
                        class="w-full bg-transparent text-sm font-semibold text-surface-900 dark:text-white placeholder:text-surface-400 placeholder:font-normal focus:outline-none" />
@@ -96,7 +96,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
             <!-- Search Action -->
             <div class="md:col-span-2 md:ps-2.5 flex items-stretch">
               <button type="submit"
-                      class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-[#009A66] to-[#047857] hover:from-[#047857] hover:to-[#08545C] text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-1.5 transition-all">
+                      class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0B667A] hover:from-[#0B667A] hover:to-[#08545C] text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-1.5 transition-all">
                 <mat-icon class="!text-xl">search</mat-icon>
                 <span>{{ 'HOME.SEARCH_ACTION' | translate }}</span>
               </button>
@@ -113,7 +113,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
 
       <!-- Breadcrumb -->
       <div class="flex items-center gap-1.5 text-xs text-surface-500 dark:text-surface-400 mb-4">
-        <a routerLink="/" class="hover:text-[#009A66] font-medium">{{ 'APP_NAME' | translate }}</a>
+        <a routerLink="/" class="hover:text-[#0D9488] font-medium">{{ 'APP_NAME' | translate }}</a>
         <span>/</span>
         <span class="font-semibold text-surface-700 dark:text-surface-200">{{ activeSpecialtyLabel() }}</span>
       </div>
@@ -135,16 +135,16 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
                   [disabled]="loc.locating()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm transition-all"
                   [ngClass]="loc.coords() && sortBy() === 'nearest'
-                    ? 'bg-[#009A66] border-[#009A66] text-white'
-                    : 'bg-white dark:bg-surface-900 border-surface-200 dark:border-surface-700 text-[#065F46] dark:text-emerald-300 hover:border-[#009A66]'">
+                    ? 'bg-[#0D9488] border-[#0D9488] text-white'
+                    : 'bg-white dark:bg-surface-900 border-surface-200 dark:border-surface-700 text-[#0A4D68] dark:text-emerald-300 hover:border-[#0D9488]'">
             <mat-icon class="!text-base !w-4 !h-4">my_location</mat-icon>
             <span>{{ (loc.locating() ? 'LOCATION.LOCATING' : (loc.coords() ? 'LOCATION.LOCATION_ACTIVE' : 'LOCATION.NEAR_ME')) | translate }}</span>
           </button>
 
           <!-- Mobile Filter Button -->
           <button type="button" (click)="mobileFiltersOpen.set(!mobileFiltersOpen())"
-                  class="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-xs font-bold text-[#065F46] dark:text-emerald-300 shadow-sm">
-            <mat-icon class="!text-base !w-4 !h-4 text-[#009A66]">filter_alt</mat-icon>
+                  class="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-xs font-bold text-[#0A4D68] dark:text-emerald-300 shadow-sm">
+            <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488]">filter_alt</mat-icon>
             <span>{{ 'DOCTORS.FILTER_TITLE' | translate }}</span>
           </button>
 
@@ -152,7 +152,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
           <div class="flex items-center gap-2">
             <span class="text-xs font-semibold text-surface-500 dark:text-surface-400 hidden sm:inline">{{ 'DOCTORS.SORT_BY' | translate }}</span>
             <select [ngModel]="sortBy()" (ngModelChange)="onSortChange($event)"
-                    class="px-3 py-2 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-xs sm:text-sm font-semibold text-surface-800 dark:text-surface-100 focus:outline-none focus:border-[#009A66] shadow-sm cursor-pointer">
+                    class="px-3 py-2 rounded-xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-xs sm:text-sm font-semibold text-surface-800 dark:text-surface-100 focus:outline-none focus:border-[#0D9488] shadow-sm cursor-pointer">
               <option value="default">{{ 'DOCTORS.SORT_DEFAULT' | translate }}</option>
               <option value="nearest">{{ 'LOCATION.SORT_NEAREST' | translate }}</option>
               <option value="rating">{{ 'DOCTORS.SORT_RATING' | translate }}</option>
@@ -178,7 +178,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
           <div class="bg-white dark:bg-surface-900 rounded-2xl border border-surface-200/80 dark:border-surface-800 shadow-soft overflow-hidden">
 
             <!-- Branded Header -->
-            <div class="bg-gradient-to-r from-[#065F46] to-[#009A66] text-white px-4 py-3.5 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-[#0A4D68] to-[#0D9488] text-white px-4 py-3.5 flex items-center justify-between">
               <div class="flex items-center gap-2 font-bold text-sm">
                 <mat-icon class="!text-lg !w-[18px] !h-[18px]">filter_alt</mat-icon>
                 <span>{{ 'DOCTORS.FILTER_TITLE' | translate }}</span>
@@ -194,24 +194,24 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
               <!-- Filter 1: Gender (النوع) -->
               <div class="p-4">
                 <button type="button" (click)="openGender.set(!openGender())"
-                        class="w-full flex items-center justify-between text-sm font-bold text-[#065F46] dark:text-emerald-300">
+                        class="w-full flex items-center justify-between text-sm font-bold text-[#0A4D68] dark:text-emerald-300">
                   <span class="flex items-center gap-2">
-                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#009A66]">wc</mat-icon>
+                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#0D9488]">wc</mat-icon>
                     {{ 'DOCTORS.FILTER_GENDER' | translate }}
                   </span>
                   <mat-icon class="!text-lg text-surface-400 transition-transform" [class.rotate-180]="openGender()">expand_more</mat-icon>
                 </button>
                 <div *ngIf="openGender()" class="mt-3 space-y-2 text-xs sm:text-sm text-surface-700 dark:text-surface-300">
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="genderFilter" [checked]="genderFilter() === 'all'" (change)="genderFilter.set('all')" class="accent-[#009A66]" />
+                    <input type="radio" name="genderFilter" [checked]="genderFilter() === 'all'" (change)="genderFilter.set('all')" class="accent-[#0D9488]" />
                     <span>{{ 'COMMON.ALL' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="genderFilter" [checked]="genderFilter() === 'male'" (change)="genderFilter.set('male')" class="accent-[#009A66]" />
+                    <input type="radio" name="genderFilter" [checked]="genderFilter() === 'male'" (change)="genderFilter.set('male')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.GENDER_MALE' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="genderFilter" [checked]="genderFilter() === 'female'" (change)="genderFilter.set('female')" class="accent-[#009A66]" />
+                    <input type="radio" name="genderFilter" [checked]="genderFilter() === 'female'" (change)="genderFilter.set('female')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.GENDER_FEMALE' | translate }}</span>
                   </label>
                 </div>
@@ -220,24 +220,24 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
               <!-- Filter 2: Availability (اليوم / غداً / أي يوم) -->
               <div class="p-4">
                 <button type="button" (click)="openAvailability.set(!openAvailability())"
-                        class="w-full flex items-center justify-between text-sm font-bold text-[#065F46] dark:text-emerald-300">
+                        class="w-full flex items-center justify-between text-sm font-bold text-[#0A4D68] dark:text-emerald-300">
                   <span class="flex items-center gap-2">
-                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#009A66]">event_available</mat-icon>
+                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#0D9488]">event_available</mat-icon>
                     {{ 'DOCTORS.FILTER_AVAILABILITY' | translate }}
                   </span>
                   <mat-icon class="!text-lg text-surface-400 transition-transform" [class.rotate-180]="openAvailability()">expand_more</mat-icon>
                 </button>
                 <div *ngIf="openAvailability()" class="mt-3 space-y-2 text-xs sm:text-sm text-surface-700 dark:text-surface-300">
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="availFilter" [checked]="availabilityFilter() === 'any'" (change)="availabilityFilter.set('any')" class="accent-[#009A66]" />
+                    <input type="radio" name="availFilter" [checked]="availabilityFilter() === 'any'" (change)="availabilityFilter.set('any')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.AVAIL_ANY' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="availFilter" [checked]="availabilityFilter() === 'today'" (change)="availabilityFilter.set('today')" class="accent-[#009A66]" />
+                    <input type="radio" name="availFilter" [checked]="availabilityFilter() === 'today'" (change)="availabilityFilter.set('today')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.AVAIL_TODAY' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="availFilter" [checked]="availabilityFilter() === 'tomorrow'" (change)="availabilityFilter.set('tomorrow')" class="accent-[#009A66]" />
+                    <input type="radio" name="availFilter" [checked]="availabilityFilter() === 'tomorrow'" (change)="availabilityFilter.set('tomorrow')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.AVAIL_TOMORROW' | translate }}</span>
                   </label>
                 </div>
@@ -246,32 +246,32 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
               <!-- Filter 3: Facility Type (نوع المنشأة) -->
               <div class="p-4">
                 <button type="button" (click)="openFacility.set(!openFacility())"
-                        class="w-full flex items-center justify-between text-sm font-bold text-[#065F46] dark:text-emerald-300">
+                        class="w-full flex items-center justify-between text-sm font-bold text-[#0A4D68] dark:text-emerald-300">
                   <span class="flex items-center gap-2">
-                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#009A66]">local_hospital</mat-icon>
+                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#0D9488]">local_hospital</mat-icon>
                     {{ 'DOCTORS.FILTER_FACILITY' | translate }}
                   </span>
                   <mat-icon class="!text-lg text-surface-400 transition-transform" [class.rotate-180]="openFacility()">expand_more</mat-icon>
                 </button>
                 <div *ngIf="openFacility()" class="mt-3 space-y-2 text-xs sm:text-sm text-surface-700 dark:text-surface-300">
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'all'" (change)="facilityFilter.set('all')" class="accent-[#009A66]" />
+                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'all'" (change)="facilityFilter.set('all')" class="accent-[#0D9488]" />
                     <span>{{ 'COMMON.ALL' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'clinic'" (change)="facilityFilter.set('clinic')" class="accent-[#009A66]" />
+                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'clinic'" (change)="facilityFilter.set('clinic')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.FACILITY_CLINIC' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'hospital'" (change)="facilityFilter.set('hospital')" class="accent-[#009A66]" />
+                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'hospital'" (change)="facilityFilter.set('hospital')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.FACILITY_HOSPITAL' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'center'" (change)="facilityFilter.set('center')" class="accent-[#009A66]" />
+                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'center'" (change)="facilityFilter.set('center')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.FACILITY_CENTER' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'lab'" (change)="facilityFilter.set('lab')" class="accent-[#009A66]" />
+                    <input type="radio" name="facilityFilter" [checked]="facilityFilter() === 'lab'" (change)="facilityFilter.set('lab')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.FACILITY_LAB' | translate }}</span>
                   </label>
                 </div>
@@ -280,28 +280,28 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
               <!-- Filter 4: Consultation Fee -->
               <div class="p-4">
                 <button type="button" (click)="openFee.set(!openFee())"
-                        class="w-full flex items-center justify-between text-sm font-bold text-[#065F46] dark:text-emerald-300">
+                        class="w-full flex items-center justify-between text-sm font-bold text-[#0A4D68] dark:text-emerald-300">
                   <span class="flex items-center gap-2">
-                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#009A66]">payments</mat-icon>
+                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#0D9488]">payments</mat-icon>
                     {{ 'DOCTORS.FILTER_FEE' | translate }}
                   </span>
                   <mat-icon class="!text-lg text-surface-400 transition-transform" [class.rotate-180]="openFee()">expand_more</mat-icon>
                 </button>
                 <div *ngIf="openFee()" class="mt-3 space-y-2 text-xs sm:text-sm text-surface-700 dark:text-surface-300">
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="feeFilter" [checked]="feeFilter() === 'all'" (change)="feeFilter.set('all')" class="accent-[#009A66]" />
+                    <input type="radio" name="feeFilter" [checked]="feeFilter() === 'all'" (change)="feeFilter.set('all')" class="accent-[#0D9488]" />
                     <span>{{ 'COMMON.ALL' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="feeFilter" [checked]="feeFilter() === 'under300'" (change)="feeFilter.set('under300')" class="accent-[#009A66]" />
+                    <input type="radio" name="feeFilter" [checked]="feeFilter() === 'under300'" (change)="feeFilter.set('under300')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.FEE_UNDER_300' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="feeFilter" [checked]="feeFilter() === '300to500'" (change)="feeFilter.set('300to500')" class="accent-[#009A66]" />
+                    <input type="radio" name="feeFilter" [checked]="feeFilter() === '300to500'" (change)="feeFilter.set('300to500')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.FEE_300_500' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="feeFilter" [checked]="feeFilter() === 'over500'" (change)="feeFilter.set('over500')" class="accent-[#009A66]" />
+                    <input type="radio" name="feeFilter" [checked]="feeFilter() === 'over500'" (change)="feeFilter.set('over500')" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.FEE_OVER_500' | translate }}</span>
                   </label>
                 </div>
@@ -310,7 +310,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
               <!-- Filter 3: Rating -->
               <div class="p-4">
                 <button type="button" (click)="openRating.set(!openRating())"
-                        class="w-full flex items-center justify-between text-sm font-bold text-[#065F46] dark:text-emerald-300">
+                        class="w-full flex items-center justify-between text-sm font-bold text-[#0A4D68] dark:text-emerald-300">
                   <span class="flex items-center gap-2">
                     <mat-icon class="!text-lg !w-[18px] !h-[18px] text-amber-500">star</mat-icon>
                     {{ 'DOCTORS.FILTER_RATING' | translate }}
@@ -319,15 +319,15 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
                 </button>
                 <div *ngIf="openRating()" class="mt-3 space-y-2 text-xs sm:text-sm text-surface-700 dark:text-surface-300">
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="ratingFilter" [checked]="minRating() === 0" (change)="minRating.set(0)" class="accent-[#009A66]" />
+                    <input type="radio" name="ratingFilter" [checked]="minRating() === 0" (change)="minRating.set(0)" class="accent-[#0D9488]" />
                     <span>{{ 'COMMON.ALL' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="ratingFilter" [checked]="minRating() === 4.5" (change)="minRating.set(4.5)" class="accent-[#009A66]" />
+                    <input type="radio" name="ratingFilter" [checked]="minRating() === 4.5" (change)="minRating.set(4.5)" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.RATING_4_5' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="ratingFilter" [checked]="minRating() === 4" (change)="minRating.set(4)" class="accent-[#009A66]" />
+                    <input type="radio" name="ratingFilter" [checked]="minRating() === 4" (change)="minRating.set(4)" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.RATING_4' | translate }}</span>
                   </label>
                 </div>
@@ -336,24 +336,24 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
               <!-- Filter 4: Experience -->
               <div class="p-4">
                 <button type="button" (click)="openExp.set(!openExp())"
-                        class="w-full flex items-center justify-between text-sm font-bold text-[#065F46] dark:text-emerald-300">
+                        class="w-full flex items-center justify-between text-sm font-bold text-[#0A4D68] dark:text-emerald-300">
                   <span class="flex items-center gap-2">
-                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#009A66]">workspace_premium</mat-icon>
+                    <mat-icon class="!text-lg !w-[18px] !h-[18px] text-[#0D9488]">workspace_premium</mat-icon>
                     {{ 'DOCTORS.FILTER_EXPERIENCE' | translate }}
                   </span>
                   <mat-icon class="!text-lg text-surface-400 transition-transform" [class.rotate-180]="openExp()">expand_more</mat-icon>
                 </button>
                 <div *ngIf="openExp()" class="mt-3 space-y-2 text-xs sm:text-sm text-surface-700 dark:text-surface-300">
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="expFilter" [checked]="minExp() === 0" (change)="minExp.set(0)" class="accent-[#009A66]" />
+                    <input type="radio" name="expFilter" [checked]="minExp() === 0" (change)="minExp.set(0)" class="accent-[#0D9488]" />
                     <span>{{ 'COMMON.ALL' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="expFilter" [checked]="minExp() === 5" (change)="minExp.set(5)" class="accent-[#009A66]" />
+                    <input type="radio" name="expFilter" [checked]="minExp() === 5" (change)="minExp.set(5)" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.EXP_5_PLUS' | translate }}</span>
                   </label>
                   <label class="flex items-center gap-2.5 cursor-pointer">
-                    <input type="radio" name="expFilter" [checked]="minExp() === 10" (change)="minExp.set(10)" class="accent-[#009A66]" />
+                    <input type="radio" name="expFilter" [checked]="minExp() === 10" (change)="minExp.set(10)" class="accent-[#0D9488]" />
                     <span>{{ 'DOCTORS.EXP_10_PLUS' | translate }}</span>
                   </label>
                 </div>
@@ -401,13 +401,13 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
 
           <!-- Horizontal Vezeeta-Style Doctor Cards -->
           <div *ngFor="let d of filteredDoctors()"
-               class="bg-white dark:bg-surface-900 rounded-2xl border border-surface-200/80 dark:border-surface-800 shadow-soft hover:shadow-soft-lg hover:border-[#009A66]/40 transition-all p-5 sm:p-6">
+               class="bg-white dark:bg-surface-900 rounded-2xl border border-surface-200/80 dark:border-surface-800 shadow-soft hover:shadow-soft-lg hover:border-[#0D9488]/40 transition-all p-5 sm:p-6">
             <div class="grid lg:grid-cols-12 gap-5 items-center">
 
               <!-- Start Side: Doctor Avatar + Detailed Profile Info -->
               <div class="lg:col-span-7 flex items-start gap-4">
                 <a [routerLink]="['/doctors', d.id]" class="relative shrink-0 group">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#065F46] to-[#009A66] text-white flex items-center justify-center font-extrabold text-xl sm:text-2xl shadow-md ring-4 ring-teal-50 dark:ring-teal-950/60 group-hover:scale-105 transition-transform">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center font-extrabold text-xl sm:text-2xl shadow-md ring-4 ring-teal-50 dark:ring-teal-950/60 group-hover:scale-105 transition-transform">
                     {{ initials(d.fullName) }}
                   </div>
                   <span *ngIf="d.isAvailableForBooking"
@@ -417,7 +417,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
 
                 <div class="flex-1 min-w-0">
                   <a [routerLink]="['/doctors', d.id]"
-                     class="font-extrabold text-base sm:text-xl text-[#065F46] dark:text-emerald-300 hover:text-[#009A66] transition-colors block truncate">
+                     class="font-extrabold text-base sm:text-xl text-[#0A4D68] dark:text-emerald-300 hover:text-[#0D9488] transition-colors block truncate">
                     {{ d.fullName }}
                   </a>
                   <p class="text-xs sm:text-sm text-surface-600 dark:text-surface-300 font-medium mt-0.5">
@@ -438,7 +438,7 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
                   <!-- Structured Info Rows -->
                   <div class="mt-3.5 space-y-1.5 text-xs sm:text-sm text-surface-600 dark:text-surface-300">
                     <div class="flex items-center gap-2" *ngIf="d.clinics?.length">
-                      <mat-icon class="!text-base !w-4 !h-4 text-[#009A66] shrink-0">local_hospital</mat-icon>
+                      <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488] shrink-0">local_hospital</mat-icon>
                       <span class="truncate">
                         <ng-container *ngFor="let cl of d.clinics; let last = last">
                           {{ lang.currentLang() === 'ar' ? (cl.nameAr || cl.name) : cl.name }}<span *ngIf="!last"> · </span>
@@ -446,31 +446,31 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
                       </span>
                     </div>
                     <div class="flex items-center gap-2">
-                      <mat-icon class="!text-base !w-4 !h-4 text-[#009A66] shrink-0">workspace_premium</mat-icon>
+                      <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488] shrink-0">workspace_premium</mat-icon>
                       <span>{{ d.yearsOfExperience }} {{ 'DOCTORS.YEARS_EXPERIENCE' | translate }}</span>
                     </div>
                     <div class="flex items-center gap-2" *ngIf="d.defaultConsultationFee">
-                      <mat-icon class="!text-base !w-4 !h-4 text-[#009A66] shrink-0">payments</mat-icon>
+                      <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488] shrink-0">payments</mat-icon>
                       <span>
                         {{ 'DOCTORS.CONSULTATION_FEE_LABEL' | translate }}
                         <strong class="text-surface-900 dark:text-white">{{ d.defaultConsultationFee }} {{ 'COMMON.CURRENCY' | translate }}</strong>
                       </span>
                     </div>
                     <div class="flex items-center gap-2">
-                      <mat-icon class="!text-base !w-4 !h-4 text-[#009A66] shrink-0">schedule</mat-icon>
+                      <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488] shrink-0">schedule</mat-icon>
                       <span>
                         {{ 'DOCTORS.DURATION_LABEL' | translate }}
                         <strong class="text-surface-900 dark:text-white">{{ d.defaultAppointmentDurationMinutes || 30 }} {{ 'COMMON.MINUTES' | translate }}</strong>
                       </span>
                     </div>
                     <div *ngIf="doctorClinic(d) as clinic" class="flex flex-wrap items-center gap-2 pt-0.5">
-                      <mat-icon class="!text-base !w-4 !h-4 text-[#009A66] shrink-0">location_on</mat-icon>
+                      <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488] shrink-0">location_on</mat-icon>
                       <span class="truncate">{{ clinic.city || clinic.governorate || clinic.address }}</span>
                       <span *ngIf="distanceToDoctor(d) !== null" class="badge badge-info !text-[10px]">
                         {{ distanceToDoctor(d) | number:'1.1-1' }} {{ 'LOCATION.KM_AWAY' | translate }}
                       </span>
                       <a [href]="loc.mapsUrl(clinic)" target="_blank" rel="noopener"
-                         class="text-[11px] font-bold text-[#009A66] hover:underline inline-flex items-center gap-0.5">
+                         class="text-[11px] font-bold text-[#0D9488] hover:underline inline-flex items-center gap-0.5">
                         <mat-icon class="!text-xs !w-3 !h-3">map</mat-icon>
                         <span>{{ 'LOCATION.OPEN_MAPS' | translate }}</span>
                       </a>
@@ -483,22 +483,22 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
               <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-s border-surface-100 dark:border-surface-800 pt-4 lg:pt-0 lg:ps-5">
                 <div class="grid grid-cols-3 gap-2 mb-3">
                   <div class="rounded-xl border overflow-hidden text-center transition-all"
-                       [ngClass]="availabilityFilter() === 'today' ? 'border-[#009A66] ring-2 ring-[#009A66]/25' : 'border-surface-200/80 dark:border-surface-700'">
-                    <div class="bg-[#065F46] text-white text-[11px] font-bold py-1.5 px-1 truncate">{{ 'COMMON.TODAY' | translate }}</div>
+                       [ngClass]="availabilityFilter() === 'today' ? 'border-[#0D9488] ring-2 ring-[#0D9488]/25' : 'border-surface-200/80 dark:border-surface-700'">
+                    <div class="bg-[#0A4D68] text-white text-[11px] font-bold py-1.5 px-1 truncate">{{ 'COMMON.TODAY' | translate }}</div>
                     <div class="py-2.5 px-1 text-[11px] font-semibold text-surface-600 dark:text-surface-300 bg-surface-50/70 dark:bg-surface-800/50">
                       {{ d.isAvailableForBooking ? ('HOME.AVAILABLE_TODAY' | translate) : '—' }}
                     </div>
                   </div>
                   <div class="rounded-xl border overflow-hidden text-center transition-all"
-                       [ngClass]="availabilityFilter() === 'tomorrow' ? 'border-[#009A66] ring-2 ring-[#009A66]/25' : 'border-surface-200/80 dark:border-surface-700'">
-                    <div class="bg-[#047857] text-white text-[11px] font-bold py-1.5 px-1 truncate">{{ 'COMMON.TOMORROW' | translate }}</div>
-                    <div class="py-2.5 px-1 text-[11px] font-semibold text-[#009A66] dark:text-emerald-300 bg-surface-50/70 dark:bg-surface-800/50">
+                       [ngClass]="availabilityFilter() === 'tomorrow' ? 'border-[#0D9488] ring-2 ring-[#0D9488]/25' : 'border-surface-200/80 dark:border-surface-700'">
+                    <div class="bg-[#0B667A] text-white text-[11px] font-bold py-1.5 px-1 truncate">{{ 'COMMON.TOMORROW' | translate }}</div>
+                    <div class="py-2.5 px-1 text-[11px] font-semibold text-[#0D9488] dark:text-emerald-300 bg-surface-50/70 dark:bg-surface-800/50">
                       {{ 'DOCTORS.AVAILABLE_SLOTS_HINT' | translate }}
                     </div>
                   </div>
                   <div class="rounded-xl border border-surface-200/80 dark:border-surface-700 overflow-hidden text-center">
-                    <div class="bg-[#009A66] text-white text-[11px] font-bold py-1.5 px-1 truncate">{{ 'DOCTORS.AFTER_TOMORROW' | translate }}</div>
-                    <div class="py-2.5 px-1 text-[11px] font-semibold text-[#009A66] dark:text-emerald-300 bg-surface-50/70 dark:bg-surface-800/50">
+                    <div class="bg-[#0D9488] text-white text-[11px] font-bold py-1.5 px-1 truncate">{{ 'DOCTORS.AFTER_TOMORROW' | translate }}</div>
+                    <div class="py-2.5 px-1 text-[11px] font-semibold text-[#0D9488] dark:text-emerald-300 bg-surface-50/70 dark:bg-surface-800/50">
                       {{ 'DOCTORS.AVAILABLE_SLOTS_HINT' | translate }}
                     </div>
                   </div>
@@ -506,12 +506,12 @@ type FacilityFilter = 'all' | 'clinic' | 'hospital' | 'center' | 'lab';
 
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" (click)="bookDoctor(d)"
-                          class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#009A66] to-[#047857] hover:from-[#047857] hover:to-[#08545C] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all">
+                          class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0B667A] hover:from-[#0B667A] hover:to-[#08545C] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition-all">
                     <mat-icon class="!text-base !w-4 !h-4">event_available</mat-icon>
                     <span>{{ 'DOCTORS.BOOK_IN_CLINIC' | translate }}</span>
                   </button>
                   <a [routerLink]="['/doctors', d.id]"
-                     class="py-2.5 px-3 rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 hover:border-[#009A66] text-[#065F46] dark:text-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+                     class="py-2.5 px-3 rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 hover:border-[#0D9488] text-[#0A4D68] dark:text-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
                     <span>{{ 'DOCTORS.VIEW_PROFILE' | translate }}</span>
                   </a>
                 </div>

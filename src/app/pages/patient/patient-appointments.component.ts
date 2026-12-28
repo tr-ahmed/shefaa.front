@@ -30,7 +30,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
       <!-- Editorial Header -->
       <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
         <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-[#009A66] dark:text-emerald-400 mb-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0D9488] dark:text-emerald-400 mb-1">
             {{ isAr() ? 'جدول زياراتك الطبية' : 'Your Medical Visits' }}
           </div>
           <h1 class="text-2xl sm:text-3xl font-black text-surface-900 dark:text-white tracking-tight">
@@ -42,7 +42,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
         </div>
 
         <a routerLink="/patient/book"
-           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#065F46] hover:bg-[#044C38] text-white text-xs sm:text-sm font-bold shadow-[0_8px_20px_-6px_rgba(6,95,70,0.55)] active:scale-[0.98] transition-all">
+           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0A4D68] hover:bg-[#083C52] text-white text-xs sm:text-sm font-bold shadow-[0_8px_20px_-6px_rgba(10,77,104,0.55)] active:scale-[0.98] transition-all">
           <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">add</mat-icon>
           <span>{{ 'APPOINTMENT.BOOK_TITLE' | translate }}</span>
         </a>
@@ -69,7 +69,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
                   (click)="filter.set(tab.id)"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0"
                   [ngClass]="filter() === tab.id
-                    ? 'bg-[#132238] text-white dark:bg-[#009A66] shadow-sm'
+                    ? 'bg-[#0B1F2E] text-white dark:bg-[#0D9488] shadow-sm'
                     : 'bg-surface-50 dark:bg-surface-800 text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-700'">
             <span>{{ tab.labelKey | translate }}</span>
             <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums"
@@ -104,7 +104,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
       <!-- Empty State -->
       <div *ngIf="!loading() && filteredAppointments().length === 0"
            class="rounded-[28px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 py-16 px-6 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-[#E8F8F1] dark:bg-[#132238]/50 text-[#009A66] mx-auto flex items-center justify-center mb-4">
+        <div class="w-16 h-16 rounded-2xl bg-[#eef9fa] dark:bg-[#0B1F2E]/50 text-[#0D9488] mx-auto flex items-center justify-center mb-4">
           <mat-icon class="!text-4xl !w-9 !h-9">event_note</mat-icon>
         </div>
         <h3 class="text-base font-extrabold text-surface-900 dark:text-white mb-1">{{ 'PATIENT.NO_UPCOMING' | translate }}</h3>
@@ -126,7 +126,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
       <div *ngIf="!loading() && filteredAppointments().length > 0"
            class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <article *ngFor="let a of filteredAppointments(); let i = index"
-                 class="rounded-[24px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 shadow-[0_6px_24px_-10px_rgba(15,23,42,0.08)] hover:shadow-[0_16px_36px_-12px_rgba(6,95,70,0.16)] hover:border-[#009A66]/40 transition-all overflow-hidden flex flex-col animate-slide-up"
+                 class="rounded-[24px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 shadow-[0_6px_24px_-10px_rgba(15,23,42,0.08)] hover:shadow-[0_16px_36px_-12px_rgba(10,77,104,0.16)] hover:border-[#0D9488]/40 transition-all overflow-hidden flex flex-col animate-slide-up"
                  [style.animation-delay]="(i * 30) + 'ms'">
           <!-- Status Top Bar -->
           <div class="h-1.5 w-full" [ngClass]="statusBar(a.status)"></div>
@@ -135,14 +135,14 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
             <!-- Header: Doctor + Status -->
             <div class="flex items-start justify-between gap-3 mb-4">
               <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#065F46] to-[#009A66] text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
                   {{ initials(a.doctorName) }}
                 </div>
                 <div class="min-w-0">
                   <h3 class="font-extrabold text-base text-surface-900 dark:text-white truncate leading-snug">
                     {{ a.doctorName }}
                   </h3>
-                  <div class="text-xs text-[#009A66] dark:text-emerald-400 font-semibold truncate mt-0.5">
+                  <div class="text-xs text-[#0D9488] dark:text-emerald-400 font-semibold truncate mt-0.5">
                     {{ a.doctorSpecialty }}
                   </div>
                 </div>
@@ -150,7 +150,7 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
 
               <div class="flex flex-col items-end gap-1 shrink-0">
                 <span class="badge" [ngClass]="badge(a.status)">{{ ('STATUS.' + a.status) | translate }}</span>
-                <span *ngIf="a.queueNumber" class="text-[11px] font-extrabold text-[#065F46] dark:text-emerald-300 font-mono">
+                <span *ngIf="a.queueNumber" class="text-[11px] font-extrabold text-[#0A4D68] dark:text-emerald-300 font-mono">
                   {{ isAr() ? 'دورك' : 'Queue' }} #{{ a.queueNumber }}
                 </span>
               </div>
@@ -160,10 +160,10 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
             <div class="rounded-2xl bg-surface-50/90 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-700/70 p-3.5 mb-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-surface-800 dark:text-surface-100">
-                  <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-[#009A66]">calendar_today</mat-icon>
+                  <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-[#0D9488]">calendar_today</mat-icon>
                   <span>{{ formatFullDate(a.scheduledStart) }}</span>
                 </div>
-                <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-700 text-xs font-extrabold text-[#065F46] dark:text-emerald-300 shrink-0">
+                <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-700 text-xs font-extrabold text-[#0A4D68] dark:text-emerald-300 shrink-0">
                   <mat-icon class="!text-[14px] !w-3.5 !h-3.5">schedule</mat-icon>
                   <span>{{ formatTime(a.scheduledStart) }}</span>
                 </div>
@@ -368,7 +368,7 @@ export class PatientAppointmentsComponent implements OnInit {
   statusBar(s: string): string {
     switch (s) {
       case 'Pending': return 'bg-gradient-to-r from-amber-400 to-amber-500';
-      case 'Confirmed': case 'CheckedIn': return 'bg-gradient-to-r from-[#065F46] to-[#009A66]';
+      case 'Confirmed': case 'CheckedIn': return 'bg-gradient-to-r from-[#0A4D68] to-[#0D9488]';
       case 'InProgress': return 'bg-gradient-to-r from-indigo-500 to-violet-500';
       case 'Completed': return 'bg-gradient-to-r from-emerald-500 to-teal-500';
       case 'Cancelled': case 'NoShow': return 'bg-gradient-to-r from-red-500 to-rose-500';

@@ -19,7 +19,7 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
       <!-- Editorial Header -->
       <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
         <div>
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#009A66] dark:text-emerald-400 mb-1">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0D9488] dark:text-emerald-400 mb-1">
             <span>{{ isAr() ? 'السجل الطبي الإلكتروني' : 'Electronic Health Record' }}</span>
             <span *ngIf="patient()?.medicalRecordNumber" class="text-surface-300 dark:text-surface-600">•</span>
             <span *ngIf="patient()?.medicalRecordNumber"
@@ -73,7 +73,7 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
       <!-- Empty State -->
       <div *ngIf="!loading() && filteredRecords().length === 0"
            class="rounded-[28px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 py-16 px-6 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-[#E8F8F1] dark:bg-[#132238]/50 text-[#009A66] mx-auto flex items-center justify-center mb-4">
+        <div class="w-16 h-16 rounded-2xl bg-[#eef9fa] dark:bg-[#0B1F2E]/50 text-[#0D9488] mx-auto flex items-center justify-center mb-4">
           <mat-icon class="!text-4xl !w-9 !h-9">receipt_long</mat-icon>
         </div>
         <h3 class="text-base font-extrabold text-surface-900 dark:text-white mb-1">{{ 'COMMON.NO_DATA' | translate }}</h3>
@@ -89,7 +89,7 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
                  [style.animation-delay]="(i * 40) + 'ms'">
 
           <!-- Top Dark-Tinted Visit Header -->
-          <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-[#132238] via-[#065F46] to-[#009A66] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-[#0B1F2E] via-[#0A4D68] to-[#0D9488] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-sm shrink-0">
                 {{ initials(r.doctorName) }}
@@ -111,7 +111,7 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
                 <span *ngIf="r.followUpDate">· {{ r.followUpDate | date:'shortDate' }}</span>
               </span>
               <button (click)="downloadRx(r)" type="button"
-                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#065F46] hover:bg-[#E8F8F1] text-xs font-extrabold shadow-md transition-all">
+                      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#0A4D68] hover:bg-[#eef9fa] text-xs font-extrabold shadow-md transition-all">
                 <mat-icon class="!text-[16px] !w-4 !h-4">download</mat-icon>
                 <span>{{ 'PATIENT.RX_DOWNLOAD_PDF' | translate }}</span>
               </button>
@@ -122,8 +122,8 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
             <!-- Clinical Notes Bento Grid -->
             <div class="grid sm:grid-cols-2 gap-3">
               <div *ngIf="r.diagnosis"
-                   class="sm:col-span-2 rounded-2xl bg-[#E8F8F1]/80 dark:bg-[#132238]/30 border border-emerald-200/70 dark:border-emerald-800/50 p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[#065F46] dark:text-emerald-300 mb-1 flex items-center gap-1.5">
+                   class="sm:col-span-2 rounded-2xl bg-[#eef9fa]/80 dark:bg-[#0B1F2E]/30 border border-emerald-200/70 dark:border-emerald-800/50 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#0A4D68] dark:text-emerald-300 mb-1 flex items-center gap-1.5">
                   <mat-icon class="!text-[15px] !w-4 !h-4">clinical_notes</mat-icon>
                   <span>{{ 'DOCTOR_PORTAL.DIAGNOSIS' | translate }}</span>
                 </div>
@@ -198,8 +198,8 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
                   <mat-icon class="!text-[18px] text-surface-400">attach_file</mat-icon>
                   <span>{{ 'DOCTOR_PORTAL.ATTACHMENTS' | translate }}</span>
                 </h4>
-                <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 hover:border-[#009A66] text-xs font-bold text-surface-700 dark:text-surface-200 cursor-pointer transition-colors">
-                  <mat-icon class="!text-[16px] text-[#009A66]">upload_file</mat-icon>
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 hover:border-[#0D9488] text-xs font-bold text-surface-700 dark:text-surface-200 cursor-pointer transition-colors">
+                  <mat-icon class="!text-[16px] text-[#0D9488]">upload_file</mat-icon>
                   <span>{{ uploadingRecordId() === r.id ? (isAr() ? 'جاري الرفع...' : 'Uploading...') : (isAr() ? 'رفع تحليل أو أشعة' : 'Upload Lab / X-Ray') }}</span>
                   <input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
                          [disabled]="uploadingRecordId() === r.id"
@@ -212,8 +212,8 @@ import { MedicalRecordDto, PatientDto } from '../../core/models';
               </div>
               <div *ngIf="r.attachments.length > 0" class="grid sm:grid-cols-2 gap-2">
                 <a *ngFor="let a of r.attachments" [href]="a.fileUrl" target="_blank" rel="noopener"
-                   class="flex items-center gap-2.5 p-2.5 rounded-xl border border-surface-200/70 dark:border-surface-700 hover:border-[#009A66] hover:bg-[#E8F8F1]/50 dark:hover:bg-surface-800 transition text-xs">
-                  <span class="w-8 h-8 rounded-lg bg-surface-100 dark:bg-surface-800 text-[#065F46] dark:text-emerald-300 flex items-center justify-center shrink-0">
+                   class="flex items-center gap-2.5 p-2.5 rounded-xl border border-surface-200/70 dark:border-surface-700 hover:border-[#0D9488] hover:bg-[#eef9fa]/50 dark:hover:bg-surface-800 transition text-xs">
+                  <span class="w-8 h-8 rounded-lg bg-surface-100 dark:bg-surface-800 text-[#0A4D68] dark:text-emerald-300 flex items-center justify-center shrink-0">
                     <mat-icon class="!text-[18px]">description</mat-icon>
                   </span>
                   <span class="flex-1 font-semibold text-surface-800 dark:text-surface-100 truncate">{{ a.fileName }}</span>
@@ -386,13 +386,13 @@ export class MedicalRecordsComponent implements OnInit {
         #rxSheet .rx-title { font-size: 16px; margin-top: 8px; }
         #rxSheet .section-body { background: #f8fafc; border-radius: 8px; padding: 10px 14px; color: #1e293b; white-space: pre-wrap; }
         #rxSheet .rx { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
-        #rxSheet .rx-name { font-weight: 700; color: #047857; font-size: 14px; margin-bottom: 6px; }
+        #rxSheet .rx-name { font-weight: 700; color: #0B667A; font-size: 14px; margin-bottom: 6px; }
         #rxSheet .rx-idx { color: #145391; margin-${isArabic ? 'left' : 'right'}: 6px; }
         #rxSheet .rx-meta { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
         #rxSheet .rx-meta li { display: flex; gap: 6px; font-size: 12px; }
         #rxSheet .meta-key { color: #64748b; min-width: 80px; font-weight: 600; }
         #rxSheet .meta-val { color: #1e293b; }
-        #rxSheet .rx-instructions { margin-top: 8px; font-size: 12px; color: #065f46; background: #d1fae5; border-radius: 6px; padding: 8px 12px; }
+        #rxSheet .rx-instructions { margin-top: 8px; font-size: 12px; color: #0A4D68; background: #d1fae5; border-radius: 6px; padding: 8px 12px; }
         #rxSheet .followup { margin-top: 18px; padding: 12px 16px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; color: #9a3412; font-weight: 600; display: flex; gap: 8px; align-items: center; }
         #rxSheet .followup-icon { font-size: 18px; }
         #rxSheet .footer { margin-top: 28px; padding-top: 12px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; }

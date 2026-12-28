@@ -31,13 +31,13 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
       <div class="card p-4 mb-6 space-y-3.5">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div class="md:col-span-3 relative">
-            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none">search</mat-icon>
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none">search</mat-icon>
             <input [(ngModel)]="search" (input)="reload()" type="search"
                    class="input ps-10 w-full"
                    placeholder="{{ 'HOME.FIELD_CLINIC_PH' | translate }}">
           </div>
           <div class="md:col-span-3 relative">
-            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none !text-xl">medical_services</mat-icon>
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">medical_services</mat-icon>
             <select [ngModel]="selectedSpecialtyId()" (ngModelChange)="selectedSpecialtyId.set($event)"
                     class="input ps-10 w-full cursor-pointer">
               <option [ngValue]="null">{{ 'DOCTORS.ALL_SPECIALTIES' | translate }}</option>
@@ -45,7 +45,7 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
             </select>
           </div>
           <div class="md:col-span-2 relative">
-            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none !text-xl">location_on</mat-icon>
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">location_on</mat-icon>
             <select [ngModel]="selectedGovernorate()" (ngModelChange)="onGovernorateChange($event)"
                     class="input ps-10 w-full cursor-pointer">
               <option [ngValue]="null">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
@@ -53,7 +53,7 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
             </select>
           </div>
           <div class="md:col-span-2 relative">
-            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#009A66] pointer-events-none !text-xl">place</mat-icon>
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">place</mat-icon>
             <select [ngModel]="selectedArea()" (ngModelChange)="selectedArea.set($event)"
                     [disabled]="!selectedGovernorate()"
                     class="input ps-10 w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
@@ -66,8 +66,8 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
                     [disabled]="loc.locating()"
                     class="w-full h-full min-h-[42px] px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all"
                     [ngClass]="sortNearest() && loc.coords()
-                      ? 'bg-[#009A66] border-[#009A66] text-white shadow-sm'
-                      : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-[#065F46] dark:text-emerald-300 hover:border-[#009A66]'">
+                      ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
+                      : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-[#0A4D68] dark:text-emerald-300 hover:border-[#0D9488]'">
               <mat-icon class="!text-lg !w-[18px] !h-[18px]">my_location</mat-icon>
               <span class="truncate">{{ (loc.locating() ? 'LOCATION.LOCATING' : (sortNearest() && loc.coords() ? 'LOCATION.LOCATION_ACTIVE' : 'LOCATION.NEAR_ME')) | translate }}</span>
             </button>
@@ -85,8 +85,8 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
                   (click)="selectedFacilityType.set(ft.id)"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all"
                   [ngClass]="selectedFacilityType() === ft.id
-                    ? 'bg-[#009A66] border-[#009A66] text-white shadow-sm'
-                    : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300 hover:border-[#009A66]/50'">
+                    ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
+                    : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300 hover:border-[#0D9488]/50'">
             <mat-icon class="!text-sm !w-3.5 !h-3.5">{{ ft.icon }}</mat-icon>
             <span>{{ ft.labelKey | translate }}</span>
           </button>
@@ -124,7 +124,7 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
 
           <!-- Top: Icon + Name -->
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#065F46] to-[#009A66] text-white flex items-center justify-center shadow-md flex-shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center shadow-md flex-shrink-0">
               <mat-icon>local_hospital</mat-icon>
             </div>
             <div class="flex-1 min-w-0">
@@ -140,7 +140,7 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
               {{ localizedName(sp) }}
             </span>
             <span *ngIf="facilitySpecialties(c).length > 4"
-                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF1F2] text-[#E12D42] border border-[#E12D42]/20 dark:bg-rose-950/50 dark:text-rose-300">
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#eef9fa] text-[#0A4D68] border border-[#0D9488]/25 dark:bg-rose-950/50 dark:text-rose-300">
               +{{ facilitySpecialties(c).length - 4 }}
             </span>
           </div>
@@ -177,12 +177,12 @@ import { ClinicDto, ClinicSpecialtyItemDto, SpecialtyDto } from '../../core/mode
             </div>
             <div class="flex items-center gap-3">
               <a [routerLink]="['/doctors']" [queryParams]="{ search: localizedName(c) }"
-                 class="inline-flex items-center gap-1 text-xs font-bold text-[#132238] dark:text-white hover:text-[#009A66] transition-colors">
+                 class="inline-flex items-center gap-1 text-xs font-bold text-[#0B1F2E] dark:text-white hover:text-[#0D9488] transition-colors">
                 <span>{{ 'ADMIN.CLINICS.VIEW_DOCTORS' | translate }}</span>
                 <mat-icon class="!text-sm !w-3.5 !h-3.5 rtl-flip">arrow_forward</mat-icon>
               </a>
               <a [href]="loc.mapsUrl(c)" target="_blank" rel="noopener"
-                 class="inline-flex items-center gap-1 text-xs font-bold text-[#009A66] hover:text-[#065F46] transition-colors">
+                 class="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] hover:text-[#0A4D68] transition-colors">
                 <mat-icon class="!text-sm !w-3.5 !h-3.5">map</mat-icon>
                 <span>{{ 'LOCATION.OPEN_MAPS' | translate }}</span>
               </a>

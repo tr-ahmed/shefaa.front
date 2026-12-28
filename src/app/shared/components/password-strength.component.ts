@@ -68,14 +68,14 @@ export class PasswordStrengthComponent {
   get barColor(): string {
     if (this.score <= 1) return 'bg-red-500';
     if (this.score === 2) return 'bg-amber-500';
-    if (this.score === 3) return 'bg-[#009A66]';
+    if (this.score === 3) return 'bg-[#0D9488]';
     return 'bg-emerald-500';
   }
 
   get textColor(): string {
     if (this.score <= 1) return 'text-red-600 dark:text-red-400';
     if (this.score === 2) return 'text-amber-600 dark:text-amber-400';
-    if (this.score === 3) return 'text-[#047857] dark:text-emerald-400';
+    if (this.score === 3) return 'text-[#0B667A] dark:text-emerald-400';
     return 'text-emerald-600 dark:text-emerald-400';
   }
 }

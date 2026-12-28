@@ -21,8 +21,8 @@ import {
     <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pt-1 animate-fade-in">
       <div>
         <div class="flex items-center gap-2 text-xs font-semibold text-surface-500 dark:text-surface-400 mb-1">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F8F1] dark:bg-[#132238]/60 text-[#065F46] dark:text-emerald-300 font-bold text-[11px]">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#009A66]"></span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eef9fa] dark:bg-[#0B1F2E]/60 text-[#0A4D68] dark:text-emerald-300 font-bold text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488]"></span>
             {{ 'ROLES.ClinicAdmin' | translate }}
           </span>
           <span class="text-surface-300 dark:text-surface-600">•</span>
@@ -35,14 +35,14 @@ import {
 
       <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
         <select [(ngModel)]="selectedMonths" (change)="reload()"
-                class="w-full sm:w-auto px-4 py-2.5 rounded-full bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-[#009A66] cursor-pointer shadow-sm">
+                class="w-full sm:w-auto px-4 py-2.5 rounded-full bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-[#0D9488] cursor-pointer shadow-sm">
           <option [value]="3">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
           <option [value]="6">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
           <option [value]="12">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
           <option [value]="24">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
         </select>
         <button (click)="exportExcel()" [disabled]="!report()"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#132238] hover:bg-[#065F46] dark:bg-[#009A66] dark:hover:bg-[#047857] text-white font-bold text-xs sm:text-sm shadow-[0_8px_20px_-6px_rgba(19,34,56,0.45)] disabled:opacity-50 transition-all">
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0B1F2E] hover:bg-[#0A4D68] dark:bg-[#0D9488] dark:hover:bg-[#0B667A] text-white font-bold text-xs sm:text-sm shadow-[0_8px_20px_-6px_rgba(11,31,46,0.45)] disabled:opacity-50 transition-all">
           <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
           <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
         </button>
@@ -54,8 +54,8 @@ import {
 
       <!-- Obsidian Revenue & Rates Spotlight (5 cols) -->
       <div class="lg:col-span-5 bento-dark flex flex-col justify-between gap-5">
-        <div class="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#009A66]/30 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-20 -start-12 w-56 h-56 rounded-full bg-[#E12D42]/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -start-12 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl"></div>
 
         <div class="relative z-10">
           <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200/85">{{ 'ADMIN.REVENUE_MONTH' | translate }}</div>
@@ -77,7 +77,7 @@ import {
               <span class="font-extrabold text-emerald-300 tabular-nums">{{ cs()?.completionRate ?? 0 }}%</span>
             </div>
             <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-[#0FB87E] to-emerald-400 rounded-full transition-all duration-500" [style.width.%]="cs()?.completionRate ?? 0"></div>
+              <div class="h-full bg-gradient-to-r from-[#14B8A6] to-emerald-400 rounded-full transition-all duration-500" [style.width.%]="cs()?.completionRate ?? 0"></div>
             </div>
           </div>
           <div>
@@ -118,7 +118,7 @@ import {
             <div class="kpi-icon-emerald"><mat-icon class="!text-[20px]">people</mat-icon></div>
           </div>
           <div class="kpi-value">{{ cs()?.totalPatients ?? 0 }}</div>
-          <div class="kpi-meta text-[#009A66] dark:text-emerald-400">+{{ cs()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
+          <div class="kpi-meta text-[#0D9488] dark:text-emerald-400">+{{ cs()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
         </div>
 
         <div class="kpi-card">
@@ -163,7 +163,7 @@ import {
               </div>
               <div>
                 <div class="text-[10px] text-surface-400">{{ 'ADMIN.REVENUE' | translate }}</div>
-                <div class="text-sm font-extrabold text-[#065F46] dark:text-emerald-300">{{ d.revenue | number:'1.0-0' }}</div>
+                <div class="text-sm font-extrabold text-[#0A4D68] dark:text-emerald-300">{{ d.revenue | number:'1.0-0' }}</div>
               </div>
             </div>
           </div>

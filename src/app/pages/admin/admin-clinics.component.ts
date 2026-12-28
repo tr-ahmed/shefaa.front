@@ -40,7 +40,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
 
     <!-- Empty -->
     <div *ngIf="!loading() && items().length === 0" class="empty-state card p-12">
-      <div class="w-16 h-16 rounded-2xl bg-[#E8F8F1] text-[#009A66] dark:bg-emerald-900/40 dark:text-emerald-400 flex items-center justify-center mb-4">
+      <div class="w-16 h-16 rounded-2xl bg-[#eef9fa] text-[#0D9488] dark:bg-emerald-900/40 dark:text-emerald-400 flex items-center justify-center mb-4">
         <mat-icon class="text-3xl">local_hospital</mat-icon>
       </div>
       <p class="text-lg font-medium text-slate-900 dark:text-white mb-1">{{ 'COMMON.NO_DATA' | translate }}</p>
@@ -50,15 +50,15 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
     <!-- Medical Facility Cards Grid -->
     <div *ngIf="!loading() && items().length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <div *ngFor="let c of items()" class="card card-hover group p-0 overflow-hidden flex flex-col">
-        <div class="relative h-1.5 bg-gradient-to-r from-[#009A66] via-[#0FB87E] to-[#E12D42]"></div>
+        <div class="relative h-1.5 bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82]"></div>
         <div class="p-5 flex-1 flex flex-col">
           <div class="flex items-start justify-between mb-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-[#E8F8F1] text-[#065F46] dark:bg-emerald-950/60 dark:text-emerald-300 border border-[#009A66]/20 flex items-center justify-center shadow-sm shrink-0">
+              <div class="w-11 h-11 rounded-xl bg-[#eef9fa] text-[#0A4D68] dark:bg-emerald-950/60 dark:text-emerald-300 border border-[#0D9488]/20 flex items-center justify-center shadow-sm shrink-0">
                 <mat-icon>local_hospital</mat-icon>
               </div>
               <div class="min-w-0">
-                <div class="font-bold text-[#132238] dark:text-white leading-tight truncate">{{ isAr() ? (c.nameAr || c.name) : c.name }}</div>
+                <div class="font-bold text-[#0B1F2E] dark:text-white leading-tight truncate">{{ isAr() ? (c.nameAr || c.name) : c.name }}</div>
                 <div *ngIf="c.nameAr && c.name !== c.nameAr" class="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate">{{ isAr() ? c.name : c.nameAr }}</div>
               </div>
             </div>
@@ -70,7 +70,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
               {{ isAr() ? (sp.nameAr || sp.name) : (sp.name || sp.nameAr) }}
             </span>
             <span *ngIf="facilitySpecialties(c).length > 4"
-                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF1F2] text-[#E12D42] border border-[#E12D42]/20 dark:bg-rose-950/50 dark:text-rose-300">
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#eef9fa] text-[#0A4D68] border border-[#0D9488]/25 dark:bg-rose-950/50 dark:text-rose-300">
               +{{ facilitySpecialties(c).length - 4 }}
             </span>
           </div>
@@ -113,7 +113,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
           <div class="w-10 h-1 rounded-full bg-surface-300 dark:bg-surface-600"></div>
         </div>
         <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-surface-100 dark:border-surface-700/80 shrink-0">
-          <h2 class="text-lg sm:text-xl font-bold text-[#132238] dark:text-white">
+          <h2 class="text-lg sm:text-xl font-bold text-[#0B1F2E] dark:text-white">
             {{ editingItem?.id ? ('COMMON.EDIT' | translate) : ('COMMON.CREATE' | translate) }} {{ 'NAV.CLINICS' | translate }}
           </h2>
           <button type="button" (click)="editing = false" class="btn-ghost btn-sm rounded-full">
@@ -142,7 +142,7 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <label class="label !mb-0">{{ 'ADMIN.CLINICS.SPECIALTY' | translate }}</label>
                 <div *ngIf="selectedSpecialtyIds().length > 0" class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold text-[#009A66] dark:text-emerald-400">
+                  <span class="text-[11px] font-bold text-[#0D9488] dark:text-emerald-400">
                     {{ selectedSpecialtyIds().length }} {{ 'ADMIN.CLINICS.SELECTED_SPECIALTIES' | translate }}
                   </span>
                   <button type="button" (click)="clearSpecialties()"
@@ -154,9 +154,9 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
 
               <!-- Selected Chips -->
               <div *ngIf="selectedSpecialtyObjects().length > 0"
-                   class="flex flex-wrap gap-1.5 mb-2.5 p-2.5 rounded-xl bg-[#E8F8F1]/70 dark:bg-emerald-950/30 border border-[#009A66]/20">
+                   class="flex flex-wrap gap-1.5 mb-2.5 p-2.5 rounded-xl bg-[#eef9fa]/70 dark:bg-emerald-950/30 border border-[#0D9488]/20">
                 <span *ngFor="let sp of selectedSpecialtyObjects()"
-                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-surface-900 border border-[#009A66]/30 text-xs font-bold text-[#065F46] dark:text-emerald-300 shadow-sm">
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-surface-900 border border-[#0D9488]/30 text-xs font-bold text-[#0A4D68] dark:text-emerald-300 shadow-sm">
                   <span>{{ isAr() ? (sp.nameAr || sp.name) : sp.name }}</span>
                   <button type="button" (click)="toggleSpecialty(sp.id)"
                           class="w-4 h-4 rounded-full hover:bg-rose-100 dark:hover:bg-rose-900/50 text-slate-400 hover:text-[#E12D42] inline-flex items-center justify-center transition-colors">
@@ -182,11 +182,11 @@ import { ConfirmDialogService } from '../../shared/components/confirm-dialog.com
                           (click)="toggleSpecialty(sp.id)"
                           class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-start text-xs font-semibold transition-all"
                           [ngClass]="isSpecialtySelected(sp.id)
-                            ? 'bg-[#E8F8F1] dark:bg-emerald-950/60 text-[#065F46] dark:text-emerald-300 border border-[#009A66]/35'
+                            ? 'bg-[#eef9fa] dark:bg-emerald-950/60 text-[#0A4D68] dark:text-emerald-300 border border-[#0D9488]/35'
                             : 'hover:bg-white dark:hover:bg-surface-800 text-slate-700 dark:text-slate-300 border border-transparent'">
                     <span class="truncate">{{ isAr() ? (sp.nameAr || sp.name) : sp.name }}</span>
                     <mat-icon class="!text-[16px] !w-4 !h-4 shrink-0"
-                              [ngClass]="isSpecialtySelected(sp.id) ? 'text-[#009A66]' : 'text-slate-300 dark:text-slate-600'">
+                              [ngClass]="isSpecialtySelected(sp.id) ? 'text-[#0D9488]' : 'text-slate-300 dark:text-slate-600'">
                       {{ isSpecialtySelected(sp.id) ? 'check_circle' : 'radio_button_unchecked' }}
                     </mat-icon>
                   </button>

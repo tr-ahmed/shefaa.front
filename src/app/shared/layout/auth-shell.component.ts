@@ -13,8 +13,8 @@ import { ShefaaLogoComponent } from '../components/shefaa-logo.component';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, MatButtonModule, MatIconModule, MatMenuModule, TranslateModule, ShefaaLogoComponent],
   template: `
-    <div class="min-h-screen flex flex-col bg-[#F6F9FA] dark:bg-surface-950">
-      <header class="bg-gradient-to-r from-[#065F46] via-[#047857] to-[#009A66] text-white shadow-md shadow-[#065F46]/15">
+    <div class="min-h-screen flex flex-col bg-[#F6F9FC] dark:bg-surface-950">
+      <header class="bg-gradient-to-r from-[#0A4D68] via-[#0B667A] to-[#0D8A82] text-white shadow-md shadow-[#0A4D68]/15">
         <div class="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between">
           <a routerLink="/" class="flex items-center gap-2.5 group">
             <app-shefaa-logo size="sm" variant="light" class="group-hover:scale-105 transition-transform duration-200"></app-shefaa-logo>

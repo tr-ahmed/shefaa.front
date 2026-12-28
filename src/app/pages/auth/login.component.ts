@@ -55,10 +55,10 @@ import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.compone
       <div *ngIf="!pendingApproval() && !twoFactorEmail()" class="grid lg:grid-cols-12 bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl overflow-hidden">
 
         <!-- Visual Brand Side (Desktop) -->
-        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#065F46] overflow-hidden">
+        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#0A4D68] overflow-hidden">
           <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105"
                style="background-image: url('assets/images/hero-clinic.jpg');"></div>
-          <div class="absolute inset-0 bg-gradient-to-br from-[#065F46]/95 via-[#047857]/90 to-[#009A66]/85"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#0A4D68]/95 via-[#0B667A]/90 to-[#0D9488]/85"></div>
 
           <div class="relative z-10">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-6">
@@ -127,7 +127,7 @@ import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.compone
             <div>
               <div class="flex justify-between items-center mb-1.5">
                 <label class="label !mb-0">{{ 'AUTH.PASSWORD' | translate }} <span class="text-red-500">*</span></label>
-                <a routerLink="/auth/forgot-password" class="text-xs font-semibold text-[#009A66] hover:text-[#065F46] dark:text-emerald-300 transition-colors">
+                <a routerLink="/auth/forgot-password" class="text-xs font-semibold text-[#0D9488] hover:text-[#0A4D68] dark:text-emerald-300 transition-colors">
                   {{ 'AUTH.FORGOT_PASSWORD' | translate }}
                 </a>
               </div>
@@ -161,7 +161,7 @@ import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.compone
 
           <div class="mt-6 pt-5 border-t border-surface-100 dark:border-surface-800 text-center text-sm text-surface-600 dark:text-surface-400">
             {{ 'AUTH.NO_ACCOUNT' | translate }}
-            <a routerLink="/auth/register" class="text-[#009A66] hover:text-[#065F46] dark:text-emerald-300 font-bold ms-1 transition-colors">
+            <a routerLink="/auth/register" class="text-[#0D9488] hover:text-[#0A4D68] dark:text-emerald-300 font-bold ms-1 transition-colors">
               {{ 'AUTH.SIGN_UP' | translate }}
             </a>
           </div>
