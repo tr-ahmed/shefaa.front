@@ -30,7 +30,7 @@ const REPORT_TYPES: ReportType[] = [
   { id: 'specialty-stats',     icon: 'biotech',           label: 'SPECIALTY_STATS',         desc: 'SPECIALTY_STATS_DESC',         needsMonthRange: false, needsClinic: false, color: 'from-rose-500 to-pink-500' },
   { id: 'patient-registrations', icon: 'person_add',      label: 'PATIENT_REGISTRATIONS',   desc: 'PATIENT_REGISTRATIONS_DESC',   needsMonthRange: true,  needsClinic: false, color: 'from-sky-500 to-indigo-500' },
   { id: 'peak-hours',          icon: 'schedule',          label: 'PEAK_HOURS',              desc: 'PEAK_HOURS_DESC',              needsMonthRange: false, needsClinic: false, color: 'from-orange-500 to-red-500' },
-  { id: 'day-of-week',         icon: 'calendar_view_week', label: 'DAY_OF_WEEK',            desc: 'DAY_OF_WEEK_DESC',             needsMonthRange: false, needsClinic: false, color: 'from-teal-500 to-emerald-500' },
+  { id: 'day-of-week',         icon: 'calendar_view_week', label: 'DAY_OF_WEEK',            desc: 'DAY_OF_WEEK_DESC',             needsMonthRange: false, needsClinic: false, color: 'from-[#00A8D6] to-emerald-500' },
   { id: 'gender-distribution', icon: 'diversity_3',       label: 'GENDER_DISTRIBUTION',     desc: 'GENDER_DISTRIBUTION_DESC',     needsMonthRange: false, needsClinic: false, color: 'from-pink-500 to-rose-500' },
   { id: 'appointment-status',  icon: 'donut_small',       label: 'APPOINTMENT_STATUS',      desc: 'APPOINTMENT_STATUS_DESC',     needsMonthRange: true,  needsClinic: true,  color: 'from-cyan-500 to-blue-500' },
   { id: 'clinic-summary',      icon: 'local_hospital',    label: 'CLINIC_SUMMARY',          desc: 'CLINIC_SUMMARY_DESC',         needsMonthRange: true,  needsClinic: true,  color: 'from-indigo-500 to-violet-500' },

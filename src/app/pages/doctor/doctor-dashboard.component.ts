@@ -23,18 +23,18 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
             <span>{{ todayLabel() }}</span>
             <span *ngIf="doctor()?.specialtyName" class="text-surface-300 dark:text-surface-600">•</span>
             <span *ngIf="doctor()?.specialtyName"
-                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#eef9fa] dark:bg-teal-950/60 text-[#0A4D68] dark:text-teal-300 font-bold text-[11px]">
-              <mat-icon class="!text-[13px] !w-3.5 !h-3.5 text-[#0D9488]">medical_services</mat-icon>
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#0A4D82] dark:text-sky-300 font-bold text-[11px]">
+              <mat-icon class="!text-[13px] !w-3.5 !h-3.5 text-[#00A8D6]">medical_services</mat-icon>
               <span>{{ isAr() ? (doctor()?.specialtyNameAr || doctor()?.specialtyName) : doctor()?.specialtyName }}</span>
             </span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-black text-surface-900 dark:text-white tracking-tight">
-            {{ greetingText() }}، <span class="text-[#0D9488] dark:text-teal-400">{{ auth.user()?.fullName }}</span>
+            {{ greetingText() }}، <span class="text-[#00A8D6] dark:text-sky-400">{{ auth.user()?.fullName }}</span>
           </h1>
           <div *ngIf="doctor()?.clinics?.length" class="flex flex-wrap items-center gap-2 mt-2">
             <span *ngFor="let c of doctor()!.clinics"
                   class="inline-flex items-center gap-1 text-[11px] font-semibold text-surface-600 dark:text-surface-300 bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 px-2.5 py-1 rounded-full">
-              <mat-icon class="!text-[13px] !w-3.5 !h-3.5 text-[#0D9488]">local_hospital</mat-icon>
+              <mat-icon class="!text-[13px] !w-3.5 !h-3.5 text-[#00A8D6]">local_hospital</mat-icon>
               <span>{{ isAr() ? (c.nameAr || c.name) : c.name }}</span>
             </span>
           </div>
@@ -42,12 +42,12 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
 
         <div class="flex flex-wrap items-center gap-2.5">
           <a routerLink="/doctor/schedule"
-             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold hover:border-[#0D9488] hover:text-[#0A4D68] dark:hover:text-teal-300 transition-all">
+             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold hover:border-[#00A8D6] hover:text-[#0A4D82] dark:hover:text-sky-300 transition-all">
             <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">schedule</mat-icon>
             <span>{{ 'NAV.SCHEDULE' | translate }}</span>
           </a>
           <a routerLink="/doctor/queue"
-             class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0B1F2E] hover:bg-[#0A4D68] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] text-white text-xs sm:text-sm font-bold shadow-[0_8px_20px_-6px_rgba(11,31,46,0.45)] active:scale-[0.98] transition-all">
+             class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0F2544] hover:bg-[#0A4D82] dark:bg-[#00A8D6] dark:hover:bg-[#0A74B8] text-white text-xs sm:text-sm font-bold shadow-[0_8px_20px_-6px_rgba(15,37,68,0.45)] active:scale-[0.98] transition-all">
             <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">groups</mat-icon>
             <span>{{ 'NAV.QUEUE' | translate }}</span>
           </a>
@@ -68,7 +68,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
 
         <!-- Next Patient Spotlight (7 cols) -->
         <div class="lg:col-span-7 bento-dark flex flex-col justify-between min-h-[245px]">
-          <div class="pointer-events-none absolute -top-20 -end-16 w-72 h-72 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+          <div class="pointer-events-none absolute -top-20 -end-16 w-72 h-72 rounded-full bg-[#00A8D6]/30 blur-3xl"></div>
           <div class="pointer-events-none absolute -bottom-24 -start-12 w-60 h-60 rounded-full bg-cyan-400/15 blur-3xl"></div>
 
           <div *ngIf="loading()" class="relative z-10 space-y-4 my-auto">
@@ -79,7 +79,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
 
           <ng-container *ngIf="!loading() && nextPatient() as next">
             <div class="relative z-10 flex items-center justify-between gap-3 mb-5">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold text-teal-200">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold text-sky-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>{{ isAr() ? 'المريض القادم' : 'Next Patient' }}</span>
               </div>
@@ -89,21 +89,21 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
             </div>
 
             <div class="relative z-10 flex items-center gap-4 mb-5">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#14B8A6] to-[#0A4D68] border border-white/20 flex items-center justify-center text-lg sm:text-xl font-black shadow-lg shrink-0">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#00B4D8] to-[#0A4D82] border border-white/20 flex items-center justify-center text-lg sm:text-xl font-black shadow-lg shrink-0">
                 {{ initials(next.patientName) }}
               </div>
               <div class="min-w-0 flex-1">
                 <div class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">{{ next.patientName }}</div>
-                <div class="text-xs sm:text-sm text-teal-200/90 font-medium truncate mt-0.5">
+                <div class="text-xs sm:text-sm text-sky-200/90 font-medium truncate mt-0.5">
                   {{ next.reasonForVisit || (isAr() ? 'كشف طبي بالمنشأة' : 'Scheduled consultation') }}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/80 mt-2">
                   <span class="inline-flex items-center gap-1 font-semibold text-white">
-                    <mat-icon class="!text-[15px] !w-4 !h-4 text-teal-300">schedule</mat-icon>
+                    <mat-icon class="!text-[15px] !w-4 !h-4 text-sky-300">schedule</mat-icon>
                     {{ formatTime(next.scheduledStart) }}
                   </span>
                   <span class="inline-flex items-center gap-1">
-                    <mat-icon class="!text-[15px] !w-4 !h-4 text-teal-300">local_hospital</mat-icon>
+                    <mat-icon class="!text-[15px] !w-4 !h-4 text-sky-300">local_hospital</mat-icon>
                     {{ next.clinicName }}
                   </span>
                 </div>
@@ -122,7 +122,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
                   <span>{{ 'NAV.PATIENT_RECORDS' | translate }}</span>
                 </a>
                 <a routerLink="/doctor/queue"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0B1F2E] hover:bg-teal-50 text-xs font-extrabold shadow-md transition-all">
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0F2544] hover:bg-[#EAF6FC] text-xs font-extrabold shadow-md transition-all">
                   <span>{{ 'NAV.QUEUE' | translate }}</span>
                   <mat-icon class="!text-[15px] !w-4 !h-4 rtl-flip">arrow_forward</mat-icon>
                 </a>
@@ -132,7 +132,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
 
           <div *ngIf="!loading() && !nextPatient()" class="relative z-10 flex flex-col justify-between h-full gap-4">
             <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-teal-200 mb-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-sky-200 mb-3">
                 <mat-icon class="!text-[15px] !w-4 !h-4">event_available</mat-icon>
                 <span>{{ isAr() ? 'جدولك هادئ الآن' : 'Schedule is clear' }}</span>
               </div>
@@ -145,7 +145,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
             </div>
             <div class="flex flex-wrap gap-2">
               <a routerLink="/doctor/schedule"
-                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#14B8A6] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-extrabold shadow-lg transition-all">
+                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00B4D8] hover:bg-[#00A8D6] text-white text-xs sm:text-sm font-extrabold shadow-lg transition-all">
                 <mat-icon class="!text-[18px]">schedule</mat-icon>
                 <span>{{ 'NAV.SCHEDULE' | translate }}</span>
               </a>
@@ -161,7 +161,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
         <div class="lg:col-span-5 bento-card flex flex-col justify-between gap-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#0D9488] dark:text-teal-400">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#00A8D6] dark:text-sky-400">
                 {{ isAr() ? 'ملخص الأداء' : 'Clinical Pulse' }}
               </div>
               <h2 class="text-base sm:text-lg font-extrabold text-surface-900 dark:text-white">
@@ -176,25 +176,25 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
           </div>
 
           <div class="grid grid-cols-3 gap-2.5">
-            <a routerLink="/doctor/appointments" class="rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-700/70 p-3.5 text-center hover:border-[#0D9488]/40 transition-all">
-              <div class="text-2xl font-black text-[#0A4D68] dark:text-white tabular-nums">{{ todayCount() }}</div>
-              <div class="text-[11px] font-semibold text-surface-500 dark:text-surface-400 mt-1 truncate">{{ 'ADMIN.TODAY' | translate }}</div>
+            <a routerLink="/doctor/appointments" class="kpi-card !p-3.5 text-center !items-center">
+              <div class="text-2xl font-black text-[#0F2544] dark:text-white tabular-nums">{{ todayCount() }}</div>
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 truncate">{{ 'ADMIN.TODAY' | translate }}</div>
             </a>
-            <a routerLink="/doctor/appointments" class="rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-700/70 p-3.5 text-center hover:border-[#0D9488]/40 transition-all">
-              <div class="text-2xl font-black text-[#0D9488] dark:text-teal-400 tabular-nums">{{ upcoming().length }}</div>
-              <div class="text-[11px] font-semibold text-surface-500 dark:text-surface-400 mt-1 truncate">{{ 'PATIENT.UPCOMING' | translate }}</div>
+            <a routerLink="/doctor/appointments" class="kpi-card !p-3.5 text-center !items-center">
+              <div class="text-2xl font-black text-[#00A8D6] dark:text-sky-400 tabular-nums">{{ upcoming().length }}</div>
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 truncate">{{ 'PATIENT.UPCOMING' | translate }}</div>
             </a>
-            <a routerLink="/doctor/records" class="rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-700/70 p-3.5 text-center hover:border-emerald-400/50 transition-all">
+            <a routerLink="/doctor/records" class="kpi-card !p-3.5 text-center !items-center">
               <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{{ completedCount() }}</div>
-              <div class="text-[11px] font-semibold text-surface-500 dark:text-surface-400 mt-1 truncate">{{ 'STATUS.Completed' | translate }}</div>
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 truncate">{{ 'STATUS.Completed' | translate }}</div>
             </a>
           </div>
 
-          <div class="rounded-2xl bg-[#eef9fa]/70 dark:bg-teal-950/30 border border-[#ade2e6]/60 dark:border-teal-900/50 p-3.5 flex items-center justify-between gap-3">
-            <div class="text-xs font-semibold text-[#0A4D68] dark:text-teal-200">
+          <div class="rounded-2xl bg-[#EAF6FC]/80 dark:bg-[#0F2544]/40 border border-[#00A8D6]/25 dark:border-sky-900/50 p-3.5 flex items-center justify-between gap-3">
+            <div class="text-xs font-semibold text-[#0A4D82] dark:text-sky-200">
               {{ isAr() ? 'تحديث الإجازات أو ساعات العمل' : 'Need to adjust hours or time-off?' }}
             </div>
-            <a routerLink="/doctor/time-off" class="px-3 py-1.5 rounded-xl bg-white dark:bg-surface-900 text-[#0D9488] text-xs font-bold shadow-sm hover:bg-teal-50 transition-colors shrink-0">
+            <a routerLink="/doctor/time-off" class="px-3 py-1.5 rounded-xl bg-white dark:bg-surface-900 text-[#00A8D6] text-xs font-bold shadow-sm hover:bg-[#EAF6FC] transition-colors shrink-0">
               {{ 'NAV.TIME_OFF' | translate }}
             </a>
           </div>
@@ -208,13 +208,13 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
         <div class="lg:col-span-8 bento-card !p-0 overflow-hidden">
           <div class="px-5 sm:px-6 py-4 border-b border-surface-100 dark:border-surface-800 flex items-center justify-between">
             <h2 class="text-base font-extrabold text-surface-900 dark:text-white flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-[#eef9fa] dark:bg-teal-950/60 text-[#0D9488] flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#00A8D6] flex items-center justify-center">
                 <mat-icon class="!text-[18px]">timeline</mat-icon>
               </span>
               <span>{{ 'DOCTOR_PORTAL.TODAY_APPOINTMENTS' | translate }}</span>
             </h2>
             <a routerLink="/doctor/appointments"
-               class="inline-flex items-center gap-1 text-xs sm:text-sm text-[#0D9488] dark:text-teal-300 font-bold hover:text-[#0A4D68] transition-colors">
+               class="inline-flex items-center gap-1 text-xs sm:text-sm text-[#00A8D6] dark:text-sky-300 font-bold hover:text-[#0A4D82] transition-colors">
               <span>{{ 'COMMON.VIEW_ALL' | translate }}</span>
               <mat-icon class="!text-base !w-4 !h-4 rtl-flip">arrow_forward</mat-icon>
             </a>
@@ -230,7 +230,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
             </div>
 
             <div *ngIf="!loading() && displayAppointments().length === 0" class="empty-state !py-12">
-              <div class="w-14 h-14 rounded-2xl bg-[#eef9fa] dark:bg-teal-950/50 text-[#0D9488] flex items-center justify-center mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-[#EAF6FC] dark:bg-[#0F2544]/50 text-[#00A8D6] flex items-center justify-center mb-3">
                 <mat-icon class="!text-3xl">event_available</mat-icon>
               </div>
               <p class="text-sm font-semibold text-surface-500">{{ 'COMMON.NO_DATA' | translate }}</p>
@@ -239,10 +239,10 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
             <div *ngIf="!loading() && displayAppointments().length > 0" class="grid sm:grid-cols-2 gap-3.5">
               <a *ngFor="let a of displayAppointments().slice(0, 6)"
                  routerLink="/doctor/appointments"
-                 class="group rounded-2xl border border-surface-200/75 dark:border-surface-800 bg-surface-50/50 dark:bg-surface-800/40 p-4 hover:bg-white dark:hover:bg-surface-800 hover:border-[#0D9488]/45 hover:shadow-soft-md transition-all flex flex-col justify-between gap-3">
+                 class="group rounded-2xl border border-surface-200/75 dark:border-surface-800 bg-surface-50/50 dark:bg-surface-800/40 p-4 hover:bg-white dark:hover:bg-surface-800 hover:border-[#00A8D6]/45 hover:shadow-soft-md transition-all flex flex-col justify-between gap-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0F2544] to-[#00A8D6] text-white flex items-center justify-center text-xs font-bold shrink-0">
                       {{ initials(a.patientName) }}
                     </div>
                     <div class="min-w-0">
@@ -254,7 +254,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
                 </div>
 
                 <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-surface-200/60 dark:border-surface-700/60 text-xs">
-                  <span class="inline-flex items-center gap-1 font-bold text-[#0A4D68] dark:text-teal-300">
+                  <span class="inline-flex items-center gap-1 font-bold text-[#0A4D82] dark:text-sky-300">
                     <mat-icon class="!text-[15px] !w-4 !h-4">schedule</mat-icon>
                     {{ formatTime(a.scheduledStart) }}
                   </span>
@@ -269,7 +269,7 @@ import { AppointmentDto, DoctorDto } from '../../core/models';
         <div class="lg:col-span-4 bento-card !p-0 overflow-hidden h-fit">
           <div class="px-5 py-4 border-b border-surface-100 dark:border-surface-800">
             <h2 class="text-base font-extrabold text-surface-900 dark:text-white flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-[#eef9fa] dark:bg-teal-950/60 text-[#0D9488] flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#00A8D6] flex items-center justify-center">
                 <mat-icon class="!text-[18px]">bolt</mat-icon>
               </span>
               <span>{{ isAr() ? 'أدوات سريعة' : 'Quick Actions' }}</span>

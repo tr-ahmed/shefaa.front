@@ -51,7 +51,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
         <!-- Hero Headline (Crisp High-Contrast White) -->
         <div class="max-w-3xl mb-8 sm:mb-10">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-bold shadow-sm mb-4">
-            <mat-icon class="!text-base !w-4 !h-4 text-teal-300">verified_user</mat-icon>
+            <mat-icon class="!text-base !w-4 !h-4 text-sky-300">verified_user</mat-icon>
             <span>{{ 'HOME.HERO_BADGE' | translate }}</span>
           </div>
           <h1 class="text-3xl sm:text-4xl lg:text-[52px] font-extrabold text-white leading-[1.2] tracking-tight"
@@ -65,7 +65,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
         </div>
 
         <!-- Iconic Floating Tabbed Search Card -->
-        <div class="w-full max-w-5xl mx-auto bg-white dark:bg-surface-900 rounded-2xl shadow-2xl shadow-[#0A4D68]/20 border border-white/80 dark:border-surface-700/80 overflow-hidden">
+        <div class="w-full max-w-5xl mx-auto bg-white dark:bg-surface-900 rounded-2xl shadow-2xl shadow-[#0A4D82]/20 border border-white/80 dark:border-surface-700/80 overflow-hidden">
 
           <!-- Card Tabs -->
           <div class="grid grid-cols-2 border-b border-surface-100 dark:border-surface-800 bg-surface-50/50 dark:bg-surface-900">
@@ -73,11 +73,11 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                     (click)="activeTab.set('doctor')"
                     class="flex items-center justify-center gap-3 py-4 px-4 sm:px-6 transition-all border-b-[3px] text-start"
                     [ngClass]="activeTab() === 'doctor'
-                      ? 'border-[#0D9488] bg-white dark:bg-surface-800/80 text-[#0A4D68] dark:text-teal-300'
+                      ? 'border-[#00A8D6] bg-white dark:bg-surface-800/80 text-[#0A4D82] dark:text-sky-300'
                       : 'border-transparent text-surface-500 dark:text-surface-400 hover:bg-white/60 dark:hover:bg-surface-800/40'">
               <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
                    [ngClass]="activeTab() === 'doctor'
-                     ? 'bg-[#0D9488]/12 text-[#0D9488] dark:bg-teal-900/50 dark:text-teal-300'
+                     ? 'bg-[#00A8D6]/12 text-[#00A8D6] dark:bg-[#0F2544]/50 dark:text-sky-300'
                      : 'bg-surface-100 dark:bg-surface-800 text-surface-400'">
                 <mat-icon class="!text-2xl">event_available</mat-icon>
               </div>
@@ -91,11 +91,11 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                     (click)="activeTab.set('clinic')"
                     class="flex items-center justify-center gap-3 py-4 px-4 sm:px-6 transition-all border-b-[3px] text-start"
                     [ngClass]="activeTab() === 'clinic'
-                      ? 'border-[#0D9488] bg-white dark:bg-surface-800/80 text-[#0A4D68] dark:text-teal-300'
+                      ? 'border-[#00A8D6] bg-white dark:bg-surface-800/80 text-[#0A4D82] dark:text-sky-300'
                       : 'border-transparent text-surface-500 dark:text-surface-400 hover:bg-white/60 dark:hover:bg-surface-800/40'">
               <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
                    [ngClass]="activeTab() === 'clinic'
-                     ? 'bg-[#0D9488]/12 text-[#0D9488] dark:bg-teal-900/50 dark:text-teal-300'
+                     ? 'bg-[#00A8D6]/12 text-[#00A8D6] dark:bg-[#0F2544]/50 dark:text-sky-300'
                      : 'bg-surface-100 dark:bg-surface-800 text-surface-400'">
                 <mat-icon class="!text-2xl">local_hospital</mat-icon>
               </div>
@@ -116,10 +116,10 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   {{ 'HOME.FIELD_SPECIALTY_LABEL' | translate }}
                 </label>
                 <div class="relative flex items-center">
-                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">medical_services</mat-icon>
+                  <mat-icon class="text-[#00A8D6] !text-xl !w-5 !h-5 shrink-0 me-2">medical_services</mat-icon>
                   <select [(ngModel)]="selectedSpecialtyId"
                           name="selectedSpecialtyId"
-                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D82] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                     <option [ngValue]="null" class="text-surface-900">{{ 'HOME.FIELD_SPECIALTY_PH' | translate }}</option>
                     <option *ngFor="let s of specialties()" [ngValue]="s.id" class="text-surface-900">{{ localizedName(s) }}</option>
                   </select>
@@ -133,11 +133,11 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   {{ 'LOCATION.GOVERNORATE_LABEL' | translate }}
                 </label>
                 <div class="relative flex items-center">
-                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
+                  <mat-icon class="text-[#00A8D6] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
                   <select [(ngModel)]="selectedGovernorate"
                           (ngModelChange)="onGovernorateChange()"
                           name="selectedGovernorate"
-                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D82] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                     <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
                     <option *ngFor="let g of loc.governorates" [ngValue]="g.key" class="text-surface-900">{{ govName(g) }}</option>
                   </select>
@@ -151,11 +151,11 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   {{ 'LOCATION.AREA_LABEL' | translate }}
                 </label>
                 <div class="relative flex items-center">
-                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
+                  <mat-icon class="text-[#00A8D6] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
                   <select [(ngModel)]="selectedArea"
                           name="selectedArea"
                           [disabled]="!selectedGovernorate"
-                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D82] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
                     <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_AREAS' | translate }}</option>
                     <option *ngFor="let a of availableAreas()" [ngValue]="a.key" class="text-surface-900">{{ govName(a) }}</option>
                   </select>
@@ -169,7 +169,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   {{ 'HOME.FIELD_DOCTOR_LABEL' | translate }}
                 </label>
                 <div class="flex items-center">
-                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">person_search</mat-icon>
+                  <mat-icon class="text-[#00A8D6] !text-xl !w-5 !h-5 shrink-0 me-2">person_search</mat-icon>
                   <input [(ngModel)]="searchQuery"
                          name="searchQuery"
                          type="search"
@@ -181,7 +181,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
               <!-- Search CTA Button -->
               <div class="md:col-span-2 md:ps-3 flex items-stretch">
                 <button type="submit"
-                        class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0A6C74] hover:from-[#0F766E] hover:to-[#08545C] text-white font-bold text-base shadow-lg shadow-[#0D9488]/30 hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#00A8D6] to-[#0A74B8] hover:from-[#0A74B8] hover:to-[#08545C] text-white font-bold text-base shadow-lg shadow-[#00A8D6]/30 hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2">
                   <mat-icon class="!text-xl">search</mat-icon>
                   <span>{{ 'HOME.SEARCH_ACTION' | translate }}</span>
                 </button>
@@ -197,11 +197,11 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   {{ 'LOCATION.GOVERNORATE_LABEL' | translate }}
                 </label>
                 <div class="relative flex items-center">
-                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
+                  <mat-icon class="text-[#00A8D6] !text-xl !w-5 !h-5 shrink-0 me-2">location_on</mat-icon>
                   <select [(ngModel)]="selectedGovernorate"
                           (ngModelChange)="onGovernorateChange()"
                           name="selectedClinicGov"
-                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D82] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6">
                     <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
                     <option *ngFor="let g of loc.governorates" [ngValue]="g.key" class="text-surface-900">{{ govName(g) }}</option>
                   </select>
@@ -213,11 +213,11 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   {{ 'LOCATION.AREA_LABEL' | translate }}
                 </label>
                 <div class="relative flex items-center">
-                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
+                  <mat-icon class="text-[#00A8D6] !text-xl !w-5 !h-5 shrink-0 me-2">place</mat-icon>
                   <select [(ngModel)]="selectedArea"
                           name="selectedClinicArea"
                           [disabled]="!selectedGovernorate"
-                          class="w-full bg-transparent text-sm font-bold text-[#0A4D68] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
+                          class="w-full bg-transparent text-sm font-bold text-[#0A4D82] dark:text-white focus:outline-none appearance-none cursor-pointer pe-6 disabled:opacity-50 disabled:cursor-not-allowed">
                     <option [ngValue]="null" class="text-surface-900">{{ 'LOCATION.ALL_AREAS' | translate }}</option>
                     <option *ngFor="let a of availableAreas()" [ngValue]="a.key" class="text-surface-900">{{ govName(a) }}</option>
                   </select>
@@ -229,7 +229,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                   {{ 'HOME.FIELD_CLINIC_LABEL' | translate }}
                 </label>
                 <div class="flex items-center">
-                  <mat-icon class="text-[#0D9488] !text-xl !w-5 !h-5 shrink-0 me-2">local_hospital</mat-icon>
+                  <mat-icon class="text-[#00A8D6] !text-xl !w-5 !h-5 shrink-0 me-2">local_hospital</mat-icon>
                   <input [(ngModel)]="clinicQuery"
                          name="clinicQuery"
                          type="search"
@@ -239,7 +239,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
               </div>
               <div class="md:col-span-2 md:ps-3 flex items-stretch">
                 <button type="submit"
-                        class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0A6C74] hover:from-[#0F766E] hover:to-[#08545C] text-white font-bold text-base shadow-lg shadow-[#0D9488]/30 hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#00A8D6] to-[#0A74B8] hover:from-[#0A74B8] hover:to-[#08545C] text-white font-bold text-base shadow-lg shadow-[#00A8D6]/30 hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2">
                   <mat-icon class="!text-xl">search</mat-icon>
                   <span>{{ 'HOME.SEARCH_ACTION' | translate }}</span>
                 </button>
@@ -252,7 +252,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
         <div class="w-full max-w-5xl mx-auto mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <button type="button" (click)="searchNearMe()"
                   [disabled]="loc.locating()"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md transition-all">
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#00A8D6] hover:bg-[#0A74B8] text-white shadow-md transition-all">
             <mat-icon class="!text-sm !w-3.5 !h-3.5">my_location</mat-icon>
             <span>{{ (loc.locating() ? 'LOCATION.LOCATING' : 'LOCATION.NEAR_ME') | translate }}</span>
           </button>
@@ -261,7 +261,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
             <a *ngFor="let s of specialties().slice(0, 4)"
                routerLink="/doctors"
                [queryParams]="{ specialtyId: s.id }"
-               class="px-3 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-surface-900/85 backdrop-blur-sm text-[#0A4D68] dark:text-teal-300 hover:bg-[#0D9488] hover:text-white shadow-sm transition-colors">
+               class="px-3 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-surface-900/85 backdrop-blur-sm text-[#0A4D82] dark:text-sky-300 hover:bg-[#00A8D6] hover:text-white shadow-sm transition-colors">
               {{ localizedName(s) }}
             </a>
           </ng-container>
@@ -286,7 +286,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
     </section>
 
     <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- MAIN CONTENT CANVAS (#F4F7FA)                                       -->
+    <!-- MAIN CONTENT CANVAS (#F5F8FC)                                       -->
     <!-- ═══════════════════════════════════════════════════════════════════ -->
     <div id="home-services" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10 sm:space-y-12">
 
@@ -301,13 +301,13 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
               {{ 'HOME.WHY_SHEFAA_SUBTITLE' | translate }}
             </p>
           </div>
-          <div class="flex items-center gap-4 text-xs sm:text-sm font-bold text-[#0A4D68] dark:text-teal-300">
-            <span class="inline-flex items-center gap-1.5 bg-teal-50 dark:bg-teal-950/60 px-3 py-1.5 rounded-xl">
-              <mat-icon class="!text-base !w-4 !h-4 text-[#0D9488]">medical_services</mat-icon>
+          <div class="flex items-center gap-4 text-xs sm:text-sm font-bold text-[#0A4D82] dark:text-sky-300">
+            <span class="inline-flex items-center gap-1.5 bg-[#EAF6FC] dark:bg-[#0F2544]/60 px-3 py-1.5 rounded-xl">
+              <mat-icon class="!text-base !w-4 !h-4 text-[#00A8D6]">medical_services</mat-icon>
               {{ stats().doctors || '50' }}+ {{ 'NAV.DOCTORS' | translate }}
             </span>
             <span class="inline-flex items-center gap-1.5 bg-sky-50 dark:bg-sky-950/60 px-3 py-1.5 rounded-xl">
-              <mat-icon class="!text-base !w-4 !h-4 text-[#0A4D68] dark:text-sky-400">local_hospital</mat-icon>
+              <mat-icon class="!text-base !w-4 !h-4 text-[#0A4D82] dark:text-sky-400">local_hospital</mat-icon>
               {{ stats().clinics || '15' }}+ {{ 'NAV.CLINICS' | translate }}
             </span>
           </div>
@@ -316,22 +316,22 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
         <div class="grid md:grid-cols-3 gap-5">
           <!-- Card 1: Instant Booking -->
           <a routerLink="/doctors"
-             class="group rounded-2xl overflow-hidden bg-white dark:bg-surface-800/80 border border-surface-200/80 dark:border-surface-700/80 hover:border-[#0A4D68]/40 hover:shadow-soft-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+             class="group rounded-2xl overflow-hidden bg-white dark:bg-surface-800/80 border border-surface-200/80 dark:border-surface-700/80 hover:border-[#0A4D82]/40 hover:shadow-soft-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between">
             <div>
               <div class="relative h-44 sm:h-48 overflow-hidden bg-[#EDF7FA]">
                 <img src="assets/images/service-booking.jpg" alt="" loading="lazy"
                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0A4D68]/45 via-transparent to-transparent"></div>
-                <div class="absolute bottom-3 start-3 w-10 h-10 rounded-xl bg-white/95 dark:bg-surface-900/90 text-[#0A4D68] dark:text-sky-300 flex items-center justify-center shadow-md">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0A4D82]/45 via-transparent to-transparent"></div>
+                <div class="absolute bottom-3 start-3 w-10 h-10 rounded-xl bg-white/95 dark:bg-surface-900/90 text-[#0A4D82] dark:text-sky-300 flex items-center justify-center shadow-md">
                   <mat-icon class="!text-xl">event_available</mat-icon>
                 </div>
               </div>
               <div class="p-5 pb-3">
-                <h3 class="text-lg font-extrabold text-[#0A4D68] dark:text-sky-300 mb-1.5">{{ 'HOME.SERVICE_BOOKING_TITLE' | translate }}</h3>
+                <h3 class="text-lg font-extrabold text-[#0A4D82] dark:text-sky-300 mb-1.5">{{ 'HOME.SERVICE_BOOKING_TITLE' | translate }}</h3>
                 <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed">{{ 'HOME.SERVICE_BOOKING_DESC' | translate }}</p>
               </div>
             </div>
-            <div class="px-5 pb-5 pt-2 inline-flex items-center gap-1 text-xs font-bold text-[#0A4D68] dark:text-sky-300">
+            <div class="px-5 pb-5 pt-2 inline-flex items-center gap-1 text-xs font-bold text-[#0A4D82] dark:text-sky-300">
               <span>{{ 'HOME.BOOK_NOW' | translate }}</span>
               <mat-icon class="!text-base !w-4 !h-4 rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform">arrow_forward</mat-icon>
             </div>
@@ -339,22 +339,22 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
 
           <!-- Card 2: Digital Medical Records -->
           <a routerLink="/auth/login"
-             class="group rounded-2xl overflow-hidden bg-white dark:bg-surface-800/80 border border-surface-200/80 dark:border-surface-700/80 hover:border-[#0D9488]/40 hover:shadow-soft-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+             class="group rounded-2xl overflow-hidden bg-white dark:bg-surface-800/80 border border-surface-200/80 dark:border-surface-700/80 hover:border-[#00A8D6]/40 hover:shadow-soft-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between">
             <div>
               <div class="relative h-44 sm:h-48 overflow-hidden bg-[#E9F9F6]">
                 <img src="assets/images/service-records.jpg" alt="" loading="lazy"
                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0F766E]/45 via-transparent to-transparent"></div>
-                <div class="absolute bottom-3 start-3 w-10 h-10 rounded-xl bg-white/95 dark:bg-surface-900/90 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shadow-md">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0A74B8]/45 via-transparent to-transparent"></div>
+                <div class="absolute bottom-3 start-3 w-10 h-10 rounded-xl bg-white/95 dark:bg-surface-900/90 text-[#00A8D6] dark:text-sky-300 flex items-center justify-center shadow-md">
                   <mat-icon class="!text-xl">folder_shared</mat-icon>
                 </div>
               </div>
               <div class="p-5 pb-3">
-                <h3 class="text-lg font-extrabold text-[#0F766E] dark:text-teal-300 mb-1.5">{{ 'HOME.SERVICE_RECORDS_TITLE' | translate }}</h3>
+                <h3 class="text-lg font-extrabold text-[#0A74B8] dark:text-sky-300 mb-1.5">{{ 'HOME.SERVICE_RECORDS_TITLE' | translate }}</h3>
                 <p class="text-sm text-surface-600 dark:text-surface-300 leading-relaxed">{{ 'HOME.SERVICE_RECORDS_DESC' | translate }}</p>
               </div>
             </div>
-            <div class="px-5 pb-5 pt-2 inline-flex items-center gap-1 text-xs font-bold text-[#0F766E] dark:text-teal-300">
+            <div class="px-5 pb-5 pt-2 inline-flex items-center gap-1 text-xs font-bold text-[#0A74B8] dark:text-sky-300">
               <span>{{ 'NAV.LOGIN' | translate }}</span>
               <mat-icon class="!text-base !w-4 !h-4 rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform">arrow_forward</mat-icon>
             </div>
@@ -396,7 +396,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
               {{ 'HOME.SPECIALTIES_SUBTITLE' | translate }}
             </p>
           </div>
-          <a routerLink="/doctors" class="inline-flex items-center gap-1 text-sm font-bold text-[#0D9488] hover:text-[#0A4D68] transition-colors self-start sm:self-auto">
+          <a routerLink="/doctors" class="inline-flex items-center gap-1 text-sm font-bold text-[#00A8D6] hover:text-[#0A4D82] transition-colors self-start sm:self-auto">
             <span>{{ 'HOME.VIEW_ALL' | translate }}</span>
             <mat-icon class="!text-lg !w-[18px] !h-[18px] rtl:rotate-180">arrow_forward</mat-icon>
           </a>
@@ -414,12 +414,12 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
           <a *ngFor="let s of specialties(); let i = index"
              routerLink="/doctors"
              [queryParams]="{ specialtyId: s.id }"
-             class="rounded-2xl border border-surface-100 dark:border-surface-800 bg-surface-50/50 dark:bg-surface-800/40 hover:bg-white dark:hover:bg-surface-800 hover:border-[#0D9488]/40 hover:shadow-soft-md p-4 text-center group flex flex-col items-center transition-all">
+             class="rounded-2xl border border-surface-100 dark:border-surface-800 bg-surface-50/50 dark:bg-surface-800/40 hover:bg-white dark:hover:bg-surface-800 hover:border-[#00A8D6]/40 hover:shadow-soft-md p-4 text-center group flex flex-col items-center transition-all">
             <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-110"
                  [ngClass]="getSpecialtyColor(i)">
               <mat-icon class="!text-2xl">{{ getSpecialtyIcon(s.name) }}</mat-icon>
             </div>
-            <div class="font-bold text-sm text-surface-900 dark:text-white group-hover:text-[#0D9488] transition-colors line-clamp-1">
+            <div class="font-bold text-sm text-surface-900 dark:text-white group-hover:text-[#00A8D6] transition-colors line-clamp-1">
               {{ localizedName(s) }}
             </div>
             <div class="text-xs text-surface-500 dark:text-surface-400 mt-0.5">
@@ -440,7 +440,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
               {{ 'HOME.DOCTORS_SUBTITLE' | translate }}
             </p>
           </div>
-          <a routerLink="/doctors" class="inline-flex items-center gap-1 text-sm font-bold text-[#0D9488] hover:text-[#0A4D68] transition-colors self-start sm:self-auto">
+          <a routerLink="/doctors" class="inline-flex items-center gap-1 text-sm font-bold text-[#00A8D6] hover:text-[#0A4D82] transition-colors self-start sm:self-auto">
             <span>{{ 'HOME.VIEW_ALL_DOCTORS' | translate }}</span>
             <mat-icon class="!text-lg !w-[18px] !h-[18px] rtl:rotate-180">arrow_forward</mat-icon>
           </a>
@@ -461,11 +461,11 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
 
         <div *ngIf="!loadingDoctors()" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <a *ngFor="let d of topDoctors()" [routerLink]="['/doctors', d.id]"
-             class="rounded-2xl border border-surface-100 dark:border-surface-800 bg-surface-50/40 dark:bg-surface-800/40 hover:bg-white dark:hover:bg-surface-800 hover:border-[#0D9488]/40 hover:shadow-soft-md p-5 flex flex-col justify-between group transition-all">
+             class="rounded-2xl border border-surface-100 dark:border-surface-800 bg-surface-50/40 dark:bg-surface-800/40 hover:bg-white dark:hover:bg-surface-800 hover:border-[#00A8D6]/40 hover:shadow-soft-md p-5 flex flex-col justify-between group transition-all">
             <div>
               <div class="flex items-start gap-3.5">
                 <div class="relative shrink-0">
-                  <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                  <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0A4D82] to-[#00A8D6] text-white flex items-center justify-center font-bold text-lg shadow-sm">
                     {{ initials(d.fullName) }}
                   </div>
                   <span *ngIf="d.isAvailableForBooking"
@@ -473,7 +473,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                         class="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-surface-900"></span>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <h3 class="font-bold text-surface-900 dark:text-white truncate group-hover:text-[#0A4D68] dark:group-hover:text-teal-300 transition-colors">
+                  <h3 class="font-bold text-surface-900 dark:text-white truncate group-hover:text-[#0A4D82] dark:group-hover:text-sky-300 transition-colors">
                     {{ d.fullName }}
                   </h3>
                   <p class="text-xs text-surface-500 dark:text-surface-400 truncate mt-0.5">
@@ -501,7 +501,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
                 <span class="badge badge-success">{{ 'HOME.AVAILABLE_TODAY' | translate }}</span>
               </ng-template>
 
-              <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0D9488]/10 text-[#0F766E] dark:text-teal-300 group-hover:bg-[#0D9488] group-hover:text-white text-xs font-bold transition-colors">
+              <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#00A8D6]/10 text-[#0A74B8] dark:text-sky-300 group-hover:bg-[#00A8D6] group-hover:text-white text-xs font-bold transition-colors">
                 <span>{{ 'HOME.BOOK_NOW' | translate }}</span>
               </span>
             </div>
@@ -520,7 +520,7 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
               {{ 'HOME.CLINICS_SUBTITLE' | translate }}
             </p>
           </div>
-          <a routerLink="/clinics" class="inline-flex items-center gap-1 text-sm font-bold text-[#0D9488] hover:text-[#0A4D68] transition-colors self-start sm:self-auto">
+          <a routerLink="/clinics" class="inline-flex items-center gap-1 text-sm font-bold text-[#00A8D6] hover:text-[#0A4D82] transition-colors self-start sm:self-auto">
             <span>{{ 'HOME.VIEW_ALL_CLINICS' | translate }}</span>
             <mat-icon class="!text-lg !w-[18px] !h-[18px] rtl:rotate-180">arrow_forward</mat-icon>
           </a>
@@ -528,19 +528,19 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <a *ngFor="let c of featuredClinics()" routerLink="/clinics"
-             class="rounded-2xl border border-surface-100 dark:border-surface-800 bg-surface-50/40 dark:bg-surface-800/40 hover:bg-white dark:hover:bg-surface-800 hover:border-[#0D9488]/40 hover:shadow-soft-md p-5 flex flex-col justify-between group transition-all">
+             class="rounded-2xl border border-surface-100 dark:border-surface-800 bg-surface-50/40 dark:bg-surface-800/40 hover:bg-white dark:hover:bg-surface-800 hover:border-[#00A8D6]/40 hover:shadow-soft-md p-5 flex flex-col justify-between group transition-all">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3.5">
-                <div class="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-[#0D9488] flex items-center justify-center">
+                <div class="w-11 h-11 rounded-xl bg-[#EAF6FC] dark:bg-[#0F2544]/40 text-[#00A8D6] flex items-center justify-center">
                   <mat-icon>local_hospital</mat-icon>
                 </div>
                 <span class="badge badge-info">{{ c.doctorsCount }} {{ 'NAV.DOCTORS' | translate }}</span>
               </div>
-              <h3 class="font-bold text-surface-900 dark:text-white group-hover:text-[#0A4D68] dark:group-hover:text-teal-300 transition-colors line-clamp-1">
+              <h3 class="font-bold text-surface-900 dark:text-white group-hover:text-[#0A4D82] dark:group-hover:text-sky-300 transition-colors line-clamp-1">
                 {{ localizedName(c) }}
               </h3>
               <p *ngIf="c.city || c.address" class="flex items-start gap-1 text-xs text-surface-500 dark:text-surface-400 mt-2 line-clamp-2">
-                <mat-icon class="!text-sm !w-3.5 !h-3.5 mt-0.5 shrink-0 text-[#0D9488]">location_on</mat-icon>
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 mt-0.5 shrink-0 text-[#00A8D6]">location_on</mat-icon>
                 <span>{{ c.city || c.address }}</span>
               </p>
             </div>
@@ -561,14 +561,14 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
 
         <div class="grid md:grid-cols-3 gap-6">
           <div class="text-center p-4">
-            <div class="w-14 h-14 rounded-2xl bg-[#0A4D68] text-white mx-auto flex items-center justify-center mb-4 shadow-md shadow-[#0A4D68]/20">
+            <div class="w-14 h-14 rounded-2xl bg-[#0A4D82] text-white mx-auto flex items-center justify-center mb-4 shadow-md shadow-[#0A4D82]/20">
               <mat-icon class="!text-2xl">search</mat-icon>
             </div>
             <h3 class="font-bold text-surface-900 dark:text-white mb-1.5">{{ 'HOME.STEP_1_TITLE' | translate }}</h3>
             <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed">{{ 'HOME.STEP_1_DESC' | translate }}</p>
           </div>
           <div class="text-center p-4">
-            <div class="w-14 h-14 rounded-2xl bg-[#0D9488] text-white mx-auto flex items-center justify-center mb-4 shadow-md shadow-[#0D9488]/20">
+            <div class="w-14 h-14 rounded-2xl bg-[#00A8D6] text-white mx-auto flex items-center justify-center mb-4 shadow-md shadow-[#00A8D6]/20">
               <mat-icon class="!text-2xl">event_available</mat-icon>
             </div>
             <h3 class="font-bold text-surface-900 dark:text-white mb-1.5">{{ 'HOME.STEP_2_TITLE' | translate }}</h3>
@@ -585,14 +585,14 @@ import { ClinicDto, DoctorDto, SpecialtyDto } from '../../core/models';
       </section>
 
       <!-- 6. Bottom CTA Banner -->
-      <section class="relative overflow-hidden rounded-3xl px-6 py-12 sm:p-14 text-center shadow-soft-xl bg-[#0A4D68]">
+      <section class="relative overflow-hidden rounded-3xl px-6 py-12 sm:p-14 text-center shadow-soft-xl bg-[#0A4D82]">
         <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('assets/images/cta-banner.jpg');"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0A4D68]/90 via-[#0B667A]/80 to-[#0D9488]/85"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0A4D82]/90 via-[#0A629E]/80 to-[#00A8D6]/85"></div>
         <div class="relative z-10 max-w-2xl mx-auto space-y-4">
           <h2 class="text-2xl sm:text-3xl font-extrabold text-white">{{ 'HOME.CTA_TITLE' | translate }}</h2>
           <p class="text-sm sm:text-base text-teal-50/90">{{ 'HOME.CTA_SUBTITLE' | translate }}</p>
           <div class="flex flex-col sm:flex-row flex-wrap gap-3 justify-center pt-2">
-            <a routerLink="/doctors" class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-white text-[#0A4D68] font-extrabold text-sm sm:text-base shadow-md hover:bg-teal-50 transition-all">
+            <a routerLink="/doctors" class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-white text-[#0A4D82] font-extrabold text-sm sm:text-base shadow-md hover:bg-[#EAF6FC] transition-all">
               <mat-icon class="!text-xl">search</mat-icon>
               <span>{{ 'HOME.FIND_DOCTOR' | translate }}</span>
             </a>
@@ -639,8 +639,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   selectedArea: string | null = null;
 
   private readonly specialtyColors = [
-    'bg-teal-50 text-[#0D9488] dark:bg-teal-900/40 dark:text-teal-300',
-    'bg-sky-50 text-[#0A4D68] dark:bg-sky-900/40 dark:text-sky-300',
+    'bg-[#EAF6FC] text-[#00A8D6] dark:bg-[#0F2544]/40 dark:text-sky-300',
+    'bg-sky-50 text-[#0A4D82] dark:bg-sky-900/40 dark:text-sky-300',
     'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300',
     'bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300',
     'bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300',

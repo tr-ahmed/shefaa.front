@@ -22,8 +22,8 @@ import {
     <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pt-1 animate-fade-in">
       <div>
         <div class="flex items-center gap-2 text-xs font-semibold text-surface-500 dark:text-surface-400 mb-1">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eef9fa] dark:bg-teal-950/60 text-[#0A4D68] dark:text-teal-300 font-bold text-[11px]">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488]"></span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#0A4D82] dark:text-sky-300 font-bold text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00A8D6]"></span>
             {{ 'ROLES.SystemAdmin' | translate }}
           </span>
           <span class="text-surface-300 dark:text-surface-600">•</span>
@@ -36,14 +36,14 @@ import {
 
       <div class="grid grid-cols-2 sm:flex items-center gap-2.5">
         <select [(ngModel)]="selectedMonths" (change)="reload()"
-                class="w-full sm:w-auto px-4 py-2.5 rounded-full bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-[#0D9488] cursor-pointer shadow-sm">
+                class="w-full sm:w-auto px-4 py-2.5 rounded-full bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-[#00A8D6] cursor-pointer shadow-sm">
           <option [value]="3">{{ 'ADMIN.LAST_3_MONTHS' | translate }}</option>
           <option [value]="6">{{ 'ADMIN.LAST_6_MONTHS' | translate }}</option>
           <option [value]="12">{{ 'ADMIN.LAST_12_MONTHS' | translate }}</option>
           <option [value]="24">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
         </select>
         <button (click)="exportExcel()" [disabled]="!report()"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0B1F2E] hover:bg-[#0A4D68] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] text-white font-bold text-xs sm:text-sm shadow-[0_8px_20px_-6px_rgba(11,31,46,0.45)] disabled:opacity-50 transition-all">
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0F2544] hover:bg-[#0A4D82] dark:bg-[#00A8D6] dark:hover:bg-[#0A74B8] text-white font-bold text-xs sm:text-sm shadow-[0_8px_20px_-6px_rgba(15,37,68,0.45)] disabled:opacity-50 transition-all">
           <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
           <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
         </button>
@@ -55,15 +55,15 @@ import {
 
       <!-- Obsidian Revenue & Quality Spotlight (5 cols) -->
       <div class="lg:col-span-5 bento-dark flex flex-col justify-between gap-5">
-        <div class="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+        <div class="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#00A8D6]/30 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-20 -start-12 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl"></div>
 
         <div class="relative z-10 flex items-start justify-between gap-3">
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-200/85">{{ 'ADMIN.REVENUE_MONTH' | translate }}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200/85">{{ 'ADMIN.REVENUE_MONTH' | translate }}</div>
             <div class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1.5 tabular-nums">
               {{ s()?.estimatedRevenueThisMonth ?? 0 | number }}
-              <span class="text-sm font-semibold text-teal-200/80">{{ 'COMMON.CURRENCY' | translate }}</span>
+              <span class="text-sm font-semibold text-sky-200/80">{{ 'COMMON.CURRENCY' | translate }}</span>
             </div>
             <div class="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold"
                  [ngClass]="(s()?.revenueGrowthPercent ?? 0) >= 0 ? 'bg-emerald-400/20 text-emerald-200' : 'bg-red-400/20 text-red-200'">
@@ -85,7 +85,7 @@ import {
               <span class="font-extrabold text-emerald-300 tabular-nums">{{ s()?.completionRate ?? 0 }}%</span>
             </div>
             <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-[#14B8A6] to-emerald-400 rounded-full transition-all duration-500" [style.width.%]="s()?.completionRate ?? 0"></div>
+              <div class="h-full bg-gradient-to-r from-[#00B4D8] to-emerald-400 rounded-full transition-all duration-500" [style.width.%]="s()?.completionRate ?? 0"></div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3 pt-1">
@@ -109,7 +109,7 @@ import {
             <div class="kpi-icon-brand"><mat-icon class="!text-[20px]">people</mat-icon></div>
           </div>
           <div class="kpi-value">{{ s()?.totalPatients ?? '—' }}</div>
-          <div class="kpi-meta text-[#0D9488] dark:text-teal-400">+{{ s()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
+          <div class="kpi-meta text-[#00A8D6] dark:text-sky-400">+{{ s()?.newPatientsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
         </div>
 
         <div class="kpi-card">
@@ -118,7 +118,7 @@ import {
             <div class="kpi-icon-teal"><mat-icon class="!text-[20px]">medical_information</mat-icon></div>
           </div>
           <div class="kpi-value">{{ s()?.totalDoctors ?? '—' }}</div>
-          <div class="kpi-meta text-[#0D9488] dark:text-teal-400">+{{ s()?.newDoctorsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
+          <div class="kpi-meta text-[#00A8D6] dark:text-sky-400">+{{ s()?.newDoctorsThisMonth ?? 0 }} {{ 'ADMIN.THIS_MONTH_LOWER' | translate }}</div>
         </div>
 
         <div class="kpi-card">

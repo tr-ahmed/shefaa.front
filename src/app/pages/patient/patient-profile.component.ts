@@ -30,7 +30,7 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
 
       <!-- Editorial Header -->
       <header class="pt-1">
-        <div class="text-xs font-bold uppercase tracking-wider text-[#0D9488] dark:text-teal-400 mb-1">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#00A8D6] dark:text-sky-400 mb-1">
           {{ isAr() ? 'إعدادات الحساب والملف الصحي' : 'Account & Health Identity' }}
         </div>
         <h1 class="text-2xl sm:text-3xl font-black text-surface-900 dark:text-white tracking-tight">
@@ -57,15 +57,15 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
         <!-- Left/Start: Digital Patient Health ID + Security (4 cols) -->
         <aside class="lg:col-span-4 space-y-5">
           <!-- Luxury Obsidian Health Card -->
-          <div class="relative overflow-hidden rounded-[28px] bg-[#0B1F2E] text-white p-6 shadow-[0_20px_50px_-15px_rgba(11,31,46,0.45)]">
-            <div class="pointer-events-none absolute -top-16 -end-16 w-56 h-56 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+          <div class="relative overflow-hidden rounded-[28px] bg-[#0F2544] text-white p-6 shadow-[0_20px_50px_-15px_rgba(15,37,68,0.45)]">
+            <div class="pointer-events-none absolute -top-16 -end-16 w-56 h-56 rounded-full bg-[#00A8D6]/30 blur-3xl"></div>
 
             <div class="relative z-10 flex flex-col items-center text-center">
-              <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#14B8A6] to-[#0A4D68] border border-white/25 text-white flex items-center justify-center text-2xl font-black shadow-lg mb-3.5">
+              <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#00B4D8] to-[#0A4D82] border border-white/25 text-white flex items-center justify-center text-2xl font-black shadow-lg mb-3.5">
                 {{ initials() }}
               </div>
               <h2 class="text-lg font-extrabold tracking-tight">{{ auth.user()?.fullName }}</h2>
-              <p class="text-xs text-teal-200/85 mt-0.5">{{ patient()?.email }}</p>
+              <p class="text-xs text-sky-200/85 mt-0.5">{{ patient()?.email }}</p>
 
               <div class="w-full grid grid-cols-3 gap-2 mt-5 pt-5 border-t border-white/15">
                 <div class="rounded-xl bg-white/8 border border-white/10 p-2.5">
@@ -80,7 +80,7 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
                 </div>
                 <div class="rounded-xl bg-white/8 border border-white/10 p-2.5">
                   <div class="text-[10px] text-white/55">MRN</div>
-                  <div class="text-[11px] font-bold text-teal-200 mt-1 font-mono truncate">{{ patient()?.medicalRecordNumber || '—' }}</div>
+                  <div class="text-[11px] font-bold text-sky-200 mt-1 font-mono truncate">{{ patient()?.medicalRecordNumber || '—' }}</div>
                 </div>
               </div>
             </div>
@@ -89,7 +89,7 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
           <!-- Account Security Card -->
           <div class="rounded-[24px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 p-5 space-y-4">
             <h3 class="text-sm font-extrabold text-surface-900 dark:text-white flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-[#eef9fa] dark:bg-teal-950/60 text-[#0A4D68] dark:text-teal-300 flex items-center justify-center">
+              <span class="w-8 h-8 rounded-xl bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#0A4D82] dark:text-sky-300 flex items-center justify-center">
                 <mat-icon class="!text-[18px]">shield</mat-icon>
               </span>
               <span>{{ isAr() ? 'أمان الحساب' : 'Account Security' }}</span>
@@ -98,7 +98,7 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-surface-50 dark:bg-surface-800/60">
                 <div class="flex items-center gap-2.5 text-xs font-bold text-surface-700 dark:text-surface-200">
-                  <mat-icon class="!text-[18px] text-[#0D9488]">mark_email_read</mat-icon>
+                  <mat-icon class="!text-[18px] text-[#00A8D6]">mark_email_read</mat-icon>
                   <span>{{ isAr() ? 'توثيق البريد' : 'Email Status' }}</span>
                 </div>
                 <span *ngIf="auth.user()?.emailConfirmed" class="badge badge-success">
@@ -112,14 +112,14 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
 
               <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-surface-50 dark:bg-surface-800/60">
                 <div class="flex items-center gap-2.5 text-xs font-bold text-surface-700 dark:text-surface-200">
-                  <mat-icon class="!text-[18px] text-[#0D9488]">verified_user</mat-icon>
+                  <mat-icon class="!text-[18px] text-[#00A8D6]">verified_user</mat-icon>
                   <span>{{ isAr() ? 'التحقق بخطوتين (OTP)' : '2FA (Email OTP)' }}</span>
                 </div>
                 <button type="button" (click)="toggle2fa()" [disabled]="securityBusy()"
                         class="px-3 py-1.5 rounded-full text-xs font-bold transition-all"
                         [ngClass]="auth.user()?.twoFactorEnabled
                           ? 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800'
-                          : 'bg-[#0A4D68] text-white hover:bg-[#083C52]'">
+                          : 'bg-[#0A4D82] text-white hover:bg-[#0B3560]'">
                   {{ auth.user()?.twoFactorEnabled ? (isAr() ? 'تعطيل' : 'Disable') : (isAr() ? 'تفعيل' : 'Enable') }}
                 </button>
               </div>
@@ -134,7 +134,7 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
             <!-- 1. Blood Type Pill Picker + Contact -->
             <div class="rounded-[24px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 p-5 sm:p-6">
               <div class="flex items-center gap-3 mb-5">
-                <span class="w-10 h-10 rounded-2xl bg-[#eef9fa] dark:bg-teal-950/60 text-[#0A4D68] dark:text-teal-300 flex items-center justify-center">
+                <span class="w-10 h-10 rounded-2xl bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#0A4D82] dark:text-sky-300 flex items-center justify-center">
                   <mat-icon>person</mat-icon>
                 </span>
                 <div>
@@ -205,7 +205,7 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
             <!-- 3. Insurance -->
             <div class="rounded-[24px] bg-white dark:bg-surface-900 border border-surface-200/80 dark:border-surface-800 p-5 sm:p-6">
               <div class="flex items-center gap-3 mb-5">
-                <span class="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-[#0D9488] flex items-center justify-center">
+                <span class="w-10 h-10 rounded-2xl bg-[#EAF6FC] dark:bg-[#0F2544]/60 text-[#00A8D6] flex items-center justify-center">
                   <mat-icon>health_and_safety</mat-icon>
                 </span>
                 <div>
@@ -228,7 +228,7 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
             <!-- Save Action Bar -->
             <div class="flex items-center justify-end gap-3 pt-1">
               <button type="submit" [disabled]="form.invalid || saving()"
-                      class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0A4D68] hover:bg-[#083C52] text-white text-sm font-extrabold shadow-[0_8px_20px_-6px_rgba(10,77,104,0.55)] disabled:opacity-50 active:scale-[0.98] transition-all w-full sm:w-auto">
+                      class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0A4D82] hover:bg-[#0B3560] text-white text-sm font-extrabold shadow-[0_8px_20px_-6px_rgba(10,116,184,0.55)] disabled:opacity-50 active:scale-[0.98] transition-all w-full sm:w-auto">
                 <span *ngIf="saving()" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                 <mat-icon *ngIf="!saving()" class="!text-[18px]">save</mat-icon>
                 <span>{{ 'COMMON.SAVE' | translate }}</span>

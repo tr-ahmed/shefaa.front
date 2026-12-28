@@ -30,7 +30,7 @@ interface NavItem {
     TranslateModule, NotificationBellComponent, ShefaaLogoComponent
   ],
   template: `
-    <div class="min-h-screen flex bg-[#F6F9FC] dark:bg-[#070D17] text-surface-900 dark:text-surface-50 transition-colors">
+    <div class="min-h-screen flex bg-[#F5F8FC] dark:bg-[#070D17] text-surface-900 dark:text-surface-50 transition-colors">
 
       <!-- ══════════════════════ DESKTOP SIDEBAR ══════════════════════ -->
       <aside class="hidden lg:flex flex-col w-[272px] bg-white dark:bg-surface-900/95 border-e border-surface-200/70 dark:border-surface-800/90 sticky top-0 h-screen z-30 shrink-0">
@@ -42,7 +42,7 @@ interface NavItem {
             <div class="min-w-0 leading-tight">
               <div class="font-black text-surface-900 dark:text-white text-base tracking-tight truncate">{{ 'APP_NAME' | translate }}</div>
               <div class="inline-flex items-center gap-1.5 mt-0.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488]"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00A8D6]"></span>
                 <span class="text-[11px] font-semibold text-surface-500 dark:text-surface-400 truncate">{{ roleLabel() | translate }}</span>
               </div>
             </div>
@@ -52,7 +52,7 @@ interface NavItem {
         <!-- Quick Role Primary Action Pill -->
         <div class="px-4 pb-3" *ngIf="quickAction() as qa">
           <a [routerLink]="qa.route"
-             class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-2xl bg-[#0B1F2E] hover:bg-[#0A4D68] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] text-white text-xs font-bold shadow-[0_8px_20px_-8px_rgba(11,31,46,0.5)] active:scale-[0.98] transition-all">
+             class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-2xl bg-[#0F2544] hover:bg-[#0A4D82] dark:bg-[#00A8D6] dark:hover:bg-[#0A74B8] text-white text-xs font-bold shadow-[0_8px_20px_-8px_rgba(15,37,68,0.5)] active:scale-[0.98] transition-all">
             <mat-icon class="!text-[17px] !w-[17px] !h-[17px]">{{ qa.icon }}</mat-icon>
             <span>{{ qa.label | translate }}</span>
           </a>
@@ -66,7 +66,7 @@ interface NavItem {
                routerLinkActive="nav-active"
                [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
                class="nav-item group relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13.5px] font-semibold text-surface-600 dark:text-surface-400 hover:bg-surface-100/80 dark:hover:bg-surface-800/70 hover:text-surface-900 dark:hover:text-white transition-all">
-              <mat-icon class="nav-icon !text-[20px] !w-5 !h-5 text-surface-400 dark:text-surface-500 group-hover:text-[#0D9488] transition-colors">{{ item.icon }}</mat-icon>
+              <mat-icon class="nav-icon !text-[20px] !w-5 !h-5 text-surface-400 dark:text-surface-500 group-hover:text-[#00A8D6] transition-colors">{{ item.icon }}</mat-icon>
               <span class="truncate">{{ item.label | translate }}</span>
             </a>
           </div>
@@ -80,7 +80,7 @@ interface NavItem {
                routerLinkActive="nav-active"
                [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
                class="nav-item group relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13.5px] font-semibold text-surface-600 dark:text-surface-400 hover:bg-surface-100/80 dark:hover:bg-surface-800/70 hover:text-surface-900 dark:hover:text-white transition-all">
-              <mat-icon class="nav-icon !text-[20px] !w-5 !h-5 text-surface-400 dark:text-surface-500 group-hover:text-[#0D9488] transition-colors">{{ item.icon }}</mat-icon>
+              <mat-icon class="nav-icon !text-[20px] !w-5 !h-5 text-surface-400 dark:text-surface-500 group-hover:text-[#00A8D6] transition-colors">{{ item.icon }}</mat-icon>
               <span class="truncate">{{ item.label | translate }}</span>
             </a>
           </div>
@@ -90,7 +90,7 @@ interface NavItem {
         <div class="p-3.5 border-t border-surface-100 dark:border-surface-800/80">
           <button type="button" [matMenuTriggerFor]="userMenu"
                   class="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-surface-50/90 dark:bg-surface-800/60 hover:bg-surface-100 dark:hover:bg-surface-800 border border-surface-200/60 dark:border-surface-700/60 transition-all text-start">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center text-xs font-extrabold shadow-sm shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0A4D82] to-[#00A8D6] text-white flex items-center justify-center text-xs font-extrabold shadow-sm shrink-0">
               {{ initials() }}
             </div>
             <div class="flex-1 min-w-0">
@@ -134,7 +134,7 @@ interface NavItem {
               <div class="font-extrabold text-surface-900 dark:text-white text-sm truncate">
                 {{ activeNavLabel() | translate }}
               </div>
-              <div class="text-[10px] font-semibold text-[#0D9488] dark:text-teal-400 truncate">
+              <div class="text-[10px] font-semibold text-[#00A8D6] dark:text-sky-400 truncate">
                 {{ roleLabel() | translate }}
               </div>
             </div>
@@ -155,7 +155,7 @@ interface NavItem {
             <button type="button" (click)="lang.toggle()"
                     [matTooltip]="lang.currentLang() === 'en' ? 'العربية' : 'English'"
                     class="hidden sm:inline-flex h-9 px-3 rounded-xl bg-surface-100/80 dark:bg-surface-800 hover:bg-surface-200/70 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-200 text-xs font-bold items-center gap-1.5 transition-colors">
-              <mat-icon class="!text-[16px] !w-4 !h-4 text-[#0D9488]">translate</mat-icon>
+              <mat-icon class="!text-[16px] !w-4 !h-4 text-[#00A8D6]">translate</mat-icon>
               <span>{{ lang.currentLang() === 'en' ? 'عربي' : 'EN' }}</span>
             </button>
 
@@ -171,7 +171,7 @@ interface NavItem {
 
             <!-- Mobile Quick Account Sheet Trigger -->
             <button type="button" (click)="mobileSheetOpen.set(true)" aria-label="Account & Menu"
-                    class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center text-xs font-extrabold shadow-sm active:scale-95 transition-transform">
+                    class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F2544] to-[#00A8D6] text-white flex items-center justify-center text-xs font-extrabold shadow-sm active:scale-95 transition-transform">
               {{ initials() }}
             </button>
           </div>
@@ -183,12 +183,12 @@ interface NavItem {
         </main>
 
         <!-- ══════════════════════ NATIVE MOBILE BOTTOM DOCK (WITH CENTER FAB) ══════════════════════ -->
-        <nav class="lg:hidden fixed bottom-2.5 inset-x-3 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border border-surface-200/80 dark:border-surface-800 rounded-[22px] shadow-[0_12px_32px_-8px_rgba(11,31,46,0.28)] px-1.5 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))]">
+        <nav class="lg:hidden fixed bottom-2.5 inset-x-3 z-30 bg-white/95 dark:bg-surface-900/95 backdrop-blur-xl border border-surface-200/80 dark:border-surface-800 rounded-[22px] shadow-[0_12px_32px_-8px_rgba(15,37,68,0.28)] px-1.5 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))]">
           <div class="grid grid-cols-5 items-end gap-0.5">
             <!-- First 2 Tabs -->
             <a *ngFor="let item of dockLeft(); trackBy: trackNav"
                [routerLink]="item.route"
-               routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold"
+               routerLinkActive="!text-[#00A8D6] dark:!text-sky-300 font-bold"
                [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
                class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 transition-colors min-w-0">
               <mat-icon class="!text-[21px] !w-[21px] !h-[21px]">{{ item.icon }}</mat-icon>
@@ -199,10 +199,10 @@ interface NavItem {
             <div class="flex flex-col items-center justify-center -mt-6">
               <a *ngIf="quickAction() as qa"
                  [routerLink]="qa.route"
-                 class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-[#0B1F2E] via-[#0A4D68] to-[#0D9488] text-white shadow-[0_10px_24px_-6px_rgba(13,148,136,0.65)] ring-4 ring-white dark:ring-surface-900 flex items-center justify-center active:scale-90 transition-transform">
+                 class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br from-[#0F2544] via-[#0A4D82] to-[#00A8D6] text-white shadow-[0_10px_24px_-6px_rgba(0,168,214,0.65)] ring-4 ring-white dark:ring-surface-900 flex items-center justify-center active:scale-90 transition-transform">
                 <mat-icon class="!text-[24px] !w-6 !h-6">{{ qa.icon }}</mat-icon>
               </a>
-              <span *ngIf="quickAction() as qa" class="text-[10px] font-bold text-[#0A4D68] dark:text-teal-300 mt-1 truncate max-w-full">
+              <span *ngIf="quickAction() as qa" class="text-[10px] font-bold text-[#0A4D82] dark:text-sky-300 mt-1 truncate max-w-full">
                 {{ qa.label | translate }}
               </span>
             </div>
@@ -210,7 +210,7 @@ interface NavItem {
             <!-- 3rd Tab -->
             <a *ngIf="dockRight() as rightItem"
                [routerLink]="rightItem.route"
-               routerLinkActive="!text-[#0D9488] dark:!text-teal-300 font-bold"
+               routerLinkActive="!text-[#00A8D6] dark:!text-sky-300 font-bold"
                [routerLinkActiveOptions]="{exact: rightItem.route === baseRoute()}"
                class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-surface-500 dark:text-surface-400 transition-colors min-w-0">
               <mat-icon class="!text-[21px] !w-[21px] !h-[21px]">{{ rightItem.icon }}</mat-icon>
@@ -222,7 +222,7 @@ interface NavItem {
             <button type="button"
                     (click)="mobileSheetOpen.set(true)"
                     class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-colors min-w-0"
-                    [ngClass]="mobileSheetOpen() ? 'text-[#0D9488] font-bold' : 'text-surface-500 dark:text-surface-400'">
+                    [ngClass]="mobileSheetOpen() ? 'text-[#00A8D6] font-bold' : 'text-surface-500 dark:text-surface-400'">
               <mat-icon class="!text-[21px] !w-[21px] !h-[21px]">grid_view</mat-icon>
               <span class="text-[10px] leading-tight truncate max-w-full">{{ lang.currentLang() === 'ar' ? 'القائمة' : 'Menu' }}</span>
             </button>
@@ -231,7 +231,7 @@ interface NavItem {
 
         <!-- ══════════════════════ NATIVE MOBILE BOTTOM SHEET (ALL ROLE TOOLS) ══════════════════════ -->
         <div *ngIf="mobileSheetOpen()" class="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
-          <div class="absolute inset-0 bg-[#0B1F2E]/50 backdrop-blur-sm" (click)="mobileSheetOpen.set(false)"></div>
+          <div class="absolute inset-0 bg-[#0F2544]/50 backdrop-blur-sm" (click)="mobileSheetOpen.set(false)"></div>
 
           <div class="relative z-10 bg-white dark:bg-surface-900 rounded-t-[28px] shadow-2xl border-t border-surface-200/80 dark:border-surface-800 max-h-[85vh] flex flex-col animate-sheet-up"
                (click)="$event.stopPropagation()">
@@ -243,12 +243,12 @@ interface NavItem {
             <!-- User Profile Banner -->
             <div class="px-5 py-3 flex items-center justify-between gap-3 border-b border-surface-100 dark:border-surface-800">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0B1F2E] to-[#0D9488] text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0F2544] to-[#00A8D6] text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
                   {{ initials() }}
                 </div>
                 <div class="min-w-0">
                   <div class="font-extrabold text-sm text-surface-900 dark:text-white truncate">{{ auth.user()?.fullName }}</div>
-                  <div class="text-xs text-[#0D9488] dark:text-teal-400 font-semibold truncate">{{ roleLabel() | translate }}</div>
+                  <div class="text-xs text-[#00A8D6] dark:text-sky-400 font-semibold truncate">{{ roleLabel() | translate }}</div>
                 </div>
               </div>
               <button type="button" (click)="mobileSheetOpen.set(false)"
@@ -262,11 +262,11 @@ interface NavItem {
               <div class="grid grid-cols-3 gap-2.5">
                 <a *ngFor="let item of visibleNav(); trackBy: trackNav"
                    [routerLink]="item.route"
-                   routerLinkActive="!bg-[#eef9fa] !border-[#0D9488]/40 !text-[#0A4D68] dark:!bg-teal-950/60 dark:!text-teal-300"
+                   routerLinkActive="!bg-[#EAF6FC] !border-[#00A8D6]/40 !text-[#0A4D82] dark:!bg-[#0F2544]/60 dark:!text-sky-300"
                    [routerLinkActiveOptions]="{exact: item.route === baseRoute()}"
                    (click)="mobileSheetOpen.set(false)"
                    class="flex flex-col items-center justify-center text-center gap-2 p-3.5 rounded-2xl bg-surface-50/90 dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-700/70 text-surface-700 dark:text-surface-200 active:scale-95 transition-all">
-                  <div class="w-10 h-10 rounded-xl bg-white dark:bg-surface-900 shadow-sm border border-surface-100 dark:border-surface-700 flex items-center justify-center text-[#0D9488]">
+                  <div class="w-10 h-10 rounded-xl bg-white dark:bg-surface-900 shadow-sm border border-surface-100 dark:border-surface-700 flex items-center justify-center text-[#00A8D6]">
                     <mat-icon class="!text-[20px]">{{ item.icon }}</mat-icon>
                   </div>
                   <span class="text-[11px] font-bold leading-tight line-clamp-2">{{ item.label | translate }}</span>
@@ -277,7 +277,7 @@ interface NavItem {
               <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-100 dark:border-surface-800">
                 <button type="button" (click)="lang.toggle()"
                         class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 text-xs font-bold active:scale-95 transition-all">
-                  <mat-icon class="!text-[17px] text-[#0D9488]">translate</mat-icon>
+                  <mat-icon class="!text-[17px] text-[#00A8D6]">translate</mat-icon>
                   <span>{{ lang.currentLang() === 'en' ? 'العربية' : 'English' }}</span>
                 </button>
                 <button type="button" (click)="theme.toggle()"
@@ -300,12 +300,12 @@ interface NavItem {
   `,
   styles: [`
     .nav-active {
-      background-color: #eef9fa;
-      color: #0A4D68 !important;
+      background-color: #EAF6FC;
+      color: #0A4D82 !important;
       font-weight: 700;
     }
     .nav-active .nav-icon {
-      color: #0D9488 !important;
+      color: #00A8D6 !important;
     }
     :host-context(.dark) .nav-active {
       background-color: rgba(13, 148, 136, 0.16);

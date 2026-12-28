@@ -55,14 +55,14 @@ import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.compone
       <div *ngIf="!pendingApproval() && !twoFactorEmail()" class="grid lg:grid-cols-12 bg-white dark:bg-surface-900 rounded-3xl border border-surface-200/80 dark:border-surface-800 shadow-soft-xl overflow-hidden">
 
         <!-- Visual Brand Side (Desktop) -->
-        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#0A4D68] overflow-hidden">
+        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 text-white bg-[#0A4D82] overflow-hidden">
           <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-105"
                style="background-image: url('assets/images/hero-clinic.jpg');"></div>
-          <div class="absolute inset-0 bg-gradient-to-br from-[#0A4D68]/95 via-[#0B667A]/90 to-[#0D9488]/85"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#0A4D82]/95 via-[#0A629E]/90 to-[#00A8D6]/85"></div>
 
           <div class="relative z-10">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-6">
-              <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">verified_user</mat-icon>
+              <mat-icon class="!text-sm !w-3.5 !h-3.5 text-sky-200">verified_user</mat-icon>
               <span>{{ 'APP_TAGLINE' | translate }}</span>
             </div>
             <h2 class="text-2xl font-extrabold leading-snug mb-3">
@@ -76,19 +76,19 @@ import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.compone
           <div class="relative z-10 space-y-3 pt-8 border-t border-white/15">
             <div class="flex items-center gap-2.5 text-sm text-white/95">
               <div class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">check</mat-icon>
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-sky-200">check</mat-icon>
               </div>
               <span>{{ 'HOME.FEATURE_1_TITLE' | translate }}</span>
             </div>
             <div class="flex items-center gap-2.5 text-sm text-white/95">
               <div class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">check</mat-icon>
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-sky-200">check</mat-icon>
               </div>
               <span>{{ 'HOME.FEATURE_2_TITLE' | translate }}</span>
             </div>
             <div class="flex items-center gap-2.5 text-sm text-white/95">
               <div class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-teal-200">check</mat-icon>
+                <mat-icon class="!text-sm !w-3.5 !h-3.5 text-sky-200">check</mat-icon>
               </div>
               <span>{{ 'HOME.FEATURE_3_TITLE' | translate }}</span>
             </div>
@@ -127,7 +127,7 @@ import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.compone
             <div>
               <div class="flex justify-between items-center mb-1.5">
                 <label class="label !mb-0">{{ 'AUTH.PASSWORD' | translate }} <span class="text-red-500">*</span></label>
-                <a routerLink="/auth/forgot-password" class="text-xs font-semibold text-[#0D9488] hover:text-[#0A4D68] dark:text-teal-300 transition-colors">
+                <a routerLink="/auth/forgot-password" class="text-xs font-semibold text-[#00A8D6] hover:text-[#0A4D82] dark:text-sky-300 transition-colors">
                   {{ 'AUTH.FORGOT_PASSWORD' | translate }}
                 </a>
               </div>
@@ -161,7 +161,7 @@ import { ShefaaLogoComponent } from '../../shared/components/shefaa-logo.compone
 
           <div class="mt-6 pt-5 border-t border-surface-100 dark:border-surface-800 text-center text-sm text-surface-600 dark:text-surface-400">
             {{ 'AUTH.NO_ACCOUNT' | translate }}
-            <a routerLink="/auth/register" class="text-[#0D9488] hover:text-[#0A4D68] dark:text-teal-300 font-bold ms-1 transition-colors">
+            <a routerLink="/auth/register" class="text-[#00A8D6] hover:text-[#0A4D82] dark:text-sky-300 font-bold ms-1 transition-colors">
               {{ 'AUTH.SIGN_UP' | translate }}
             </a>
           </div>

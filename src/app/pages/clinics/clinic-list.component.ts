@@ -31,13 +31,13 @@ import { ClinicDto } from '../../core/models';
       <div class="card p-4 mb-6 space-y-3.5">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div class="md:col-span-4 relative">
-            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none">search</mat-icon>
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#00A8D6] pointer-events-none">search</mat-icon>
             <input [(ngModel)]="search" (input)="reload()" type="search"
                    class="input ps-10 w-full"
                    placeholder="{{ 'HOME.FIELD_CLINIC_PH' | translate }}">
           </div>
           <div class="md:col-span-3 relative">
-            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">location_on</mat-icon>
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#00A8D6] pointer-events-none !text-xl">location_on</mat-icon>
             <select [ngModel]="selectedGovernorate()" (ngModelChange)="onGovernorateChange($event)"
                     class="input ps-10 w-full cursor-pointer">
               <option [ngValue]="null">{{ 'LOCATION.ALL_GOVERNORATES' | translate }}</option>
@@ -45,7 +45,7 @@ import { ClinicDto } from '../../core/models';
             </select>
           </div>
           <div class="md:col-span-3 relative">
-            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#0D9488] pointer-events-none !text-xl">place</mat-icon>
+            <mat-icon class="absolute start-3 top-1/2 -translate-y-1/2 text-[#00A8D6] pointer-events-none !text-xl">place</mat-icon>
             <select [ngModel]="selectedArea()" (ngModelChange)="selectedArea.set($event)"
                     [disabled]="!selectedGovernorate()"
                     class="input ps-10 w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
@@ -58,8 +58,8 @@ import { ClinicDto } from '../../core/models';
                     [disabled]="loc.locating()"
                     class="w-full h-full min-h-[42px] px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all"
                     [ngClass]="sortNearest() && loc.coords()
-                      ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
-                      : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-[#0A4D68] dark:text-teal-300 hover:border-[#0D9488]'">
+                      ? 'bg-[#00A8D6] border-[#00A8D6] text-white shadow-sm'
+                      : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-[#0A4D82] dark:text-sky-300 hover:border-[#00A8D6]'">
               <mat-icon class="!text-lg !w-[18px] !h-[18px]">my_location</mat-icon>
               <span class="truncate">{{ (loc.locating() ? 'LOCATION.LOCATING' : (sortNearest() && loc.coords() ? 'LOCATION.LOCATION_ACTIVE' : 'LOCATION.NEAR_ME')) | translate }}</span>
             </button>
@@ -77,8 +77,8 @@ import { ClinicDto } from '../../core/models';
                   (click)="selectedFacilityType.set(ft.id)"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all"
                   [ngClass]="selectedFacilityType() === ft.id
-                    ? 'bg-[#0D9488] border-[#0D9488] text-white shadow-sm'
-                    : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300 hover:border-[#0D9488]/50'">
+                    ? 'bg-[#00A8D6] border-[#00A8D6] text-white shadow-sm'
+                    : 'bg-surface-50 dark:bg-surface-800 border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300 hover:border-[#00A8D6]/50'">
             <mat-icon class="!text-sm !w-3.5 !h-3.5">{{ ft.icon }}</mat-icon>
             <span>{{ ft.labelKey | translate }}</span>
           </button>
@@ -116,7 +116,7 @@ import { ClinicDto } from '../../core/models';
 
           <!-- Top: Icon + Name -->
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0A4D68] to-[#0D9488] text-white flex items-center justify-center shadow-md flex-shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0A4D82] to-[#00A8D6] text-white flex items-center justify-center shadow-md flex-shrink-0">
               <mat-icon>local_hospital</mat-icon>
             </div>
             <div class="flex-1 min-w-0">
@@ -157,7 +157,7 @@ import { ClinicDto } from '../../core/models';
               </span>
             </div>
             <a [href]="loc.mapsUrl(c)" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] hover:text-[#0A4D68] transition-colors">
+               class="inline-flex items-center gap-1 text-xs font-bold text-[#00A8D6] hover:text-[#0A4D82] transition-colors">
               <mat-icon class="!text-sm !w-3.5 !h-3.5">map</mat-icon>
               <span>{{ 'LOCATION.OPEN_MAPS' | translate }}</span>
             </a>

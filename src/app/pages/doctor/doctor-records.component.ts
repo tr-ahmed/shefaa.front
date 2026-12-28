@@ -158,12 +158,12 @@ export class DoctorRecordsComponent implements OnInit {
         <title>Prescription - ${esc(r.patientName)}</title>
         <style>
           body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; padding: 32px; }
-          .header { display:flex; justify-content:space-between; border-bottom:2px solid #0A4D68; padding-bottom:16px; margin-bottom:20px; }
-          .brand { font-size:22px; font-weight:800; color:#0A4D68; }
+          .header { display:flex; justify-content:space-between; border-bottom:2px solid #0A4D82; padding-bottom:16px; margin-bottom:20px; }
+          .brand { font-size:22px; font-weight:800; color:#0A4D82; }
           .meta { font-size:13px; color:#475569; margin-bottom:18px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
           .box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:14px; font-size:14px; }
           table { width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; }
-          th { background:#0A4D68; color:white; text-align:left; padding:8px; }
+          th { background:#0A4D82; color:white; text-align:left; padding:8px; }
           @media print { button { display:none; } }
         </style>
       </head>
@@ -178,7 +178,7 @@ export class DoctorRecordsComponent implements OnInit {
         </div>
         ${r.diagnosis ? `<div class="box"><strong>Diagnosis:</strong> ${esc(r.diagnosis)}</div>` : ''}
         ${r.treatmentPlan ? `<div class="box"><strong>Treatment Plan:</strong> ${esc(r.treatmentPlan)}</div>` : ''}
-        ${meds ? `<h3 style="margin:16px 0 6px;color:#0A4D68">Rx / Medications</h3>
+        ${meds ? `<h3 style="margin:16px 0 6px;color:#0A4D82">Rx / Medications</h3>
           <table><thead><tr><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr></thead><tbody>${meds}</tbody></table>` : ''}
         ${r.notes ? `<div class="box" style="margin-top:16px"><strong>Notes:</strong> ${esc(r.notes)}</div>` : ''}
         <div style="margin-top:40px;display:flex;justify-content:space-between;font-size:12px;color:#64748b">
