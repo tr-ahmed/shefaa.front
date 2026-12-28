@@ -42,7 +42,7 @@ import {
           <option [value]="24">{{ 'ADMIN.LAST_24_MONTHS' | translate }}</option>
         </select>
         <button (click)="exportExcel()" [disabled]="!report()"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0B1F2E] hover:bg-[#0A4D68] dark:bg-[#0D9488] dark:hover:bg-[#0B667A] text-white font-bold text-xs sm:text-sm shadow-[0_8px_20px_-6px_rgba(11,31,46,0.45)] disabled:opacity-50 transition-all">
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#0A4D68] to-[#0D9488] hover:from-[#083C52] hover:to-[#0F766E] text-white font-bold text-xs sm:text-sm shadow-[0_8px_20px_-6px_rgba(13,148,136,0.45)] disabled:opacity-50 transition-all">
           <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">download</mat-icon>
           <span class="truncate">{{ 'ADMIN.EXPORT_EXCEL' | translate }}</span>
         </button>
@@ -52,41 +52,41 @@ import {
     <!-- ══════════════ 2. Hero Bento Row: Facility Revenue Spotlight + 2x2 Metrics ══════════════ -->
     <section class="grid lg:grid-cols-12 gap-5 mb-6 animate-fade-in">
 
-      <!-- Obsidian Revenue & Rates Spotlight (5 cols) -->
+      <!-- Revenue & Rates Spotlight (5 cols) -->
       <div class="lg:col-span-5 bento-dark flex flex-col justify-between gap-5">
-        <div class="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+        <div class="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#0D9488]/15 dark:bg-[#0D9488]/30 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-20 -start-12 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl"></div>
 
         <div class="relative z-10">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200/85">{{ 'ADMIN.REVENUE_MONTH' | translate }}</div>
-          <div class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1.5 tabular-nums">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#0D9488] dark:text-emerald-200/85">{{ 'ADMIN.REVENUE_MONTH' | translate }}</div>
+          <div class="text-3xl sm:text-4xl font-black text-[#0B1F2E] dark:text-white tracking-tight mt-1.5 tabular-nums">
             {{ cs()?.revenueThisMonth ?? 0 | number:'1.0-0' }}
-            <span class="text-sm font-semibold text-emerald-200/80">{{ 'COMMON.CURRENCY' | translate }}</span>
+            <span class="text-sm font-semibold text-[#0A4D68] dark:text-emerald-200/80">{{ 'COMMON.CURRENCY' | translate }}</span>
           </div>
           <div class="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold"
-               [ngClass]="(cs()?.revenueGrowthPercent ?? 0) >= 0 ? 'bg-emerald-400/20 text-emerald-200' : 'bg-red-400/20 text-red-200'">
+               [ngClass]="(cs()?.revenueGrowthPercent ?? 0) >= 0 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-200' : 'bg-red-100 text-red-700 dark:bg-red-400/20 dark:text-red-200'">
             <mat-icon class="!text-[14px] !w-3.5 !h-3.5">{{ (cs()?.revenueGrowthPercent ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
             <span>{{ cs()?.revenueGrowthPercent ?? 0 }}% {{ 'ADMIN.VS_LAST_MONTH' | translate }}</span>
           </div>
         </div>
 
-        <div class="relative z-10 space-y-3 pt-4 border-t border-white/15">
+        <div class="relative z-10 space-y-3 pt-4 border-t border-[#0D9488]/15 dark:border-white/15">
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <span class="text-white/75 font-medium">{{ 'ADMIN.COMPLETION_RATE' | translate }}</span>
-              <span class="font-extrabold text-emerald-300 tabular-nums">{{ cs()?.completionRate ?? 0 }}%</span>
+              <span class="text-surface-600 dark:text-white/75 font-semibold">{{ 'ADMIN.COMPLETION_RATE' | translate }}</span>
+              <span class="font-extrabold text-[#0D9488] dark:text-emerald-300 tabular-nums">{{ cs()?.completionRate ?? 0 }}%</span>
             </div>
-            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-[#14B8A6] to-emerald-400 rounded-full transition-all duration-500" [style.width.%]="cs()?.completionRate ?? 0"></div>
+            <div class="h-2 bg-surface-200/80 dark:bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#0A4D68] to-[#14B8A6] rounded-full transition-all duration-500" [style.width.%]="cs()?.completionRate ?? 0"></div>
             </div>
           </div>
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <span class="text-white/75 font-medium">{{ 'ADMIN.NOSHOW_RATE' | translate }}</span>
-              <span class="font-extrabold text-rose-300 tabular-nums">{{ cs()?.noShowRate ?? 0 }}%</span>
+              <span class="text-surface-600 dark:text-white/75 font-semibold">{{ 'ADMIN.NOSHOW_RATE' | translate }}</span>
+              <span class="font-extrabold text-rose-600 dark:text-rose-300 tabular-nums">{{ cs()?.noShowRate ?? 0 }}%</span>
             </div>
-            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-rose-400 rounded-full transition-all duration-500" [style.width.%]="cs()?.noShowRate ?? 0"></div>
+            <div class="h-2 bg-surface-200/80 dark:bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-rose-500 rounded-full transition-all duration-500" [style.width.%]="cs()?.noShowRate ?? 0"></div>
             </div>
           </div>
         </div>

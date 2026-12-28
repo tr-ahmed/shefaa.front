@@ -57,31 +57,31 @@ const BLOOD_TYPES: { id: number; label: string; enumName: string }[] = [
 
         <!-- Left/Start: Digital Patient Health ID + Security (4 cols) -->
         <aside class="lg:col-span-4 space-y-5">
-          <!-- Luxury Obsidian Health Card -->
-          <div class="relative overflow-hidden rounded-[28px] bg-[#0B1F2E] text-white p-6 shadow-[0_20px_50px_-15px_rgba(11,31,46,0.45)]">
-            <div class="pointer-events-none absolute -top-16 -end-16 w-56 h-56 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+          <!-- Clinical Health ID Card -->
+          <div class="bento-dark rounded-[28px] !p-6">
+            <div class="pointer-events-none absolute -top-16 -end-16 w-56 h-56 rounded-full bg-[#0D9488]/15 dark:bg-[#0D9488]/30 blur-3xl"></div>
 
             <div class="relative z-10 flex flex-col items-center text-center">
               <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#14B8A6] to-[#0A4D68] border border-white/25 text-white flex items-center justify-center text-2xl font-black shadow-lg mb-3.5">
                 {{ initials() }}
               </div>
-              <h2 class="text-lg font-extrabold tracking-tight">{{ auth.user()?.fullName }}</h2>
-              <p class="text-xs text-emerald-200/85 mt-0.5">{{ patient()?.email }}</p>
+              <h2 class="text-lg font-extrabold text-[#0B1F2E] dark:text-white tracking-tight">{{ auth.user()?.fullName }}</h2>
+              <p class="text-xs text-[#0D9488] dark:text-emerald-200/85 mt-0.5">{{ patient()?.email }}</p>
 
-              <div class="w-full grid grid-cols-3 gap-2 mt-5 pt-5 border-t border-white/15">
-                <div class="rounded-xl bg-white/8 border border-white/10 p-2.5">
-                  <div class="text-[10px] text-white/55">{{ isAr() ? 'الفصيلة' : 'Blood' }}</div>
-                  <div class="text-sm font-black text-rose-300 mt-0.5 font-mono">{{ selectedBloodLabel() }}</div>
+              <div class="w-full grid grid-cols-3 gap-2 mt-5 pt-5 border-t border-[#0D9488]/15 dark:border-white/15">
+                <div class="rounded-xl bg-white/85 dark:bg-white/8 border border-[#0D9488]/15 dark:border-white/10 p-2.5">
+                  <div class="text-[10px] text-surface-500 dark:text-white/55 font-semibold">{{ isAr() ? 'الفصيلة' : 'Blood' }}</div>
+                  <div class="text-sm font-black text-rose-600 dark:text-rose-300 mt-0.5 font-mono">{{ selectedBloodLabel() }}</div>
                 </div>
-                <div class="rounded-xl bg-white/8 border border-white/10 p-2.5">
-                  <div class="text-[10px] text-white/55">{{ isAr() ? 'العمر' : 'Age' }}</div>
-                  <div class="text-sm font-black text-white mt-0.5 tabular-nums">
+                <div class="rounded-xl bg-white/85 dark:bg-white/8 border border-[#0D9488]/15 dark:border-white/10 p-2.5">
+                  <div class="text-[10px] text-surface-500 dark:text-white/55 font-semibold">{{ isAr() ? 'العمر' : 'Age' }}</div>
+                  <div class="text-sm font-black text-[#0B1F2E] dark:text-white mt-0.5 tabular-nums">
                     {{ patient()?.age ? (patient()!.age + (isAr() ? ' سنة' : ' yrs')) : '—' }}
                   </div>
                 </div>
-                <div class="rounded-xl bg-white/8 border border-white/10 p-2.5">
-                  <div class="text-[10px] text-white/55">MRN</div>
-                  <div class="text-[11px] font-bold text-emerald-200 mt-1 font-mono truncate">{{ patient()?.medicalRecordNumber || '—' }}</div>
+                <div class="rounded-xl bg-white/85 dark:bg-white/8 border border-[#0D9488]/15 dark:border-white/10 p-2.5">
+                  <div class="text-[10px] text-surface-500 dark:text-white/55 font-semibold">MRN</div>
+                  <div class="text-[11px] font-bold text-[#0A4D68] dark:text-emerald-200 mt-1 font-mono truncate">{{ patient()?.medicalRecordNumber || '—' }}</div>
                 </div>
               </div>
             </div>

@@ -52,30 +52,29 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
 
         <!-- Next Appointment Boarding Pass (7 cols) -->
         <div class="lg:col-span-7 bento-dark rounded-[28px] flex flex-col justify-between min-h-[260px]">
-          <!-- Subtle ambient radial light -->
-          <div class="pointer-events-none absolute -top-20 -end-16 w-72 h-72 rounded-full bg-[#0D9488]/30 blur-3xl"></div>
+          <div class="pointer-events-none absolute -top-20 -end-16 w-72 h-72 rounded-full bg-[#0D9488]/15 dark:bg-[#0D9488]/30 blur-3xl"></div>
           <div class="pointer-events-none absolute -bottom-24 -start-12 w-60 h-60 rounded-full bg-cyan-400/15 blur-3xl"></div>
 
           <!-- Loading state -->
           <div *ngIf="loading()" class="relative z-10 space-y-4 my-auto">
-            <div class="h-5 w-32 rounded-full bg-white/10 animate-pulse"></div>
-            <div class="h-8 w-56 rounded-xl bg-white/10 animate-pulse"></div>
-            <div class="h-14 w-full rounded-2xl bg-white/10 animate-pulse"></div>
+            <div class="h-5 w-32 rounded-full bg-surface-200/70 dark:bg-white/10 animate-pulse"></div>
+            <div class="h-8 w-56 rounded-xl bg-surface-200/70 dark:bg-white/10 animate-pulse"></div>
+            <div class="h-14 w-full rounded-2xl bg-surface-200/70 dark:bg-white/10 animate-pulse"></div>
           </div>
 
           <!-- Active Next Appointment Pass -->
           <ng-container *ngIf="!loading() && nextAppointment() as next">
             <div class="relative z-10 flex items-center justify-between gap-3 mb-5">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold text-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 dark:bg-white/10 border border-[#0D9488]/20 dark:border-white/15 backdrop-blur-md text-xs font-bold text-[#0A4D68] dark:text-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>{{ isAr() ? 'موعدك القادم' : 'Next Appointment' }}</span>
-                <span class="text-white/50">·</span>
-                <span class="text-white font-bold">{{ relativeDayLabel(next.scheduledStart) }}</span>
+                <span class="text-surface-300 dark:text-white/50">·</span>
+                <span class="text-[#0B1F2E] dark:text-white font-extrabold">{{ relativeDayLabel(next.scheduledStart) }}</span>
               </div>
 
               <div class="flex items-center gap-2">
                 <span *ngIf="next.queueNumber"
-                      class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-extrabold">
+                      class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-400/20 border border-amber-300/60 dark:border-amber-300/30 text-amber-800 dark:text-amber-200 text-xs font-extrabold">
                   {{ isAr() ? 'دورك' : 'Queue' }} #{{ next.queueNumber }}
                 </span>
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold" [ngClass]="passStatusClass(next.status)">
@@ -86,21 +85,21 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
 
             <!-- Doctor & Clinic Row -->
             <div class="relative z-10 flex items-center gap-4 mb-5">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#14B8A6] to-[#0A4D68] border border-white/20 flex items-center justify-center text-lg sm:text-xl font-black shadow-lg shrink-0">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#14B8A6] to-[#0A4D68] text-white border border-white/20 flex items-center justify-center text-lg sm:text-xl font-black shadow-lg shrink-0">
                 {{ initials(next.doctorName) }}
               </div>
               <div class="min-w-0 flex-1">
-                <div class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">{{ next.doctorName }}</div>
-                <div class="text-xs sm:text-sm text-emerald-200/90 font-medium truncate mt-0.5">
+                <div class="text-lg sm:text-2xl font-extrabold text-[#0B1F2E] dark:text-white tracking-tight truncate">{{ next.doctorName }}</div>
+                <div class="text-xs sm:text-sm text-[#0D9488] dark:text-emerald-200/90 font-semibold truncate mt-0.5">
                   {{ next.doctorSpecialty }}
                 </div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/75 mt-2">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-surface-600 dark:text-white/75 mt-2">
                   <span class="inline-flex items-center gap-1">
-                    <mat-icon class="!text-[15px] !w-4 !h-4 text-emerald-300">local_hospital</mat-icon>
+                    <mat-icon class="!text-[15px] !w-4 !h-4 text-[#0D9488] dark:text-emerald-300">local_hospital</mat-icon>
                     {{ next.clinicName }}
                   </span>
-                  <span class="inline-flex items-center gap-1 font-semibold text-white">
-                    <mat-icon class="!text-[15px] !w-4 !h-4 text-emerald-300">schedule</mat-icon>
+                  <span class="inline-flex items-center gap-1 font-bold text-[#0B1F2E] dark:text-white">
+                    <mat-icon class="!text-[15px] !w-4 !h-4 text-[#0D9488] dark:text-emerald-300">schedule</mat-icon>
                     {{ formatFullDate(next.scheduledStart) }} · {{ formatTime(next.scheduledStart) }}
                   </span>
                 </div>
@@ -108,32 +107,32 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
             </div>
 
             <!-- Ticket Stub Divider -->
-            <div class="relative z-10 border-t border-dashed border-white/15 pt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="relative z-10 border-t border-dashed border-[#0D9488]/25 dark:border-white/15 pt-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <div *ngIf="next.confirmationCode" class="px-3 py-1.5 rounded-xl bg-white/8 border border-white/10">
-                  <div class="text-[9px] uppercase tracking-wider text-white/50">{{ 'ADMIN.CODE' | translate }}</div>
-                  <div class="text-xs font-mono font-bold text-emerald-200 tracking-wider">{{ next.confirmationCode }}</div>
+                <div *ngIf="next.confirmationCode" class="px-3 py-1.5 rounded-xl bg-white/85 dark:bg-white/8 border border-[#0D9488]/20 dark:border-white/10">
+                  <div class="text-[9px] uppercase tracking-wider text-surface-500 dark:text-white/50">{{ 'ADMIN.CODE' | translate }}</div>
+                  <div class="text-xs font-mono font-bold text-[#0A4D68] dark:text-emerald-200 tracking-wider">{{ next.confirmationCode }}</div>
                 </div>
-                <div *ngIf="next.consultationFee" class="px-3 py-1.5 rounded-xl bg-white/8 border border-white/10">
-                  <div class="text-[9px] uppercase tracking-wider text-white/50">{{ 'APPOINTMENT.PAYMENT_AMOUNT' | translate }}</div>
-                  <div class="text-xs font-bold text-white">{{ next.consultationFee }} {{ 'COMMON.CURRENCY' | translate }}</div>
+                <div *ngIf="next.consultationFee" class="px-3 py-1.5 rounded-xl bg-white/85 dark:bg-white/8 border border-[#0D9488]/20 dark:border-white/10">
+                  <div class="text-[9px] uppercase tracking-wider text-surface-500 dark:text-white/50">{{ 'APPOINTMENT.PAYMENT_AMOUNT' | translate }}</div>
+                  <div class="text-xs font-bold text-[#0B1F2E] dark:text-white">{{ next.consultationFee }} {{ 'COMMON.CURRENCY' | translate }}</div>
                 </div>
               </div>
 
               <div class="flex items-center gap-2">
                 <button type="button" (click)="openChat(next)"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition-all">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white dark:bg-white/12 dark:hover:bg-white/20 border border-[#0D9488]/20 dark:border-white/15 text-xs font-bold text-[#0A4D68] dark:text-white transition-all">
                   <mat-icon class="!text-[16px] !w-4 !h-4">chat_bubble_outline</mat-icon>
                   <span>{{ isAr() ? 'محادثة' : 'Chat' }}</span>
                 </button>
                 <a *ngIf="next.isTelemedicine && next.telemedicineUrl"
                    [href]="next.telemedicineUrl" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-xs font-bold text-white shadow-md transition-all">
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md transition-all">
                   <mat-icon class="!text-[16px] !w-4 !h-4">videocam</mat-icon>
                   <span>{{ isAr() ? 'مكالمة فيديو' : 'Video' }}</span>
                 </a>
                 <a routerLink="/patient/appointments"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0B1F2E] hover:bg-[#eef9fa] text-xs font-extrabold shadow-md transition-all">
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0A4D68] to-[#0D9488] hover:from-[#083C52] hover:to-[#0F766E] dark:bg-white dark:from-white dark:to-white dark:text-[#0B1F2E] text-white text-xs font-extrabold shadow-md transition-all">
                   <span>{{ isAr() ? 'التفاصيل' : 'Details' }}</span>
                   <mat-icon class="!text-[15px] !w-4 !h-4 rtl-flip">arrow_forward</mat-icon>
                 </a>
@@ -144,25 +143,25 @@ import { AppointmentChatDialogComponent } from '../../shared/components/appointm
           <!-- Empty Pass State (No upcoming visit) -->
           <div *ngIf="!loading() && !nextAppointment()" class="relative z-10 flex flex-col justify-between h-full gap-5">
             <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-200 mb-3">
-                <mat-icon class="!text-[15px] !w-4 !h-4">verified_user</mat-icon>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 dark:bg-white/10 border border-[#0D9488]/20 dark:border-white/15 text-xs font-bold text-[#0A4D68] dark:text-emerald-200 mb-3">
+                <mat-icon class="!text-[15px] !w-4 !h-4 text-[#0D9488]">verified_user</mat-icon>
                 <span>{{ isAr() ? 'رعاية صحية ذكية' : 'Smart Healthcare' }}</span>
               </div>
-              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-[#0B1F2E] dark:text-white tracking-tight">
                 {{ isAr() ? 'جاهز لحجز زيارتك القادمة؟' : 'Ready to book your next visit?' }}
               </h2>
-              <p class="text-xs sm:text-sm text-white/70 mt-1.5 max-w-md leading-relaxed">
+              <p class="text-xs sm:text-sm text-surface-600 dark:text-white/70 mt-1.5 max-w-md leading-relaxed">
                 {{ isAr() ? 'اختر التخصص المناسب واحجز مع نخبة الأطباء في أقرب منشأة طبية في أقل من دقيقة.' : 'Choose a specialty and book with top doctors at a nearby medical facility in under a minute.' }}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <a routerLink="/patient/book"
-                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#14B8A6] hover:bg-[#0D9488] text-white text-sm font-extrabold shadow-lg transition-all">
+                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0A4D68] to-[#0D9488] hover:from-[#083C52] hover:to-[#0F766E] text-white text-sm font-extrabold shadow-md transition-all">
                 <mat-icon class="!text-[18px]">calendar_add_on</mat-icon>
                 <span>{{ 'PATIENT.BOOK_NOW' | translate }}</span>
               </a>
               <a routerLink="/clinics"
-                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-bold transition-all">
+                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/85 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-[#0D9488]/20 dark:border-white/15 text-[#0A4D68] dark:text-white text-sm font-bold transition-all">
                 <mat-icon class="!text-[18px]">local_hospital</mat-icon>
                 <span>{{ 'NAV.CLINICS' | translate }}</span>
               </a>

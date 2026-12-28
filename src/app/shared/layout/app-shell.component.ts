@@ -52,7 +52,7 @@ interface NavItem {
         <!-- Quick Role Primary Action Pill -->
         <div class="px-4 pb-3" *ngIf="quickAction() as qa">
           <a [routerLink]="qa.route"
-             class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-2xl bg-[#0B1F2E] hover:bg-[#0A4D68] dark:bg-[#0D9488] dark:hover:bg-[#0B667A] text-white text-xs font-bold shadow-[0_8px_20px_-8px_rgba(11,31,46,0.5)] active:scale-[0.98] transition-all">
+             class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#0A4D68] to-[#0D9488] hover:from-[#083C52] hover:to-[#0F766E] text-white text-xs font-bold shadow-[0_8px_20px_-8px_rgba(13,148,136,0.48)] active:scale-[0.98] transition-all">
             <mat-icon class="!text-[17px] !w-[17px] !h-[17px]">{{ qa.icon }}</mat-icon>
             <span>{{ qa.label | translate }}</span>
           </a>

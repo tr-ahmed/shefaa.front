@@ -338,8 +338,13 @@ html.dark {
   }
 
   .bento-dark {
-    @apply relative overflow-hidden rounded-[26px] bg-[#0B1F2E] text-white p-6 sm:p-7
-           shadow-[0_20px_50px_-16px_rgba(11,31,46,0.45)];
+    @apply relative overflow-hidden rounded-[26px] text-[#0B1F2E] border border-[#0D9488]/25 p-6 sm:p-7
+           shadow-[0_14px_34px_-14px_rgba(10,77,104,0.16)] transition-all duration-200;
+    background: linear-gradient(145deg, #FFFFFF 0%, #F2FBF9 54%, #DFF5F2 100%);
+  }
+  html.dark .bento-dark {
+    @apply bg-[#0B1F2E] text-white border-surface-800 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.55)];
+    background: linear-gradient(145deg, #0B1F2E 0%, #0D2D3E 60%, #0A3E4F 100%);
   }
 
   .kpi-card {
